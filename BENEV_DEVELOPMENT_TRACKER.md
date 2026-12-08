@@ -21,8 +21,10 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   veces en la ficha (etiqueta, fila y lista): revisar en Fase 2 (ficha premium).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
-- F1-T7 B3 (catálogo sin respaldo si Supabase falla) — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F1-T7 por el usuario; luego F1-T8 accesibilidad.
+- F1-T7 B3 (catálogo sin respaldo si Supabase falla) — **aprobada y publicada** (commit `69d5136`). Verificada en
+  producción: Tienda con red caída muestra el aviso y Reintentar recupera los 2 productos; Home y ficha normales; consola
+  solo con los errores provocados en la prueba.
+- **Próximo paso:** F1-T8 accesibilidad (B6–B8 + nombre accesible de talles), con aprobación del usuario.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -191,7 +193,7 @@ Fecha: 2026-12-08. Commit y push autorizados.
 | Consola sin errores; CRLF en todos los archivos | PASSED |
 | Producción | PASSED — verificada tras publicar |
 
-### F1-T7 — Catálogo sin respaldo si Supabase falla (B3) — ESPERANDO REVISIÓN
+### F1-T7 — Catálogo sin respaldo si Supabase falla (B3) — APROBADA Y PUBLICADA
 Antes: si fallaba la consulta, la Tienda decía "No hay productos disponibles", la Home quedaba vacía sin aviso y la ficha
 decía "Producto no encontrado". Ahora se distingue "falló la conexión" de "no hay datos".
 - `assets/js/supabase.js`: `getProductos` y `getVariantes` devuelven `null` si falla la consulta (antes `[]`);
@@ -210,7 +212,7 @@ No cambia el flujo de pedido ni Supabase.
 | Ficha con red caída en mobile 375 px: mensaje legible, sin scroll horizontal | PASSED |
 | Ficha y carga normal: 5 talles, relacionados, título real, sin errores nuevos en consola | PASSED |
 | Falla en la primera carga real (bloqueo de red antes de cargar la página) | NOT TESTED — se simuló llamando de nuevo a la carga con `fetch` caído |
-| Producción | NOT TESTED — no publicado |
+| Producción: aviso, link de WhatsApp, Reintentar → 2 productos; ficha 5 talles; Home 2 destacados | PASSED |
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
@@ -262,9 +264,9 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
 ## Plan de fases (esquema completo)
-**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · F1-T7 B3 sin respaldo si Supabase falla ·
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) ·
 F1-T8 B6–B8 accesibilidad.
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6).
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7).
 **Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).
