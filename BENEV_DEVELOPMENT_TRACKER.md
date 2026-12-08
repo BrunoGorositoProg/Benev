@@ -29,8 +29,11 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - **Fase 1 cerrada salvo F1-T2 (legal)**, que queda abierta esperando datos del usuario. El usuario pidió pasar a Fase 2.
 - **Fase actual: 2.** F2-T1 Galería de la ficha — **aprobada y publicada** (commit `16a0945`). Verificada en
   producción: 8 miniaturas, flechas, contador, visor con contador sincronizado y cierre con Escape.
-- F2-T2 Ficha sin repeticiones + datos estructurados (Schema.org) — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F2-T2. Luego F2-T3: link del producto en el mensaje de WhatsApp.
+- F2-T2 Ficha sin repeticiones + datos estructurados (Schema.org) — **aprobada y publicada** (commit `09eaab7`).
+  Verificada en producción: "Relaxed Fit" 1 vez, detalles con color, guía de talles, JSON-LD (45000 ARS, InStock, 8 fotos).
+- F2-T3 link en el pedido: **descartada** (el mensaje ya identifica la prenda; alargaría el texto sin aportar).
+- **Próximo paso:** elegir siguiente tarea de Fase 2 (Fit Assistant y ficha premium esperan datos del usuario). Pendiente del
+  usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -268,7 +271,7 @@ No cambia el flujo de pedido ni Supabase.
 | Producción: 8 miniaturas, siguiente → 2/8, visor abre en 2/8 y cierra con Escape | PASSED |
 **Advertencia (Fase 5):** las miniaturas y el visor cargan las fotos originales (~2900 px); optimizarlas en Fase 5.
 
-### F2-T2 — Ficha sin repeticiones + datos estructurados para Google — ESPERANDO REVISIÓN
+### F2-T2 — Ficha sin repeticiones + datos estructurados para Google — APROBADA Y PUBLICADA
 En la base, `descripcion` y `fit` valen ambos "Relaxed Fit", por eso se leía 3 veces.
 - `assets/js/products.js`:
   - La descripción solo se muestra si es distinta del fit. El fit queda una vez, junto a "Guía de talles".
@@ -287,7 +290,7 @@ En la base, `descripcion` y `fit` valen ambos "Relaxed Fit", por eso se leía 3 
 | CSP de producción no bloquea un `application/ld+json` agregado por JS (prueba en el sitio real) | PASSED |
 | Mobile 375 px sin scroll horizontal | PASSED |
 | Prueba de resultados enriquecidos de Google (Rich Results Test) | NOT TESTED — se hace con la URL publicada; Google puede advertir que faltan envío y devoluciones (datos del usuario, F1-T2) |
-| Producción | NOT TESTED — no publicado |
+| Producción: fit 1 vez, detalles con color, guía, JSON-LD 45000 ARS InStock 8 fotos | PASSED |
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
@@ -341,9 +344,9 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 ## Plan de fases (esquema completo)
 **Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario).
 Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7), B6–B8 (F1-T8).
-**Fase 2:** galería con swipe, zoom y miniaturas (F2-T1 ✔) · fit repetido + Schema.org (F2-T2, en revisión) ·
+**Fase 2:** galería con swipe, zoom y miniaturas (F2-T1 ✔) · fit repetido + Schema.org (F2-T2 ✔) ·
 ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
-Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con link (F2-T3) · aviso de
+Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con link (DESCARTADO 2026-12-08: el mensaje ya trae nombre, color, talle, cantidad y precio) · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).
 **Fase 3:** paleta vigente (negro, blanco, beige, chocolate claro, neutros) · Instrument Serif · Home editorial · plantilla de Drop.
 **Fase 4:** selector de ángulos · perchas/estante con alternativa mobile (requiere fotos con fondo recortado) ·
