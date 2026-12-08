@@ -32,7 +32,8 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F2-T2 Ficha sin repeticiones + datos estructurados (Schema.org) — **aprobada y publicada** (commit `09eaab7`).
   Verificada en producción: "Relaxed Fit" 1 vez, detalles con color, guía de talles, JSON-LD (45000 ARS, InStock, 8 fotos).
 - F2-T3 link en el pedido: **descartada** (el mensaje ya identifica la prenda; alargaría el texto sin aportar).
-- **Próximo paso:** elegir siguiente tarea de Fase 2 (Fit Assistant y ficha premium esperan datos del usuario). Pendiente del
+- F2-T4 Recomendador "Encontrá tu talle Benev" — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F2-T4. Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -383,3 +384,28 @@ Guía de fotos "de estudio" caseras y recorte de fondo sin alterar la prenda (si
 WhatsApp Business (etiquetas, respuestas rápidas) · aviso de ventas: Telegram (gratis) o Mercado Pago (requiere CUIT
 y cambio de modelo comercial) · contenido para redes en tandas semanales con fotos reales, el usuario publica
 o programa en Meta Business Suite.
+
+## Datos del usuario para el recomendador de talle (2026-12-08)
+Medidas de prenda (largo/ancho por talle): en Supabase (size_guides). Referencias reales (modelos, IG de Benev):
+- 183 cm, 69 kg: M normal · S más ajustado · L más holgado.
+- 188 cm, 80–90 kg: M ajustado · L normal · XL holgado/oversize.
+- 174 cm, 60 kg: S normal · XS ajustado · M holgado/oversize.
+- Mujeres: suelen usar S/XS (<165 cm, <65 kg), SIN referencia confirmada: no recomendar, derivar a WhatsApp.
+Diseño (F2-T4, aprobado e implementado): altura + peso + preferencia → referencia real más cercana → talle y medidas
+de la prenda; fuera de rango → "sin referencia" + WhatsApp. Sin guardar datos. Falta: qué modelo aparece en qué foto.
+
+### F2-T4 — Recomendador "Encontrá tu talle Benev" — ESPERANDO REVISIÓN
+- `assets/js/products.js`: `REFERENCIAS_TALLE` (3 personas reales), `buscarReferenciaTalle()` (8 cm ≈ 10 kg; distancia
+  > 1,25 = sin referencia → WhatsApp) e `iniciarRecomendador()`: botón "¿Qué talle soy?" bajo los talles; altura, peso
+  y calce (ajustado / normal / holgado u oversize) → talle, referencia, medidas reales de size_guides y stock real.
+  Con stock ofrece "Elegir talle X"; sin stock deriva a WhatsApp. No guarda datos.
+- `assets/css/product.css`: estilos `.fit-finder*`.
+
+| Prueba | Resultado |
+|---|---|
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| 183/70 normal → M (72×56, sin stock → WhatsApp); 187/85 holgado → XL (76×64, Elegir); 174/60 ajustado → XS | PASSED |
+| 160/55 → sin referencia + WhatsApp; altura vacía → aviso; "Elegir talle S" selecciona S | PASSED |
+| Mobile 375 px sin scroll horizontal | PASSED · vista del panel en mobile: WARNING — no capturada, revisar a ojo |
+| Producción | NOT TESTED — no publicado |
+Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro calce necesitarán referencias propias.

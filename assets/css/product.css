@@ -235,6 +235,80 @@
   transition:var(--transition);
   cursor:pointer;
 }
+/* F2-T4: recomendador de talle */
+.fit-finder-toggle{
+  display:inline-block;
+  margin:-20px 0 28px;
+  padding:0;
+  font-size:var(--fs-xs);
+  letter-spacing:.06em;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  color:var(--color-text);
+}
+.fit-finder{
+  margin:-12px 0 32px;
+  padding:24px;
+  border:1px solid var(--color-border);
+  font-size:var(--fs-sm);
+  line-height:1.6;
+}
+.fit-finder-title{
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+.fit-finder-form{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.fit-finder-form > label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:var(--fs-xs);
+}
+.fit-finder-form input[type="number"]{
+  height:44px;
+  padding:0 12px;
+  border:1px solid var(--color-border);
+  background:#fff;
+}
+.fit-finder-form fieldset{
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  border:0;
+  padding:0;
+  margin:0;
+  font-size:var(--fs-xs);
+}
+.fit-finder-form legend{ width:100%; margin-bottom:6px; }
+.fit-finder-form fieldset label{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+.fit-finder-form .btn-outline{ grid-column:1/-1; height:48px; }
+.fit-finder-result:not(:empty){
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid var(--color-border);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:flex-start;
+}
+.fit-finder-talle{ font-size:var(--fs-md, 1.1rem); }
+.fit-finder-result .btn-outline{ height:44px; padding:0 24px; margin-top:4px; }
+.fit-finder-link{ text-decoration:underline; text-underline-offset:3px; }
+.fit-finder-error{ color:var(--color-danger); }
+.fit-finder-note{
+  margin-top:16px;
+  font-size:var(--fs-xs);
+  color:var(--color-text-light);
+}
+
 .size-error{ /* B8: aviso en texto si no se eligió talle */
   margin:-24px 0 24px;
   font-size:var(--fs-xs);

@@ -197,6 +197,97 @@ function actualizarMetadatosProducto(producto) {
 }
 
 /*==================================
+F2-T4 — "ENCONTRÁ TU TALLE BENEV"
+Referencias REALES dadas por Benev (personas que usan los
+buzos, 2026-12-08). Si la persona queda lejos de todas, no
+se adivina: se deriva a WhatsApp. No se guarda ningún dato.
+Para sumar referencias, agregar filas acá.
+==================================*/
+const REFERENCIAS_TALLE = [
+    { altura: 183, pesoMin: 69, pesoMax: 69, talles: { ajustado: "S",  normal: "M", holgado: "L"  } },
+    { altura: 188, pesoMin: 80, pesoMax: 90, talles: { ajustado: "M",  normal: "L", holgado: "XL" } },
+    { altura: 174, pesoMin: 60, pesoMax: 60, talles: { ajustado: "XS", normal: "S", holgado: "M"  } }
+];
+const CALCE_TEXTO = { ajustado: "ajustado", normal: "normal", holgado: "holgado u oversize" };
+
+/* Distancia normalizada: 8 cm o 10 kg pesan lo mismo. Más de 1,25 = sin referencia cercana. */
+function buscarReferenciaTalle(altura, peso) {
+    let mejor = null, mejorDist = Infinity;
+    REFERENCIAS_TALLE.forEach(ref => {
+        const dPeso = peso < ref.pesoMin ? ref.pesoMin - peso : peso > ref.pesoMax ? peso - ref.pesoMax : 0;
+        const dist = Math.hypot((altura - ref.altura) / 8, dPeso / 10);
+        if (dist < mejorDist) { mejorDist = dist; mejor = ref; }
+    });
+    return mejorDist <= 1.25 ? mejor : null;
+}
+
+function iniciarRecomendador(producto, variantes) {
+    const toggle = document.getElementById("fit-finder-toggle");
+    const panel  = document.getElementById("fit-finder");
+    const form   = document.getElementById("fit-finder-form");
+    const salida = document.getElementById("fit-finder-result");
+    if (!toggle || !panel || !form || !salida) return;
+    const e = escapeHTML;
+    let guia; // medidas reales de la prenda (Supabase), se piden una sola vez
+
+    toggle.addEventListener("click", () => {
+        const abrir = panel.hidden;
+        panel.hidden = !abrir;
+        toggle.setAttribute("aria-expanded", String(abrir));
+        if (abrir) form.querySelector('input[name="altura"]').focus();
+    });
+
+    const linkWhatsApp = texto => typeof BENEV_WHATSAPP_URL !== "undefined"
+        ? `<a class="fit-finder-link" href="${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>`
+        : "";
+
+    form.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const altura = Number(form.altura.value);
+        const peso   = Number(form.peso.value);
+        const calce  = form.calce.value || "normal";
+        if (!(altura >= 140 && altura <= 210) || !(peso >= 40 && peso <= 150)) {
+            salida.innerHTML = `<p class="fit-finder-error">Completá tu altura (140 a 210 cm) y tu peso (40 a 150 kg).</p>`;
+            return;
+        }
+
+        const ref = buscarReferenciaTalle(altura, peso);
+        if (!ref) {
+            salida.innerHTML = `
+                <p>Todavía no tenemos una referencia cercana a tu altura y peso, así que preferimos no adivinar.</p>
+                ${linkWhatsApp(`Hola Benev, quiero ayuda con el talle del ${producto.nombre}. Mido ${altura} cm y peso ${peso} kg.`)}`;
+            return;
+        }
+
+        const talle = ref.talles[calce];
+        const pesoRef = ref.pesoMin === ref.pesoMax ? `${ref.pesoMin} kg` : `entre ${ref.pesoMin} y ${ref.pesoMax} kg`;
+
+        if (guia === undefined && producto.size_guide_id && typeof DB !== "undefined") {
+            try { guia = await DB.getSizeGuide(producto.size_guide_id); } catch { guia = null; }
+        }
+        const medida = guia?.talles?.find(t => String(t.talle).toUpperCase() === talle);
+
+        const variante = variantes.find(v => String(v.talle).toUpperCase() === talle && v.activo !== false);
+        const hayStock = (variante?.stock ?? 0) > 0;
+
+        salida.innerHTML = `
+            <p class="fit-finder-talle">Te recomendamos talle <strong>${e(talle)}</strong></p>
+            <p>Una persona de ${ref.altura} cm y ${e(pesoRef)} usa ${e(talle)} para un calce ${e(CALCE_TEXTO[calce])}.</p>
+            ${medida ? `<p>El talle ${e(talle)} mide ${e(medida.largo)} cm de largo y ${e(medida.ancho)} cm de ancho (prenda en plano).</p>` : ""}
+            ${hayStock
+                ? `<button type="button" class="btn-outline fit-finder-elegir">Elegir talle ${e(talle)}</button>`
+                : `<p>El talle ${e(talle)} no tiene stock en este momento.</p>
+                   ${linkWhatsApp(`Hola Benev, me interesa el ${producto.nombre} en talle ${talle}. ¿Van a reponer?`)}`}`;
+
+        salida.querySelector(".fit-finder-elegir")?.addEventListener("click", () => {
+            const btn = document.querySelector(`.size-btn[data-id="${variante.id}"]`);
+            btn?.click();
+            btn?.focus();
+        });
+    });
+}
+
+/*==================================
 F2-T2 — DATOS ESTRUCTURADOS (Schema.org Product)
 Para que Google entienda nombre, precio y disponibilidad.
 Solo datos reales de la base; la disponibilidad sale del
@@ -370,6 +461,24 @@ async function cargarProducto() {
         <div class="size-selector" id="size-selector" role="group" aria-labelledby="size-label"></div>
         <p class="size-error" id="size-error" role="alert" hidden>Elegí un talle para continuar.</p>
 
+        <button type="button" class="fit-finder-toggle" id="fit-finder-toggle" aria-expanded="false" aria-controls="fit-finder">¿Qué talle soy?</button>
+        <div class="fit-finder" id="fit-finder" hidden>
+            <p class="fit-finder-title">Encontrá tu talle Benev</p>
+            <form class="fit-finder-form" id="fit-finder-form" novalidate>
+                <label>Altura (cm)<input type="number" name="altura" min="140" max="210" inputmode="numeric" required></label>
+                <label>Peso (kg)<input type="number" name="peso" min="40" max="150" inputmode="numeric" required></label>
+                <fieldset>
+                    <legend>¿Cómo te gusta usarlo?</legend>
+                    <label><input type="radio" name="calce" value="ajustado"> Ajustado</label>
+                    <label><input type="radio" name="calce" value="normal" checked> Normal</label>
+                    <label><input type="radio" name="calce" value="holgado"> Holgado u oversize</label>
+                </fieldset>
+                <button type="submit" class="btn-outline">Ver mi talle</button>
+            </form>
+            <div class="fit-finder-result" id="fit-finder-result" aria-live="polite"></div>
+            <p class="fit-finder-note">Orientación basada en personas reales que usan Benev. No es una medida exacta y no guardamos tus datos.</p>
+        </div>
+
         <button class="btn-primary btn-add-cart" id="add-cart-btn">
             Agregar al carrito
         </button>
@@ -387,6 +496,9 @@ async function cargarProducto() {
 
     /* miniaturas, flechas, swipe, teclado y zoom (F2-T1) */
     iniciarGaleria(imagenes.map(i => i.imagen), producto.nombre);
+
+    /* recomendador de talle (F2-T4) */
+    iniciarRecomendador(producto, variantes);
 
     /* talles — ya vienen ordenados */
     const sizeContainer = document.getElementById("size-selector");
