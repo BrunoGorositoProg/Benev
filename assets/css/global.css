@@ -62,7 +62,7 @@ main{ overflow-x:hidden; }
   transition:var(--transition);
 }
 .btn-primary:hover{
-  background:#000;
+  background:var(--color-navy-hover);
   transform:translateY(-2px);
 }
 .btn-outline{
@@ -81,6 +81,19 @@ main{ overflow-x:hidden; }
 .btn-outline:hover{
   background:var(--color-text);
   color:#fff;
+}
+
+/* F3-T1: títulos editoriales en serif (Instrument Serif); el resto sigue en Outfit.
+   :root sube la especificidad para ganarle al letter-spacing negativo de cada página. */
+:root .hero h1,
+:root .featured-header h2,
+:root .manifesto h2,
+:root .shop-hero h1,
+:root .product-information h1,
+:root .related-title h2{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  letter-spacing:0;
 }
 
 /* B6: foco visible al navegar con teclado (no aparece con mouse) */

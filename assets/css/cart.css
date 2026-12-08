@@ -189,7 +189,7 @@
   border:none;
 }
 .cart-checkout:hover{
-  background:#000;
+  background:var(--color-navy-hover);
   transform:translateY(-1px);
 }
 

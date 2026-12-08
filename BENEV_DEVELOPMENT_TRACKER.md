@@ -34,7 +34,8 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F2-T3 link en el pedido: **descartada** (el mensaje ya identifica la prenda; alargaría el texto sin aportar).
 - F2-T4 Recomendador "Encontrá tu talle Benev" — **aprobada y publicada** (commit `2cd1c84`). Verificada en producción
   (Melange: 183/70 normal → M sin stock + WhatsApp; 160/55 → sin referencia; consola limpia).
-- **Próximo paso:** siguiente tarea de Fase 2 o pasar a Fase 3. Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- **Fase actual: 3.** F3-T1 Paleta y tipografía — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F3-T1. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -410,3 +411,22 @@ de la prenda; fuera de rango → "sin referencia" + WhatsApp. Sin guardar datos.
 | Mobile 375 px sin scroll horizontal | PASSED · vista del panel en mobile: WARNING — no capturada, revisar a ojo |
 | Producción: Melange 183/70 normal → M (sin stock, WhatsApp); 160/55 → sin referencia; sin errores | PASSED |
 Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro calce necesitarán referencias propias.
+
+### F3-T1 — Paleta vigente y títulos en serif — ESPERANDO REVISIÓN
+- `assets/css/variables.css`: negro `#0e0e0e` (antes azul `#050e35`), chocolate claro `#5c4636` (etiquetas y hover),
+  beige arena `#f1ece5` (fondos), bordes `#e4ddd4`, texto secundario `#6e655d`. Nombres "navy" conservados.
+- `assets/css/global.css`: hover de botón en chocolate; títulos (hero, secciones, ficha, tienda, relacionados) en
+  Instrument Serif 400 (ya se descargaba). `assets/css/cart.css`: hover de "Realizar pedido" en chocolate.
+| Prueba | Resultado |
+|---|---|
+| Contraste AA: blanco/chocolate 8,81 · gris cálido/blanco 5,70 · gris cálido/beige 4,85 · negro/beige 16,85 | PASSED |
+| Mobile 375 px Home y ficha: serif en títulos, botón negro, sin scroll horizontal | PASSED |
+| Vista previa aprobada por el usuario sobre el sitio real | PASSED |
+| Producción | NOT TESTED — no publicado |
+
+## Propuesta: recomendador v2 por holgura (investigado 2026-12-08, sin implementar)
+No hay un estándar universal; las marcas comparan el ancho en plano (axila a axila) con el cuerpo. Calibrado con las
+3 referencias reales, el contorno de la prenda (ancho × 2) supera al pecho estimado en ~18–20 cm en calce normal.
+Pecho estimado ≈ 93 + 0,56 × (peso − 69) cm. Holgura = ancho × 2 − pecho: < 14 ajustado · 14–22 normal · > 22 holgado.
+Largo de referencia ≈ 0,39 × altura (183 → 72 M, 188 → 74 L, 174 → 70 S).
+Ejemplo 188 cm / 95 kg: pecho ≈ 107,6 → XL (128) holgura 20 = normal · L (120) holgura 12 = ajustado.

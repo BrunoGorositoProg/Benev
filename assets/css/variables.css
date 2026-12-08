@@ -3,15 +3,17 @@
   /* ── COLORES ──────────────────────────────── */
   --color-bg:           #fff;
   --color-surface:      #fff;
-  --color-gray-light:   #f4f4f4;
-  --color-border:       #e0e0e0;
+  /* F3-T1: paleta vigente (negro, blanco, beige, chocolate claro, neutros cálidos).
+     Los nombres "navy" se conservan para no tocar cada archivo; ya no son azules. */
+  --color-gray-light:   #f1ece5;   /* beige arena: fondos de fotos y paneles */
+  --color-border:       #e4ddd4;
 
   --color-text:         #0a0a0a;
-  --color-text-light:   #6b6b6b;
+  --color-text-light:   #6e655d;
 
-  --color-navy:         #050e35;
-  --color-navy-mid:     #081b33;
-  --color-navy-hover:   #0d2747;
+  --color-navy:         #0e0e0e;   /* negro Benev: botones y estados activos */
+  --color-navy-mid:     #5c4636;   /* chocolate claro: etiquetas */
+  --color-navy-hover:   #5c4636;   /* chocolate claro: hover de botones */
 
   --color-success:      #2e7d32;
   --color-danger:       #c62828;
