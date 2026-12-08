@@ -57,6 +57,48 @@ y con el enlace de WhatsApp definido en un solo lugar.
   Si faltara, el pedido avisa en lugar de abrir un enlace roto.
 - Un ítem viejo con datos inválidos queda en la bolsa hasta que el cliente lo elimine (el aviso lo indica).
 
+## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
+Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
+No se modificó nada: solo consultas SELECT, una de ellas dentro de una transacción `read only` con rol `anon`.
+
+**CRÍTICO — S1: cualquiera puede escribir en la base.** Las 10 tablas de `public` tienen una política
+permisiva `FOR ALL TO public USING (true)` (se llama igual que la tabla). Como las políticas permisivas se suman,
+anula las de "lectura publica" y "solo admin", y el rol `anon` tiene permisos de INSERT/UPDATE/DELETE.
+Con la clave pública que está en el navegador, cualquiera podría cambiar precios o stock, borrar productos
+o insertar datos. Hoy `usuarios_admin`, `pedidos`, `pedido_detalles` y `movimientos` están vacías
+(no hay datos personales expuestos). El sitio solo hace SELECT, así que quitar esas 10 políticas no lo afecta;
+el panel de Supabase usa un rol que ignora RLS.
+
+**S1 CORREGIDO (2026-12-08, autorizado por el usuario).** Migración `drop_open_all_access_policies`:
+se borraron las 10 políticas `FOR ALL TO public USING (true)`. Quedan "lectura publica" (productos activos,
+variantes, size_guides, imagenes_producto, banners, configuracion) y "solo admin" (USING false) en las tablas privadas.
+| Verificación | Resultado |
+|---|---|
+| anon lee productos (2), variantes (10), guías (3) | PASSED |
+| anon UPDATE productos/variantes | PASSED — 0 filas modificables (en transacción con rollback) |
+| anon INSERT size_guides | PASSED — rechazado por RLS |
+| Advisor de seguridad de Supabase | PASSED — sin alertas |
+| Web en vivo: tienda, ficha, stock por talle, guía de talles, consola | PASSED |
+| Edición desde el panel de Supabase | NOT TESTED — no se hicieron escrituras; el panel usa un rol que ignora RLS |
+
+Pendiente menor: `usuarios_admin` guarda `password` en texto y no se usa (vacía). Si algún día hay panel de
+administración, usar Supabase Auth y eliminar esa tabla (requiere autorización).
+
+**Datos del catálogo (verificados en producción)**
+- 2 productos activos: Buzo Negro y Buzo Melange con capucha, $45.000, 300 GSM, frisa, "Relaxed Fit".
+- **El color es del producto** (columna `productos.color`); las variantes solo tienen talle, stock y SKU.
+- Guía de talles real (XS–XL): ancho 52/54/56/60/64 cm, largo 68/70/72/74/76 cm. **No coincide** con la tabla
+  de la skill de Fit (largo 61–69, ancho 64–72, puño, manga): no usar esa tabla. No hay puño ni manga en la base.
+  Falta confirmar qué mide "ancho" (¿pecho de axila a axila?).
+- Hay una tercera guía de talles sin producto asociado. `imagenes_producto` está vacía (las fotos están en `imagen2..8`).
+- Confirma B17: la base dice "Relaxed Fit" y `card.js` muestra "Oversized Fit" por defecto.
+
+**Vercel**
+- Producción se despliega automáticamente con cada push a `main` en GitHub: **push = deploy**.
+- Último deploy de producción: commit `0025de4` (anterior a F1-T1). F1-T1 no está publicada.
+- CSP de `vercel.json` activa en producción (verificado en headers). F1-T1 no agrega recursos externos: compatible.
+- Protección SSO en los deploys de vista previa; el dominio `benevoficial.vercel.app` es público.
+
 ## Decisiones pendientes del usuario
 1. ~~Aprobar F1-T1~~ — aprobada.
 2. ~~Número de WhatsApp~~ — confirmado: el del código es el correcto.
