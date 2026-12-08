@@ -36,9 +36,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   (Melange: 183/70 normal → M sin stock + WhatsApp; 160/55 → sin referencia; consola limpia).
 - **Fase actual: 3.** F3-T1 Paleta y tipografía — **aprobada y publicada** (commit `8f7c712`). Verificada en
   producción: botón negro, etiqueta chocolate, hero en Instrument Serif, 2 destacados.
-- F2-T5 Recomendador v2 por holgura — **implementada, esperando revisión** (sin commit).
-- F3-T2 Home editorial — **vista previa mostrada, esperando aprobación** (sin cambios en archivos).
-- **Próximo paso:** revisión de F2-T5 y aprobación de la vista previa F3-T2. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- F2-T5 Recomendador v2 por holgura — **aprobada y publicada** (commit `b087309`).
+- F3-T2 Home editorial — **aprobada y publicada** (ver sección).
+- **Próximo paso:** decisión del usuario sobre la propuesta de paleta/letras 2027 (abajo). Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -434,7 +434,7 @@ Pecho estimado ≈ 93 + 0,56 × (peso − 69) cm. Holgura = ancho × 2 − pecho
 Largo de referencia ≈ 0,39 × altura (183 → 72 M, 188 → 74 L, 174 → 70 S).
 Ejemplo 188 cm / 95 kg: pecho ≈ 107,6 → XL (128) holgura 20 = normal · L (120) holgura 12 = ajustado.
 
-### F2-T5 — Recomendador v2 por holgura — ESPERANDO REVISIÓN
+### F2-T5 — Recomendador v2 por holgura — APROBADA Y PUBLICADA
 - `assets/js/products.js`: `calcularTallePorHolgura()` con holgura objetivo ajustado 13,5 · normal 19,5 · holgado 26 cm
   (calibrada: devuelve exactamente lo que usan las 3 referencias). Rango 150–205 cm y 45–130 kg; si ningún talle queda a
   menos de 6 cm del objetivo → WhatsApp. Avisa si puede quedar corto de largo (largo < 0,39 × altura − 3). Sin medidas
@@ -449,7 +449,20 @@ Ejemplo 188 cm / 95 kg: pecho ≈ 107,6 → XL (128) holgura 20 = normal · L (1
 | Producción | NOT TESTED — no publicado |
 Advertencia: 160/55 recibe XS por la regla; las referencias reales son de hombres de 174–188 cm (se aclara en pantalla).
 
-### F3-T2 — Home editorial — VISTA PREVIA (sin implementar)
+### F3-T2 — Home editorial — APROBADA Y PUBLICADA
 Solo CSS sobre la estructura actual: banda beige en "quality" con numeración 01–04 en chocolate y títulos en serif;
 manifiesto "Built Different." en bloque negro con serif grande y botón blanco (hover chocolate); título de
 "Últimos lanzamientos" más grande. Lookbook sin cambios.
+- `assets/css/home.css`: quality en banda beige con numeración 01–04 (chocolate) y títulos serif; manifiesto en bloque
+  negro con serif grande y botón blanco; título de destacados más grande. Espacio carrusel → manifiesto: 360 px → 80 px
+  (lookbook con padding inferior 80 px, manifiesto 160 px).
+| Prueba | Resultado |
+|---|---|
+| Distancia carrusel–manifiesto medida: 80 px (antes 360) | PASSED |
+| Mobile 375 px: quality 01–04 en una columna, manifiesto negro legible, sin scroll horizontal | PASSED |
+
+## Propuesta paleta y letras 2027 (pendiente de decisión del usuario)
+- Pantone 2027: Aqua Splash (azul verdoso). Pasarela SS27: rojos/naranjas saturados con tonos botánicos suaves.
+- Recomendación: mantener la base negro/blanco/beige/chocolate (atemporal, coherente con "Menos tendencias") y usar
+  el color de tendencia solo como acento de un Drop (plantilla de Drop, F3), no en toda la web.
+- Letras: serif editorial + sans es el estándar premium actual; no se encontraron datos fiables de tipografía 2027.
