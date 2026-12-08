@@ -221,6 +221,34 @@ function buscarReferenciaTalle(altura, peso) {
     return mejorDist <= 1.25 ? mejor : null;
 }
 
+/* v2 — regla por holgura (2026-12-08), calibrada con las 3 referencias reales:
+   pecho estimado ≈ 93 + 0,56 × (peso − 69) cm; contorno de la prenda = ancho en plano × 2;
+   holgura = contorno − pecho. Holgura objetivo: ajustado 13,5 · normal 19,5 · holgado 26 cm
+   (con estos valores la regla devuelve exactamente lo que usan las 3 referencias).
+   Si ningún talle queda a menos de 6 cm del objetivo, o los datos están fuera de rango, no se adivina. */
+const HOLGURA_OBJETIVO = { ajustado: 13.5, normal: 19.5, holgado: 26 };
+
+function calcularTallePorHolgura(altura, peso, calce, tallesGuia) {
+    if (!Array.isArray(tallesGuia) || !tallesGuia.length) return null;
+    if (altura < 150 || altura > 205 || peso < 45 || peso > 130) return "fuera";
+    const pecho = 93 + 0.56 * (peso - 69);
+    const objetivo = HOLGURA_OBJETIVO[calce] ?? HOLGURA_OBJETIVO.normal;
+    let mejor = null;
+    tallesGuia.forEach(t => {
+        const ancho = Number(t.ancho), largo = Number(t.largo);
+        if (!Number.isFinite(ancho)) return;
+        const holgura = ancho * 2 - pecho;
+        const dif = Math.abs(holgura - objetivo);
+        /* empate: se queda con el talle más grande (más cómodo) */
+        if (!mejor || dif < mejor.dif || (dif === mejor.dif && ancho > mejor.ancho)) {
+            mejor = { talle: String(t.talle).toUpperCase(), ancho, largo, holgura, dif, contorno: ancho * 2, pecho };
+        }
+    });
+    if (!mejor || mejor.dif > 6) return "fuera";
+    mejor.cortoDeLargo = Number.isFinite(mejor.largo) && mejor.largo < altura * 0.39 - 3;
+    return mejor;
+}
+
 function iniciarRecomendador(producto, variantes) {
     const toggle = document.getElementById("fit-finder-toggle");
     const panel  = document.getElementById("fit-finder");
@@ -251,19 +279,32 @@ function iniciarRecomendador(producto, variantes) {
             return;
         }
 
-        const ref = buscarReferenciaTalle(altura, peso);
-        if (!ref) {
+        const sinReferencia = () => {
             salida.innerHTML = `
-                <p>Todavía no tenemos una referencia cercana a tu altura y peso, así que preferimos no adivinar.</p>
+                <p>Todavía no tenemos una referencia confiable para tu altura y peso, así que preferimos no adivinar.</p>
                 ${linkWhatsApp(`Hola Benev, quiero ayuda con el talle del ${producto.nombre}. Mido ${altura} cm y peso ${peso} kg.`)}`;
-            return;
-        }
-
-        const talle = ref.talles[calce];
-        const pesoRef = ref.pesoMin === ref.pesoMax ? `${ref.pesoMin} kg` : `entre ${ref.pesoMin} y ${ref.pesoMax} kg`;
+        };
 
         if (guia === undefined && producto.size_guide_id && typeof DB !== "undefined") {
             try { guia = await DB.getSizeGuide(producto.size_guide_id); } catch { guia = null; }
+        }
+
+        /* v2 (holgura): con medidas reales usa la regla; sin medidas, vuelve a las referencias (v1) */
+        let talle, explicacion = "", nota = "";
+        const calculo = calcularTallePorHolgura(altura, peso, calce, guia?.talles);
+        if (calculo === "fuera") { sinReferencia(); return; }
+        if (calculo) {
+            talle = calculo.talle;
+            explicacion = `Con tu peso estimamos un contorno de pecho de unos ${Math.round(calculo.pecho)} cm. `
+                + `El talle ${talle} mide ${calculo.contorno} cm de contorno, unos ${Math.round(calculo.holgura)} cm de holgura: `
+                + `calce ${CALCE_TEXTO[calce]}.`;
+            if (calculo.cortoDeLargo) nota = "Por tu altura, puede quedarte un poco corto de largo.";
+        } else {
+            const ref = buscarReferenciaTalle(altura, peso);
+            if (!ref) { sinReferencia(); return; }
+            talle = ref.talles[calce];
+            const pesoRef = ref.pesoMin === ref.pesoMax ? `${ref.pesoMin} kg` : `entre ${ref.pesoMin} y ${ref.pesoMax} kg`;
+            explicacion = `Una persona de ${ref.altura} cm y ${pesoRef} usa ${talle} para un calce ${CALCE_TEXTO[calce]}.`;
         }
         const medida = guia?.talles?.find(t => String(t.talle).toUpperCase() === talle);
 
@@ -272,8 +313,10 @@ function iniciarRecomendador(producto, variantes) {
 
         salida.innerHTML = `
             <p class="fit-finder-talle">Te recomendamos talle <strong>${e(talle)}</strong></p>
-            <p>Una persona de ${ref.altura} cm y ${e(pesoRef)} usa ${e(talle)} para un calce ${e(CALCE_TEXTO[calce])}.</p>
+            <p>${e(explicacion)}</p>
             ${medida ? `<p>El talle ${e(talle)} mide ${e(medida.largo)} cm de largo y ${e(medida.ancho)} cm de ancho (prenda en plano).</p>` : ""}
+            ${nota ? `<p>${e(nota)}</p>` : ""}
+            <p class="fit-finder-ref">Calibrado con personas reales de 174 a 188 cm que usan Benev.</p>
             ${hayStock
                 ? `<button type="button" class="btn-outline fit-finder-elegir">Elegir talle ${e(talle)}</button>`
                 : `<p>El talle ${e(talle)} no tiene stock en este momento.</p>

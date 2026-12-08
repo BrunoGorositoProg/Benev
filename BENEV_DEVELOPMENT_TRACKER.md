@@ -36,7 +36,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   (Melange: 183/70 normal → M sin stock + WhatsApp; 160/55 → sin referencia; consola limpia).
 - **Fase actual: 3.** F3-T1 Paleta y tipografía — **aprobada y publicada** (commit `8f7c712`). Verificada en
   producción: botón negro, etiqueta chocolate, hero en Instrument Serif, 2 destacados.
-- **Próximo paso:** siguiente tarea de Fase 3 (Home editorial). Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- F2-T5 Recomendador v2 por holgura — **implementada, esperando revisión** (sin commit).
+- F3-T2 Home editorial — **vista previa mostrada, esperando aprobación** (sin cambios en archivos).
+- **Próximo paso:** revisión de F2-T5 y aprobación de la vista previa F3-T2. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -425,9 +427,29 @@ Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro ca
 | Vista previa aprobada por el usuario sobre el sitio real | PASSED |
 | Producción: botón #0e0e0e, etiqueta #5c4636, hero en serif (tras recargar; la 1.ª carga usó caché del navegador) | PASSED |
 
-## Propuesta: recomendador v2 por holgura (investigado 2026-12-08, sin implementar)
+## Recomendador v2 por holgura (investigado 2026-12-08; implementado en F2-T5)
 No hay un estándar universal; las marcas comparan el ancho en plano (axila a axila) con el cuerpo. Calibrado con las
 3 referencias reales, el contorno de la prenda (ancho × 2) supera al pecho estimado en ~18–20 cm en calce normal.
 Pecho estimado ≈ 93 + 0,56 × (peso − 69) cm. Holgura = ancho × 2 − pecho: < 14 ajustado · 14–22 normal · > 22 holgado.
 Largo de referencia ≈ 0,39 × altura (183 → 72 M, 188 → 74 L, 174 → 70 S).
 Ejemplo 188 cm / 95 kg: pecho ≈ 107,6 → XL (128) holgura 20 = normal · L (120) holgura 12 = ajustado.
+
+### F2-T5 — Recomendador v2 por holgura — ESPERANDO REVISIÓN
+- `assets/js/products.js`: `calcularTallePorHolgura()` con holgura objetivo ajustado 13,5 · normal 19,5 · holgado 26 cm
+  (calibrada: devuelve exactamente lo que usan las 3 referencias). Rango 150–205 cm y 45–130 kg; si ningún talle queda a
+  menos de 6 cm del objetivo → WhatsApp. Avisa si puede quedar corto de largo (largo < 0,39 × altura − 3). Sin medidas
+  en Supabase vuelve a las referencias (v1). Texto explica pecho estimado, contorno y holgura.
+- `assets/css/product.css`: `.fit-finder-ref`.
+| Prueba | Resultado |
+|---|---|
+| Las 9 combinaciones de las 3 referencias + 188/95 y 190/100 → XL (Node, función real) | PASSED — 11/11 |
+| Límites: 175/120 → WhatsApp; 140/50 → WhatsApp; 160/55 normal → XS | PASSED |
+| Página local: 188/95 normal → XL con explicación y "Elegir talle XL"; 175/120 → WhatsApp | PASSED |
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Producción | NOT TESTED — no publicado |
+Advertencia: 160/55 recibe XS por la regla; las referencias reales son de hombres de 174–188 cm (se aclara en pantalla).
+
+### F3-T2 — Home editorial — VISTA PREVIA (sin implementar)
+Solo CSS sobre la estructura actual: banda beige en "quality" con numeración 01–04 en chocolate y títulos en serif;
+manifiesto "Built Different." en bloque negro con serif grande y botón blanco (hover chocolate); título de
+"Últimos lanzamientos" más grande. Lookbook sin cambios.
