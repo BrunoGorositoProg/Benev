@@ -10,7 +10,7 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F1-T3 Arreglos visibles (B17, B4, B5) — **aprobada y publicada** (commit `f14d0c4`), verificada en producción.
 - F1-T4 Datos del pedido al día (B2 + B1b) — **aprobada y publicada** (commit `4af2ca3`). Verificada en producción:
   carrito viejo se corrige (precio, cantidad, color), talle agotado bloquea el pedido, mensaje con Color, consola limpia.
-- **Próxima tarea propuesta:** F1-T5 B9–B10 + SEO básico (títulos/metadatos por página, Open Graph, robots, sitemap).
+- F1-T5 SEO básico + B9–B10 — **aprobada y publicada** (2026-12-08).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
 - **Próximo paso:** revisión de F1-T3 por el usuario.
@@ -125,6 +125,38 @@ Fecha: 2026-12-08. Commit y push autorizados.
 **Riesgo:** si el stock cambia entre abrir el carrito y tocar "Realizar pedido", el mensaje puede salir con el dato
 de la apertura (diferencia de segundos). El pedido se confirma igual por WhatsApp.
 
+### F1-T5 — SEO básico, vista previa al compartir y B9–B10 — APROBADA Y PUBLICADA
+Fecha: 2026-12-08. Commit y push autorizados.
+
+**Archivos**
+- `index.html`, `shop.html`, `product.html`: `description`, Open Graph (título, descripción, imagen 1200×630, locale
+  es_AR), `twitter:card`, `theme-color`; canónica en index y shop. Título de Home: "Benev | Built Different"
+  (antes "B e n e v", ilegible para buscadores y lectores de pantalla).
+- `cart.html`: `noindex`.
+- `assets/img/og/benev-og.jpg` (nuevo, 101 KB): foto real del hero (`BrunoIzq.jpeg`) recortada + logo blanco, compuesta
+  con System.Drawing (sin IA). Script en el scratchpad de la sesión (`make-og.ps1`).
+- `robots.txt` y `sitemap.xml` (nuevos): sitemap con Home, Shop y los 2 productos. **Actualizarlo al sumar productos.**
+- `assets/js/products.js`: `actualizarMetadatosProducto()` → título "<nombre> | Benev", descripción con datos reales
+  (fit, gramaje, composición, color), og:title/description y canónica `product.html?id=N`. "Producto no encontrado"
+  también cambia el título. Filtros de la tienda en la URL (`?cat=hoodie`), con `replaceState`.
+- `assets/js/animations.js` (B9): no fuerza scroll arriba si hay ancla (#featured) o se vuelve con "atrás".
+- `assets/js/supabase.js` (B9): `getProducto` filtra `activo = true` y usa `maybeSingle()` (sin error si no existe).
+
+**Pruebas (local)**
+| Prueba | Resultado |
+|---|---|
+| Ficha: título y descripción reales ("Buzo Negro con capucha de Benev. Relaxed Fit, 300 GSM, frisa. Color Negro…") | PASSED |
+| Ficha inexistente (?id=999): "Producto no encontrado", sin errores en consola | PASSED |
+| `shop.html?cat=hoodie` abre filtrado; clic en filtros actualiza la URL; "Todos" la limpia | PASSED |
+| `index.html#featured` llega a la sección (antes se forzaba arriba) | PASSED |
+| Volver con "atrás": detecta back_forward y no fuerza arriba | PASSED (lógica) |
+| Restauración de la posición en la tienda al volver | WARNING — con 2 productos la página no tiene scroll; no verificable |
+| Test pedido WhatsApp (regresión) 116/0, CRLF en todos los archivos | PASSED |
+| Vista previa real en WhatsApp/Instagram | NOT TESTED — requiere publicar; probar compartiendo el link |
+
+**Límite conocido:** WhatsApp/Instagram no ejecutan JS: al compartir una ficha se ve la vista previa general de Benev,
+no la del producto. Vista previa por producto requiere una función de Vercel (decisión futura, sin costo en plan Hobby).
+
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
 No se modificó nada: solo consultas SELECT, una de ellas dentro de una transacción `read only` con rol `anon`.
@@ -175,10 +207,9 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
 ## Plan de fases (esquema completo)
-**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · B16 ficha descarga todo el catálogo ·
-B3 sin respaldo si Supabase falla · B6–B8 accesibilidad · B9–B10 scroll/filtros/metadatos/Open Graph (+ SEO básico) ·
-B11 innerHTML sin escapar.
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4).
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · F1-T6 B11 innerHTML sin escapar + B16 ficha
+descarga todo el catálogo · F1-T7 B3 sin respaldo si Supabase falla · F1-T8 B6–B8 accesibilidad.
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5).
 **Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).

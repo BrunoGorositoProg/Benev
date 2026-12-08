@@ -27,7 +27,8 @@ const DB = {
             .from("productos")
             .select("*")
             .eq("id", id)
-            .single();
+            .eq("activo", true)
+            .maybeSingle();
         if (error) { console.error(error); return null; }
         return data;
     },

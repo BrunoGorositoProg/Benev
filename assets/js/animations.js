@@ -73,6 +73,11 @@ const Animation = {
 
     scrollTop() {
 
+        /* B9: no forzar arriba si se llega con un ancla (#featured) o
+           volviendo con "atrás", para no perder la posición del usuario. */
+        const nav = performance.getEntriesByType?.("navigation")?.[0];
+        if (location.hash || nav?.type === "back_forward") return;
+
         window.scrollTo({
 
             top: 0,

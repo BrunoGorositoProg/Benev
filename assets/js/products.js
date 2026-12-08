@@ -56,19 +56,34 @@ function iniciarFiltros() {
     const btns = document.querySelectorAll(".filter-btn");
     if (!btns.length) return;
 
+    /* B9: el filtro queda en la URL (?cat=hoodie) para poder compartirlo
+       y para que "atrás" vuelva al mismo filtro. */
+    const aplicarFiltro = (btn, actualizarURL) => {
+        btns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const filtro = btn.dataset.filter;
+        productosFiltrados = filtro === "all"
+            ? [...productos]
+            : productos.filter(p => p.categoria?.toLowerCase() === filtro);
+
+        renderShopProducts();
+
+        if (actualizarURL) {
+            const url = new URL(window.location.href);
+            if (filtro === "all") url.searchParams.delete("cat");
+            else url.searchParams.set("cat", filtro);
+            history.replaceState(null, "", url);
+        }
+    };
+
     btns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            btns.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-
-            const filtro = btn.dataset.filter;
-            productosFiltrados = filtro === "all"
-                ? [...productos]
-                : productos.filter(p => p.categoria?.toLowerCase() === filtro);
-
-            renderShopProducts();
-        });
+        btn.addEventListener("click", () => aplicarFiltro(btn, true));
     });
+
+    const inicial = new URLSearchParams(window.location.search).get("cat");
+    const btnInicial = inicial && [...btns].find(b => b.dataset.filter === inicial);
+    if (btnInicial) aplicarFiltro(btnInicial, false);
 }
 
 /*==================================
@@ -112,6 +127,42 @@ function ordenarVariantes(variantes) {
 } 
 
 /*==================================
+METADATOS DE LA FICHA (SEO)
+Título, descripción y URL canónica con los datos reales del producto.
+Google ejecuta JS y los lee; WhatsApp/Instagram usan los fijos del HTML.
+==================================*/
+function actualizarMetadatosProducto(producto) {
+    document.title = `${producto.nombre} | Benev`;
+
+    /* Solo datos reales de la base: descripción, fit, gramaje, composición y color. */
+    const limpio = v => (v || "").toString().trim();
+    const desc = limpio(producto.descripcion);
+    const detalles = [desc, limpio(producto.fit), limpio(producto.gramaje), limpio(producto.composicion).toLowerCase()]
+        .filter((v, i, arr) => v && arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i);
+    let descripcion = `${producto.nombre} de Benev.`
+        + (detalles.length ? ` ${detalles.join(", ")}.` : "")
+        + (producto.color ? ` Color ${producto.color}.` : "")
+        + " Pedí por WhatsApp.";
+    if (descripcion.length > 160) descripcion = descripcion.slice(0, 157).trimEnd() + "…";
+
+    const setMeta = (selector, attr, valor) => {
+        const el = document.querySelector(selector);
+        if (el) el.setAttribute(attr, valor);
+    };
+    setMeta('meta[name="description"]', "content", descripcion);
+    setMeta('meta[property="og:title"]', "content", document.title);
+    setMeta('meta[property="og:description"]', "content", descripcion);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+    }
+    canonical.href = `https://benevoficial.vercel.app/product.html?id=${producto.id}`;
+}
+
+/*==================================
 PÁGINA DE PRODUCTO
 ==================================*/
 async function cargarProducto() {
@@ -124,8 +175,11 @@ async function cargarProducto() {
     const producto = await DB.getProducto(id);
     if (!producto) {
         container.innerHTML = `<h2 style="padding:120px 0;text-align:center">Producto no encontrado.</h2>`;
+        document.title = "Producto no encontrado | Benev";
         return;
     }
+
+    actualizarMetadatosProducto(producto);
 
     const variantesRaw = await DB.getVariantes(id);
     const variantes    = ordenarVariantes(variantesRaw); // ← ORDER FIX
