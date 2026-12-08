@@ -32,8 +32,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F2-T2 Ficha sin repeticiones + datos estructurados (Schema.org) — **aprobada y publicada** (commit `09eaab7`).
   Verificada en producción: "Relaxed Fit" 1 vez, detalles con color, guía de talles, JSON-LD (45000 ARS, InStock, 8 fotos).
 - F2-T3 link en el pedido: **descartada** (el mensaje ya identifica la prenda; alargaría el texto sin aportar).
-- F2-T4 Recomendador "Encontrá tu talle Benev" — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F2-T4. Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- F2-T4 Recomendador "Encontrá tu talle Benev" — **aprobada y publicada** (commit `2cd1c84`). Verificada en producción
+  (Melange: 183/70 normal → M sin stock + WhatsApp; 160/55 → sin referencia; consola limpia).
+- **Próximo paso:** siguiente tarea de Fase 2 o pasar a Fase 3. Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -394,7 +395,7 @@ Medidas de prenda (largo/ancho por talle): en Supabase (size_guides). Referencia
 Diseño (F2-T4, aprobado e implementado): altura + peso + preferencia → referencia real más cercana → talle y medidas
 de la prenda; fuera de rango → "sin referencia" + WhatsApp. Sin guardar datos. Falta: qué modelo aparece en qué foto.
 
-### F2-T4 — Recomendador "Encontrá tu talle Benev" — ESPERANDO REVISIÓN
+### F2-T4 — Recomendador "Encontrá tu talle Benev" — APROBADA Y PUBLICADA
 - `assets/js/products.js`: `REFERENCIAS_TALLE` (3 personas reales), `buscarReferenciaTalle()` (8 cm ≈ 10 kg; distancia
   > 1,25 = sin referencia → WhatsApp) e `iniciarRecomendador()`: botón "¿Qué talle soy?" bajo los talles; altura, peso
   y calce (ajustado / normal / holgado u oversize) → talle, referencia, medidas reales de size_guides y stock real.
@@ -407,5 +408,5 @@ de la prenda; fuera de rango → "sin referencia" + WhatsApp. Sin guardar datos.
 | 183/70 normal → M (72×56, sin stock → WhatsApp); 187/85 holgado → XL (76×64, Elegir); 174/60 ajustado → XS | PASSED |
 | 160/55 → sin referencia + WhatsApp; altura vacía → aviso; "Elegir talle S" selecciona S | PASSED |
 | Mobile 375 px sin scroll horizontal | PASSED · vista del panel en mobile: WARNING — no capturada, revisar a ojo |
-| Producción | NOT TESTED — no publicado |
+| Producción: Melange 183/70 normal → M (sin stock, WhatsApp); 160/55 → sin referencia; sin errores | PASSED |
 Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro calce necesitarán referencias propias.
