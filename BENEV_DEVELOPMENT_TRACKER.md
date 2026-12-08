@@ -7,7 +7,10 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - **Última tarea:** F1-T1 Pedido por WhatsApp — **aprobada y publicada** (2026-12-08, push autorizado, commit `edba847`).
   Verificado en producción: pedido correcto en desktop y mobile (375 px), footer con el mismo número, consola sin errores.
   `resumen.md`, `CLAUDE.md`, el tracker, el test, `.env.local` y `.vercelignore` responden 404 en el sitio.
-- **Próximo paso:** definir con el usuario la tarea legal/confianza (políticas y avisos) y la siguiente de Fase 1.
+- **En revisión:** F1-T3 Arreglos visibles (B17, B4, B5) — implementada y probada en local, **sin commit ni deploy**.
+- **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
+  (ver "Propuestas extra" al final).
+- **Próximo paso:** revisión de F1-T3 por el usuario.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -59,6 +62,34 @@ y con el enlace de WhatsApp definido en un solo lugar.
   Si faltara, el pedido avisa en lugar de abrir un enlace roto.
 - Un ítem viejo con datos inválidos queda en la bolsa hasta que el cliente lo elimine (el aviso lo indica).
 
+### F1-T3 — Arreglos visibles (B17, B4, B5) — PENDIENTE DE REVISIÓN
+Fecha: 2026-12-08. Sin commit ni deploy.
+
+**Archivos modificados**
+- `components/card.js` (B17): el fit solo se muestra si viene de la base; se quitó el "Oversized Fit" inventado.
+- `assets/css/product.css` (B4): se quitó `max-height:65vw` de `.gallery-main` en ≤900 px; la foto ya no se recorta a la mitad.
+- `assets/js/animations.js` + `assets/css/animation.css` (B5): `fadeElements()` marca `<html class="anim-ready">`,
+  observa solo `.fade-up:not(.show)` y deja de observar al mostrar. El estado oculto (opacity 0 + 40 px) solo aplica
+  con `.anim-ready`: si el JS falla, todo se ve. `prefers-reduced-motion` cubre ambos selectores.
+- `assets/js/products.js` (B5): Home destacados y relacionados llaman a `Animation.fadeElements()` tras renderizar
+  (la tienda ya lo hacía).
+
+**Pruebas (servidor local)**
+| Prueba | Resultado |
+|---|---|
+| Home: tarjetas destacadas terminan en opacity 1 y sin desplazamiento | PASSED |
+| Ficha mobile 375 px: galería 338×422 (4:5), buzo completo visible, sin scroll horizontal | PASSED |
+| Relacionados: aparecen con fade al hacer scroll | PASSED |
+| Tienda + filtro: tarjetas visibles tras re-render | PASSED |
+| Tarjeta sin `fit` no muestra fit; con `fit` muestra el real; no queda "Oversized" en la página | PASSED |
+| Consola (home, ficha, tienda) | PASSED — sin errores |
+| Test de pedido WhatsApp (regresión) | PASSED — 81/0 |
+| `prefers-reduced-motion` real | NOT TESTED — no se pudo emular; regla verificada en el CSS |
+| Producción | NOT TESTED — no publicado |
+
+**Advertencia:** las fotos de producto son casi cuadradas (≈2906×2931) y el marco es 4:5, así que se recortan los
+costados ~20% (igual que en desktop). Se resuelve con la galería de Fase 2 o con fotos verticales.
+
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
 No se modificó nada: solo consultas SELECT, una de ellas dentro de una transacción `read only` con rol `anon`.
@@ -108,7 +139,25 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 4. `resumen.md` (volcado del código) no se commitea.
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
-## Backlog Fase 1 (ninguno autorizado todavía)
-B2 precio/stock congelados en el carrito · B1b color en el pedido · B17 "Oversized Fit" inventado ·
-B5 tarjetas desplazadas sin fade · B4 galería recortada en mobile · B16 ficha descarga todo el catálogo ·
-B3 sin respaldo si Supabase falla · B6–B8 accesibilidad · B9–B10 scroll/filtros/metadatos · B11 innerHTML sin escapar.
+## Plan de fases (esquema completo)
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · B2 precio/stock congelados en el carrito ·
+B1b color en el pedido (el color es del producto: fácil) · B16 ficha descarga todo el catálogo · B3 sin respaldo si
+Supabase falla · B6–B8 accesibilidad · B9–B10 scroll/filtros/metadatos/Open Graph · B11 innerHTML sin escapar.
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3, en revisión).
+**Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
+Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
+pedidos por Telegram (requiere autorización: toca flujo y privacidad).
+**Fase 3:** paleta vigente (negro, blanco, beige, chocolate claro, neutros) · Instrument Serif · Home editorial · plantilla de Drop.
+**Fase 4:** selector de ángulos · perchas/estante con alternativa mobile (requiere fotos con fondo recortado) ·
+experiencia de "caja Benev" al armar el pedido · 360 solo si hay fotos.
+**Fase 5:** imágenes optimizadas (fotos de ~2900 px), fuentes sin @import, Font Awesome reducido, rendimiento.
+
+## Datos que faltan del usuario
+F1-T2: producción (¿a mano/taller?), envíos, cambios, medios de pago, email público, monotributo/CUIT.
+Fit: qué mide "ancho" en la guía. Ficha: altura y talle del modelo por foto.
+
+## Propuestas extra (después de las fases)
+Guía de fotos "de estudio" caseras y recorte de fondo sin alterar la prenda (sin IA generativa) ·
+WhatsApp Business (etiquetas, respuestas rápidas) · aviso de ventas: Telegram (gratis) o Mercado Pago (requiere CUIT
+y cambio de modelo comercial) · contenido para redes en tandas semanales con fotos reales, el usuario publica
+o programa en Meta Business Suite.

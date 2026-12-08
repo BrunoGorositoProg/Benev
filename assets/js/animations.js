@@ -15,6 +15,10 @@ const Animation = {
 
     fadeElements() {
 
+        if (!("IntersectionObserver" in window)) return;
+
+        document.documentElement.classList.add("anim-ready");
+
         const observer = new IntersectionObserver(entries => {
 
             entries.forEach(entry => {
@@ -22,6 +26,8 @@ const Animation = {
                 if (entry.isIntersecting) {
 
                     entry.target.classList.add("show");
+
+                    observer.unobserve(entry.target);
 
                 }
 
@@ -35,7 +41,7 @@ const Animation = {
 
         document
 
-            .querySelectorAll(".fade-up")
+            .querySelectorAll(".fade-up:not(.show)")
 
             .forEach(element => {
 

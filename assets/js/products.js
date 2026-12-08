@@ -25,6 +25,7 @@ function renderHomeProducts() {
     if (!container) return;
     const destacados = productos.filter(p => p.destacado).slice(0, 3);
     container.innerHTML = destacados.map(p => new Card(p).render()).join("");
+    if (typeof Animation !== "undefined") Animation.fadeElements();
 }
 
 /*==================================
@@ -337,6 +338,7 @@ async function cargarRelacionados(categoria, idActual) {
     }
 
     container.innerHTML = relacionados.map(p => new Card(p).render()).join("");
+    if (typeof Animation !== "undefined") Animation.fadeElements();
 }
 
 /*==================================

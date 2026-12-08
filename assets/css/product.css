@@ -435,8 +435,7 @@
   .gallery-thumb{ width:70px; height:88px; flex-shrink:0; }
   .gallery-main{
     position:static;
-    aspect-ratio:4/5;
-    max-height:65vw;
+    aspect-ratio:4/5; /* sin max-height: recortaba la foto a la mitad en mobile (B4) */
   }
   .product-information{ max-width:100%; padding-top:0; }
   .related-grid{ grid-template-columns:repeat(2,1fr); }

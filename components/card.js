@@ -25,7 +25,7 @@ class Card {
                 <span class="product-name">${p.nombre}</span>
                 <span class="product-price">$${Number(p.precio).toLocaleString("es-AR")}</span>
             </div>
-            <span class="product-fit">${p.fit || "Oversized Fit"}</span>
+            ${p.fit ? `<span class="product-fit">${p.fit}</span>` : ""}
         </div>
 
     </a>

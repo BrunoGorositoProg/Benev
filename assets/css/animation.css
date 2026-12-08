@@ -1,12 +1,16 @@
 /* ============================================================
    FADE UP
    ============================================================ */
+/* El estado oculto solo se aplica cuando animations.js está activo
+   (clase .anim-ready en <html>): si el JS falla, el contenido se ve igual. */
 .fade-up{
-  opacity:1;
-  transform:translateY(40px);
   transition:opacity .75s ease, transform .75s ease;
 }
-.fade-up.show{
+.anim-ready .fade-up{
+  opacity:0;
+  transform:translateY(40px);
+}
+.anim-ready .fade-up.show{
   opacity:1;
   transform:translateY(0);
 }
@@ -18,7 +22,8 @@
 
 /* Respeta preferencia del sistema */
 @media(prefers-reduced-motion:reduce){
-  .fade-up{
+  .fade-up,
+  .anim-ready .fade-up{
     opacity:1;
     transform:none;
     transition:none;
