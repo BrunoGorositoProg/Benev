@@ -34,8 +34,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F2-T3 link en el pedido: **descartada** (el mensaje ya identifica la prenda; alargaría el texto sin aportar).
 - F2-T4 Recomendador "Encontrá tu talle Benev" — **aprobada y publicada** (commit `2cd1c84`). Verificada en producción
   (Melange: 183/70 normal → M sin stock + WhatsApp; 160/55 → sin referencia; consola limpia).
-- **Fase actual: 3.** F3-T1 Paleta y tipografía — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F3-T1. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- **Fase actual: 3.** F3-T1 Paleta y tipografía — **aprobada y publicada** (commit `8f7c712`). Verificada en
+  producción: botón negro, etiqueta chocolate, hero en Instrument Serif, 2 destacados.
+- **Próximo paso:** siguiente tarea de Fase 3 (Home editorial). Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -412,7 +413,7 @@ de la prenda; fuera de rango → "sin referencia" + WhatsApp. Sin guardar datos.
 | Producción: Melange 183/70 normal → M (sin stock, WhatsApp); 160/55 → sin referencia; sin errores | PASSED |
 Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro calce necesitarán referencias propias.
 
-### F3-T1 — Paleta vigente y títulos en serif — ESPERANDO REVISIÓN
+### F3-T1 — Paleta vigente y títulos en serif — APROBADA Y PUBLICADA
 - `assets/css/variables.css`: negro `#0e0e0e` (antes azul `#050e35`), chocolate claro `#5c4636` (etiquetas y hover),
   beige arena `#f1ece5` (fondos), bordes `#e4ddd4`, texto secundario `#6e655d`. Nombres "navy" conservados.
 - `assets/css/global.css`: hover de botón en chocolate; títulos (hero, secciones, ficha, tienda, relacionados) en
@@ -422,7 +423,7 @@ Limitación: las referencias son de los buzos (Relaxed Fit); prendas con otro ca
 | Contraste AA: blanco/chocolate 8,81 · gris cálido/blanco 5,70 · gris cálido/beige 4,85 · negro/beige 16,85 | PASSED |
 | Mobile 375 px Home y ficha: serif en títulos, botón negro, sin scroll horizontal | PASSED |
 | Vista previa aprobada por el usuario sobre el sitio real | PASSED |
-| Producción | NOT TESTED — no publicado |
+| Producción: botón #0e0e0e, etiqueta #5c4636, hero en serif (tras recargar; la 1.ª carga usó caché del navegador) | PASSED |
 
 ## Propuesta: recomendador v2 por holgura (investigado 2026-12-08, sin implementar)
 No hay un estándar universal; las marcas comparan el ancho en plano (axila a axila) con el cuerpo. Calibrado con las
