@@ -14,7 +14,11 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   sitemap.xml e imagen OG responden 200; metas OG presentes en el HTML crudo; `noindex` en carrito; ficha con título y
   descripción reales; consola limpia. Pendiente del usuario: probar la vista previa compartiendo el link y dar de alta
   Google Search Console con el sitemap.
-- F1-T6 B11 (escapar datos) + B16 (ficha liviana) — **aprobada y publicada** (2026-12-08).
+- F1-T6 B11 (escapar datos) + B16 (ficha liviana) — **aprobada y publicada** (commit `e7e3fb9`). Verificada en
+  producción: 3 consultas en paralelo + relacionados, ficha, guía de talles, Home OK, consola limpia.
+- **Hallazgo para F1-T8:** en la ficha, los botones de talle se anuncian con su `title` ("Stock: 2" / "Sin stock")
+  en el árbol de accesibilidad; el talle (XL, L…) debe quedar como nombre accesible. Además "Relaxed Fit" aparece 3
+  veces en la ficha (etiqueta, fila y lista): revisar en Fase 2 (ficha premium).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
 - **Próximo paso:** revisión de F1-T3 por el usuario.
