@@ -33,6 +33,20 @@ const DB = {
         return data;
     },
 
+    async getRelacionados(categoria, idActual, limite) {
+        if (!categoria) return [];
+        const { data, error } = await supabaseClient
+            .from("productos")
+            .select("*")
+            .eq("activo", true)
+            .eq("categoria", categoria)
+            .neq("id", idActual)
+            .order("created_at", { ascending: false })
+            .limit(limite);
+        if (error) { console.error(error); return []; }
+        return data;
+    },
+
     /*==================================
     IMAGENES
     ==================================*/

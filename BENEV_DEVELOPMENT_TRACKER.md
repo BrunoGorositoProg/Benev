@@ -14,7 +14,7 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   sitemap.xml e imagen OG responden 200; metas OG presentes en el HTML crudo; `noindex` en carrito; ficha con título y
   descripción reales; consola limpia. Pendiente del usuario: probar la vista previa compartiendo el link y dar de alta
   Google Search Console con el sitemap.
-- **Próxima tarea propuesta:** F1-T6 B11 (escapar datos en innerHTML) + B16 (la ficha descarga todo el catálogo).
+- F1-T6 B11 (escapar datos) + B16 (ficha liviana) — **aprobada y publicada** (2026-12-08).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
 - **Próximo paso:** revisión de F1-T3 por el usuario.
@@ -161,6 +161,31 @@ Fecha: 2026-12-08. Commit y push autorizados.
 **Límite conocido:** WhatsApp/Instagram no ejecutan JS: al compartir una ficha se ve la vista previa general de Benev,
 no la del producto. Vista previa por producto requiere una función de Vercel (decisión futura, sin costo en plan Hobby).
 
+### F1-T6 — Datos escapados (B11) y ficha liviana (B16) — APROBADA Y PUBLICADA
+Fecha: 2026-12-08. Commit y push autorizados.
+
+**Archivos**
+- `components/footer.js`: nueva función global `escapeHTML()` junto a `BENEV_WHATSAPP_URL` (footer.js carga antes que
+  card/products/cart en las 4 páginas; no se cambió el orden de scripts).
+- `components/card.js`, `assets/js/cart.js`, `assets/js/products.js`: todo dato de la base o del carrito que entra por
+  innerHTML (nombre, categoría, fit, descripción, gramaje, composición, color, talle, imágenes, guía de talles) pasa
+  por `escapeHTML`. El mensaje de WhatsApp no se escapa (va codificado con encodeURIComponent).
+- `assets/js/products.js` (B16): la ficha pide producto, variantes e imágenes en paralelo; `cargarProductos()` no corre
+  en la ficha; relacionados con `DB.getRelacionados()` (misma categoría, máx. 4). Si no hay imágenes, no rompe.
+- `assets/js/supabase.js`: nuevo `getRelacionados(categoria, idActual, limite)`.
+- `whatsapp-checkout.test.js`: +5 pruebas de escape → 121/0.
+
+**Pruebas (local)**
+| Prueba | Resultado |
+|---|---|
+| Node 121/0 (escape en drawer, mensaje WhatsApp intacto) | PASSED |
+| Ficha: 3 consultas en paralelo (inician a 103 ms, ~420 ms total) + relacionados limit 4; sin descargar el catálogo | PASSED |
+| Ficha: título, 5 talles, 8 miniaturas, guía de talles con 5 filas, relacionados | PASSED |
+| Carrito con nombre `<img onerror>` en navegador: se muestra como texto, no ejecuta | PASSED |
+| Home (1 consulta, 2 destacados) y Tienda (2 productos) | PASSED |
+| Consola sin errores; CRLF en todos los archivos | PASSED |
+| Producción | NOT TESTED — no publicado |
+
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
 No se modificó nada: solo consultas SELECT, una de ellas dentro de una transacción `read only` con rol `anon`.
@@ -211,9 +236,9 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
 ## Plan de fases (esquema completo)
-**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · F1-T6 B11 innerHTML sin escapar + B16 ficha
-descarga todo el catálogo · F1-T7 B3 sin respaldo si Supabase falla · F1-T8 B6–B8 accesibilidad.
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5).
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · F1-T7 B3 sin respaldo si Supabase falla ·
+F1-T8 B6–B8 accesibilidad.
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6).
 **Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).

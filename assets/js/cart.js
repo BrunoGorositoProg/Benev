@@ -246,16 +246,17 @@ class Cart {
 
     /* ── ITEM TEMPLATE ───────────────────────────────────── */
     itemTemplate(item, index) {
+        const e = typeof escapeHTML === "function" ? escapeHTML : v => String(v ?? "");
         return `
 <div class="cart-item${item.noDisponible ? " is-unavailable" : ""}">
 
     <div class="cart-item-img">
-        <img src="${item.imagen}" alt="${item.nombre}" loading="lazy">
+        <img src="${e(item.imagen)}" alt="${e(item.nombre)}" loading="lazy">
     </div>
 
     <div class="cart-item-info">
-        <span class="cart-item-name">${item.nombre}</span>
-        <span class="cart-item-meta">${item.color ? `Color: ${item.color} · ` : ""}Talle: ${item.talle}</span>
+        <span class="cart-item-name">${e(item.nombre)}</span>
+        <span class="cart-item-meta">${item.color ? `Color: ${e(item.color)} · ` : ""}Talle: ${e(item.talle)}</span>
         <span class="cart-item-price">${Number.isFinite(item.precio) ? "$" + item.precio.toLocaleString("es-AR") : "Precio no disponible"}</span>
         ${item.noDisponible ? `<span class="cart-item-alert" role="status">Sin stock. Eliminalo para continuar.</span>` : ""}
         ${!item.noDisponible && item.ajustado ? `<span class="cart-item-alert" role="status">Ajustamos la cantidad al stock disponible.</span>` : ""}
@@ -263,7 +264,7 @@ class Cart {
 
         <div class="cart-qty">
             <button class="cart-qty-btn cart-minus" data-index="${index}" aria-label="Reducir">−</button>
-            <span class="cart-qty-num">${item.cantidad}</span>
+            <span class="cart-qty-num">${e(item.cantidad)}</span>
             <button class="cart-qty-btn cart-plus"  data-index="${index}" aria-label="Aumentar">+</button>
         </div>
 

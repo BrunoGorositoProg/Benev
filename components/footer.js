@@ -2,6 +2,15 @@
    footer.js se carga antes que cart.js, que lo usa para el pedido. */
 const BENEV_WHATSAPP_URL = "https://wa.me/5493492603416";
 
+/* Escapa texto antes de insertarlo con innerHTML (B11): un dato de la base
+   con < > " ' & no puede romper la página ni inyectar código.
+   Global: lo usan card.js, products.js y cart.js (todos cargan después). */
+function escapeHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
 class Footer {
   render() {
     const year = new Date().getFullYear();

@@ -169,6 +169,19 @@ for (const [nombre, o] of invalidos) {
     check("Contador oculto con bolsa vacía", b.els["cart-count"].style.display === "none");
 }
 
+/* ── 6b. F1-T6 (B11): datos escapados en el drawer, mensaje intacto ── */
+{
+    const malo = '<img src=x onerror="alert(1)">';
+    const b = boot([item({ nombre: "Buzo " + malo, color: malo, talle: "M<b>", imagen: 'a.jpg" onerror="x' })]);
+    const html = b.els["cart-items"]?.innerHTML || "";
+    check("B11: escapeHTML definido globalmente", vm.runInContext("typeof escapeHTML", b.ctx) === "function");
+    check("B11: el drawer no inserta etiquetas del nombre/color", !html.includes("<img src=x") && html.includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+    check("B11: el talle se escapa", html.includes("M&lt;b&gt;"));
+    check("B11: el src de la imagen no se rompe", html.includes('src="a.jpg&quot; onerror=&quot;x"'));
+    b.cart.checkout();
+    check("B11: el mensaje de WhatsApp lleva el texto original", (texto(b.opened[0]?.url || "x") || "").includes("• Buzo " + malo));
+}
+
 /* ── 7. F1-T4: color en el pedido y sincronización con el catálogo ── */
 function bootConDB(stored, snapshot) {
     const b = boot(stored);

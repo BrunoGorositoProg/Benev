@@ -5,6 +5,8 @@ let productosFiltrados = [];
 CARGAR TODOS LOS PRODUCTOS
 ==================================*/
 async function cargarProductos() {
+    /* B16: solo Home y Tienda muestran el catálogo; la ficha no lo descarga. */
+    if (!document.getElementById("featured-products") && !document.getElementById("shop-products")) return;
     try {
         productos = await DB.getProductos();
         productosFiltrados = [...productos];
@@ -172,7 +174,12 @@ async function cargarProducto() {
     const id = Number(new URLSearchParams(window.location.search).get("id"));
     if (!id) return;
 
-    const producto = await DB.getProducto(id);
+    /* B16: las 3 consultas de la ficha van en paralelo (antes, una tras otra). */
+    const [producto, variantesRaw, imagenesDB] = await Promise.all([
+        DB.getProducto(id),
+        DB.getVariantes(id),
+        DB.getImagenes(id)
+    ]);
     if (!producto) {
         container.innerHTML = `<h2 style="padding:120px 0;text-align:center">Producto no encontrado.</h2>`;
         document.title = "Producto no encontrado | Benev";
@@ -181,9 +188,9 @@ async function cargarProducto() {
 
     actualizarMetadatosProducto(producto);
 
-    const variantesRaw = await DB.getVariantes(id);
+    const e = escapeHTML;
     const variantes    = ordenarVariantes(variantesRaw); // ← ORDER FIX
-    let imagenes = await DB.getImagenes(id);
+    let imagenes = imagenesDB;
 
     if (!imagenes || imagenes.length === 0) {
         imagenes = [
@@ -208,25 +215,25 @@ async function cargarProducto() {
         <div class="gallery-main">
             <img
                 id="main-product-image"
-                src="${imagenes[0].imagen}"
-                alt="${producto.nombre}">
+                src="${e(imagenes[0]?.imagen)}"
+                alt="${e(producto.nombre)}">
         </div>
 
     </div>
 
     <div class="product-information">
 
-        <span class="product-category">${producto.categoria || ""}</span>
+        <span class="product-category">${e(producto.categoria)}</span>
 
-        <h1>${producto.nombre}</h1>
+        <h1>${e(producto.nombre)}</h1>
 
         <p class="product-price">$${Number(producto.precio).toLocaleString("es-AR")}</p>
 
-        <p class="product-description">${producto.descripcion || ""}</p>
+        <p class="product-description">${e(producto.descripcion)}</p>
 
         ${producto.fit ? `
         <div class="product-fit-row">
-            <span class="product-fit-label">${producto.fit}</span>
+            <span class="product-fit-label">${e(producto.fit)}</span>
             ${producto.size_guide_id ? `
             <button class="size-guide-btn" id="size-guide-btn">
                 Guía de talles
@@ -237,7 +244,7 @@ async function cargarProducto() {
             <div class="size-guide-backdrop" id="size-guide-backdrop"></div>
             <div class="size-guide-panel">
                 <button class="size-guide-close" id="size-guide-close">&#x2715;</button>
-                <p class="size-guide-product">${producto.nombre}</p>
+                <p class="size-guide-product">${e(producto.nombre)}</p>
                 <h2 class="size-guide-title">Guía de talles</h2>
                 <div class="size-guide-body">
                     <div class="size-guide-illustration" id="size-guide-illustration"></div>
@@ -266,9 +273,9 @@ async function cargarProducto() {
         </button>
 
         <ul class="product-details">
-            ${producto.fit        ? `<li>${producto.fit}</li>` : ""}
-            ${producto.gramaje    ? `<li>${producto.gramaje}</li>` : ""}
-            ${producto.composicion? `<li>${producto.composicion}</li>` : ""}
+            ${producto.fit        ? `<li>${e(producto.fit)}</li>` : ""}
+            ${producto.gramaje    ? `<li>${e(producto.gramaje)}</li>` : ""}
+            ${producto.composicion? `<li>${e(producto.composicion)}</li>` : ""}
         </ul>
 
     </div>
@@ -280,7 +287,7 @@ async function cargarProducto() {
     imagenes.forEach((img, i) => {
         const div = document.createElement("div");
         div.className = "gallery-thumb" + (i === 0 ? " active" : "");
-        div.innerHTML = `<img src="${img.imagen}" alt="">`;
+        div.innerHTML = `<img src="${e(img.imagen)}" alt="">`;
         div.addEventListener("click", () => {
             document.querySelectorAll(".gallery-thumb").forEach(t => t.classList.remove("active"));
             div.classList.add("active");
@@ -350,15 +357,15 @@ async function cargarProducto() {
                 if (guide?.talles) {
                     tbody.innerHTML = guide.talles.map(t => `
                         <tr>
-                            <td>${t.talle}</td>
-                            <td>${t.largo}</td>
-                            <td>${t.ancho}</td>
+                            <td>${e(t.talle)}</td>
+                            <td>${e(t.largo)}</td>
+                            <td>${e(t.ancho)}</td>
                         </tr>`).join("");
                 }
                 if (guide?.imagen_guia) {
                     const illustration = document.getElementById("size-guide-illustration");
                     if (illustration) {
-                        illustration.innerHTML = `<img src="${guide.imagen_guia}" alt="Guía de talles ${producto.nombre}">`;
+                        illustration.innerHTML = `<img src="${e(guide.imagen_guia)}" alt="Guía de talles ${e(producto.nombre)}">`;
                     }
                 }
             }
@@ -381,10 +388,8 @@ async function cargarRelacionados(categoria, idActual) {
     const container = document.getElementById("related-products");
     if (!container) return;
 
-    const todos = productos.length ? productos : await DB.getProductos();
-    const relacionados = todos
-        .filter(p => p.categoria === categoria && p.id !== idActual)
-        .slice(0, 4);
+    /* B16: pide solo hasta 4 productos de la misma categoría. */
+    const relacionados = await DB.getRelacionados(categoria, idActual, 4);
 
     if (!relacionados.length) {
         document.querySelector(".related-products")?.remove();
