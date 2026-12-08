@@ -4,7 +4,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 
 ## Estado actual
 - **Fase actual:** 1 — Fundamentos, estabilidad y correcciones.
-- **Última tarea:** F1-T1 Pedido por WhatsApp — **aprobada** (2026-12-08), commit local sin push ni deploy.
+- **Última tarea:** F1-T1 Pedido por WhatsApp — **aprobada y publicada** (2026-12-08, push autorizado, commit `edba847`).
+  Verificado en producción: pedido correcto en desktop y mobile (375 px), footer con el mismo número, consola sin errores.
+  `resumen.md`, `CLAUDE.md`, el tracker, el test, `.env.local` y `.vercelignore` responden 404 en el sitio.
 - **Próximo paso:** definir con el usuario la tarea legal/confianza (políticas y avisos) y la siguiente de Fase 1.
 
 ## Fases
