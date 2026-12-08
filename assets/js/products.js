@@ -197,6 +197,54 @@ function actualizarMetadatosProducto(producto) {
 }
 
 /*==================================
+F2-T2 — DATOS ESTRUCTURADOS (Schema.org Product)
+Para que Google entienda nombre, precio y disponibilidad.
+Solo datos reales de la base; la disponibilidad sale del
+stock de las variantes activas.
+==================================*/
+function agregarDatosEstructurados(producto, variantes, imagenes) {
+    const base = "https://benevoficial.vercel.app/";
+    const url  = `${base}product.html?id=${producto.id}`;
+    const precio = Number(producto.precio);
+    const hayStock = variantes.some(v => v.activo !== false && (v.stock ?? 0) > 0);
+
+    const datos = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: producto.nombre,
+        image: imagenes.filter(Boolean).map(src => new URL(src, base).href),
+        brand: { "@type": "Brand", name: "Benev" },
+        url
+    };
+    const descripcion = [producto.descripcion, producto.fit, producto.gramaje, producto.composicion]
+        .map(v => (v || "").toString().trim())
+        .filter((v, i, arr) => v && arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i)
+        .join(". ");
+    if (descripcion) datos.description = descripcion;
+    if (producto.color) datos.color = producto.color;
+    if (producto.categoria) datos.category = producto.categoria;
+    if (Number.isFinite(precio) && precio > 0) {
+        datos.offers = {
+            "@type": "Offer",
+            url,
+            priceCurrency: "ARS",
+            price: precio,
+            availability: hayStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition"
+        };
+    }
+
+    let script = document.getElementById("producto-schema");
+    if (!script) {
+        script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.id = "producto-schema";
+        document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(datos).replace(/</g, "\\u003c");
+}
+
+/*==================================
 PÁGINA DE PRODUCTO
 ==================================*/
 async function cargarProducto() {
@@ -231,6 +279,10 @@ async function cargarProducto() {
 
     const e = escapeHTML;
     const variantes    = ordenarVariantes(variantesRaw); // ← ORDER FIX
+    /* F2-T2: el fit se muestra una sola vez (antes aparecía como descripción, etiqueta y lista) */
+    const textoPlano = v => (v || "").toString().trim().toLowerCase();
+    const mostrarDescripcion = !!textoPlano(producto.descripcion)
+        && textoPlano(producto.descripcion) !== textoPlano(producto.fit);
     let imagenes = imagenesDB;
 
     if (!imagenes || imagenes.length === 0) {
@@ -245,6 +297,8 @@ async function cargarProducto() {
             producto.imagen8
         ].filter(Boolean).map(imagen => ({ imagen }));
     }
+
+    agregarDatosEstructurados(producto, variantes, imagenes.map(i => i.imagen));
 
     container.innerHTML = `
 <section class="product-view">
@@ -276,11 +330,11 @@ async function cargarProducto() {
 
         <p class="product-price">$${Number(producto.precio).toLocaleString("es-AR")}</p>
 
-        <p class="product-description">${e(producto.descripcion)}</p>
+        ${mostrarDescripcion ? `<p class="product-description">${e(producto.descripcion)}</p>` : ""}
 
-        ${producto.fit ? `
+        ${producto.fit || producto.size_guide_id ? `
         <div class="product-fit-row">
-            <span class="product-fit-label">${e(producto.fit)}</span>
+            ${producto.fit ? `<span class="product-fit-label">${e(producto.fit)}</span>` : ""}
             ${producto.size_guide_id ? `
             <button class="size-guide-btn" id="size-guide-btn">
                 Guía de talles
@@ -320,11 +374,12 @@ async function cargarProducto() {
             Agregar al carrito
         </button>
 
+        ${producto.color || producto.gramaje || producto.composicion ? `
         <ul class="product-details">
-            ${producto.fit        ? `<li>${e(producto.fit)}</li>` : ""}
+            ${producto.color      ? `<li>Color: ${e(producto.color)}</li>` : ""}
             ${producto.gramaje    ? `<li>${e(producto.gramaje)}</li>` : ""}
             ${producto.composicion? `<li>${e(producto.composicion)}</li>` : ""}
-        </ul>
+        </ul>` : ""}
 
     </div>
 

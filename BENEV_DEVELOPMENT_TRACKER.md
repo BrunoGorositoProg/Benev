@@ -27,8 +27,10 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F1-T8 B6–B8 accesibilidad — **aprobada y publicada** (commit `c16537c`). Verificada en producción: carrito `inert`
   cerrado, foco a "Cerrar" y de vuelta con Escape, talles con nombre accesible, aviso sin talle, WhatsApp OK.
 - **Fase 1 cerrada salvo F1-T2 (legal)**, que queda abierta esperando datos del usuario. El usuario pidió pasar a Fase 2.
-- **Fase actual: 2.** F2-T1 Galería de la ficha — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F2-T1.
+- **Fase actual: 2.** F2-T1 Galería de la ficha — **aprobada y publicada** (commit `16a0945`). Verificada en
+  producción: 8 miniaturas, flechas, contador, visor con contador sincronizado y cierre con Escape.
+- F2-T2 Ficha sin repeticiones + datos estructurados (Schema.org) — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F2-T2. Luego F2-T3: link del producto en el mensaje de WhatsApp.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -245,7 +247,7 @@ No cambia el flujo de pedido ni Supabase.
 | Lector de pantalla real (NVDA / VoiceOver) | NOT TESTED — requiere al usuario |
 | Producción: inert, foco, talles, aviso sin talle, pedido por WhatsApp | PASSED |
 
-### F2-T1 — Galería de la ficha: flechas, swipe, teclado y visor con zoom — ESPERANDO REVISIÓN
+### F2-T1 — Galería de la ficha: flechas, swipe, teclado y visor con zoom — APROBADA Y PUBLICADA
 - `assets/js/products.js`: nueva `iniciarGaleria(urls, nombre)` (reemplaza el armado de miniaturas). Foto principal con
   flechas, contador "1 / 8", swipe horizontal en mobile (ignora el desplazamiento vertical), flechas del teclado y
   vuelta circular; `alt` con "imagen N de 8". Clic/Enter o botón "Ampliar" abre un visor a pantalla completa con la
@@ -263,8 +265,29 @@ No cambia el flujo de pedido ni Supabase.
 | Visor: abre con foco en Cerrar, flecha → sincroniza ficha y visor, zoom en el punto tocado, Tab no sale, Escape devuelve el foco, no abre el carrito | PASSED |
 | Mobile 375 px: swipe izq./der. cambia la foto; gesto vertical no; foto arriba y miniaturas debajo sin superposición; sin scroll horizontal | PASSED (swipe con eventos táctiles simulados) |
 | Swipe y zoom con el dedo en un teléfono real | NOT TESTED — requiere al usuario |
-| Producción | NOT TESTED — no publicado |
+| Producción: 8 miniaturas, siguiente → 2/8, visor abre en 2/8 y cierra con Escape | PASSED |
 **Advertencia (Fase 5):** las miniaturas y el visor cargan las fotos originales (~2900 px); optimizarlas en Fase 5.
+
+### F2-T2 — Ficha sin repeticiones + datos estructurados para Google — ESPERANDO REVISIÓN
+En la base, `descripcion` y `fit` valen ambos "Relaxed Fit", por eso se leía 3 veces.
+- `assets/js/products.js`:
+  - La descripción solo se muestra si es distinta del fit. El fit queda una vez, junto a "Guía de talles".
+  - La lista de detalles ahora es Color, gramaje y composición (el fit ya no se repite ahí).
+  - "Guía de talles" aparece aunque un producto no tenga fit cargado (antes dependía del fit).
+  - Nueva `agregarDatosEstructurados()`: JSON-LD `Product` con nombre, imágenes reales, marca, color,
+    categoría, descripción (sin duplicados) y oferta en ARS con precio real; disponibilidad InStock/OutOfStock según
+    el stock de las variantes.
+- Sin cambios en Supabase ni en el pedido.
+
+| Prueba | Resultado |
+|---|---|
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Ficha 1 y 2: "Relaxed Fit" 1 vez; detalles "Color: Negro · 300 GSM · Frisa"; guía de talles presente | PASSED |
+| JSON-LD: precio 45000 ARS, InStock, 8 imágenes con URL absoluta, marca Benev | PASSED |
+| CSP de producción no bloquea un `application/ld+json` agregado por JS (prueba en el sitio real) | PASSED |
+| Mobile 375 px sin scroll horizontal | PASSED |
+| Prueba de resultados enriquecidos de Google (Rich Results Test) | NOT TESTED — se hace con la URL publicada; Google puede advertir que faltan envío y devoluciones (datos del usuario, F1-T2) |
+| Producción | NOT TESTED — no publicado |
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
@@ -318,8 +341,9 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 ## Plan de fases (esquema completo)
 **Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario).
 Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7), B6–B8 (F1-T8).
-**Fase 2:** galería con swipe, zoom y miniaturas (F2-T1, en revisión) · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
-Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
+**Fase 2:** galería con swipe, zoom y miniaturas (F2-T1 ✔) · fit repetido + Schema.org (F2-T2, en revisión) ·
+ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
+Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con link (F2-T3) · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).
 **Fase 3:** paleta vigente (negro, blanco, beige, chocolate claro, neutros) · Instrument Serif · Home editorial · plantilla de Drop.
 **Fase 4:** selector de ángulos · perchas/estante con alternativa mobile (requiere fotos con fondo recortado) ·
