@@ -66,8 +66,14 @@ class Cart {
 
     /* ── STORAGE ─────────────────────────────────────────── */
     load() {
-        const data = localStorage.getItem(this.storageKey);
-        this.items = data ? JSON.parse(data) : [];
+        /* Si el contenido guardado está corrupto, se arranca con la bolsa vacía
+           en lugar de romper todo el carrito. */
+        try {
+            const data = JSON.parse(localStorage.getItem(this.storageKey));
+            this.items = Array.isArray(data) ? data : [];
+        } catch {
+            this.items = [];
+        }
     }
     save() {
         localStorage.setItem(this.storageKey, JSON.stringify(this.items));
@@ -163,12 +169,12 @@ class Cart {
 
         let total = 0;
         this.itemsContainer.innerHTML = this.items.map((item, i) => {
-            total += item.precio * item.cantidad;
+            total += Number.isFinite(item.precio) ? item.precio * item.cantidad : NaN;
             return this.itemTemplate(item, i);
         }).join("");
 
         if (this.totalElement) {
-            this.totalElement.textContent = "$" + total.toLocaleString("es-AR");
+            this.totalElement.textContent = Number.isFinite(total) ? "$" + total.toLocaleString("es-AR") : "—";
         }
 
         this.bindItemEvents();
@@ -186,7 +192,7 @@ class Cart {
     <div class="cart-item-info">
         <span class="cart-item-name">${item.nombre}</span>
         <span class="cart-item-meta">Talle: ${item.talle}</span>
-        <span class="cart-item-price">$${item.precio.toLocaleString("es-AR")}</span>
+        <span class="cart-item-price">${Number.isFinite(item.precio) ? "$" + item.precio.toLocaleString("es-AR") : "Precio no disponible"}</span>
 
         <div class="cart-qty">
             <button class="cart-qty-btn cart-minus" data-index="${index}" aria-label="Reducir">−</button>
@@ -232,17 +238,39 @@ class Cart {
             return;
         }
 
-        let msg = `*Benev — Built Different*%0A%0A`;
-        msg += `*Pedido:*%0A%0A`;
+        /* No se envía un pedido con datos incompletos o con precio inválido
+           (evita mensajes con "$NaN", "undefined" o montos en cero). */
+        if (!this.items.every(item => this.isValidOrderItem(item))) {
+            alert("Hay un producto con datos incompletos en tu bolsa. Eliminalo y volvé a agregarlo antes de enviar el pedido.");
+            return;
+        }
+
+        if (typeof BENEV_WHATSAPP_URL === "undefined") {
+            alert("No pudimos abrir WhatsApp. Escribinos desde el enlace de contacto.");
+            return;
+        }
+
+        let msg = `*Benev — Built Different*\n\n`;
+        msg += `*Pedido:*\n\n`;
         this.items.forEach(item => {
-            msg += `• ${item.nombre}%0A`;
-            msg += `  Talle: ${item.talle}%0A`;
-            msg += `  Cantidad: ${item.cantidad}%0A`;
-            msg += `  Subtotal: $${(item.precio * item.cantidad).toLocaleString("es-AR")}%0A%0A`;
+            msg += `• ${item.nombre}\n`;
+            msg += `  Talle: ${item.talle}\n`;
+            msg += `  Cantidad: ${item.cantidad}\n`;
+            msg += `  Subtotal: $${(item.precio * item.cantidad).toLocaleString("es-AR")}\n\n`;
         });
         msg += `*TOTAL: $${this.getSubtotal().toLocaleString("es-AR")}*`;
 
-        window.open(`https://wa.me/5493492603416?text=${msg}`, "_blank");
+        /* Se codifica UNA sola vez: así "&", "#", "+", "%" o acentos en un
+           nombre no cortan ni alteran el mensaje. */
+        window.open(`${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    isValidOrderItem(item) {
+        return !!item
+            && typeof item.nombre === "string" && item.nombre.trim() !== ""
+            && item.talle !== undefined && item.talle !== null && String(item.talle).trim() !== ""
+            && Number.isInteger(item.cantidad) && item.cantidad >= 1
+            && typeof item.precio === "number" && Number.isFinite(item.precio) && item.precio > 0;
     }
 
     /* ── HELPERS ─────────────────────────────────────────── */

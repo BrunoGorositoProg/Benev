@@ -1,0 +1,4 @@
+# Archivos que no deben publicarse en el sitio
+*.md
+.env*
+whatsapp-checkout.test.js

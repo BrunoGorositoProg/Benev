@@ -1,3 +1,7 @@
+/* Enlace de WhatsApp de Benev: se define UNA sola vez acá.
+   footer.js se carga antes que cart.js, que lo usa para el pedido. */
+const BENEV_WHATSAPP_URL = "https://wa.me/5493492603416";
+
 class Footer {
   render() {
     const year = new Date().getFullYear();
@@ -20,7 +24,7 @@ class Footer {
       <div>
         <h4>Contact</h4>
         <a href="https://instagram.com/benev.oficial" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://wa.me/5493492603416" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="${BENEV_WHATSAPP_URL}" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
 
