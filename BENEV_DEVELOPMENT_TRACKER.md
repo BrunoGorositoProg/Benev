@@ -10,7 +10,11 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F1-T3 Arreglos visibles (B17, B4, B5) — **aprobada y publicada** (commit `f14d0c4`), verificada en producción.
 - F1-T4 Datos del pedido al día (B2 + B1b) — **aprobada y publicada** (commit `4af2ca3`). Verificada en producción:
   carrito viejo se corrige (precio, cantidad, color), talle agotado bloquea el pedido, mensaje con Color, consola limpia.
-- F1-T5 SEO básico + B9–B10 — **aprobada y publicada** (2026-12-08).
+- F1-T5 SEO básico + B9–B10 — **aprobada y publicada** (commit `75af650`). Verificada en producción: robots.txt,
+  sitemap.xml e imagen OG responden 200; metas OG presentes en el HTML crudo; `noindex` en carrito; ficha con título y
+  descripción reales; consola limpia. Pendiente del usuario: probar la vista previa compartiendo el link y dar de alta
+  Google Search Console con el sitemap.
+- **Próxima tarea propuesta:** F1-T6 B11 (escapar datos en innerHTML) + B16 (la ficha descarga todo el catálogo).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
 - **Próximo paso:** revisión de F1-T3 por el usuario.
