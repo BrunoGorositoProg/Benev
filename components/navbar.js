@@ -14,11 +14,11 @@ class Navbar {
     </nav>
 
     <div class="nav-actions">
-      <button id="cart-button" class="nav-icon" aria-label="Cart">
-        <i class="fa-solid fa-bag-shopping"></i>
-        <span id="cart-count">0</span>
+      <button id="cart-button" class="nav-icon" aria-label="Abrir carrito" aria-controls="cart-drawer-panel" aria-expanded="false">
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+        <span id="cart-count" aria-hidden="true">0</span>
       </button>
-      <button id="menu-button" class="nav-icon mobile-only" aria-label="Menu">
+      <button id="menu-button" class="nav-icon mobile-only" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>
@@ -45,6 +45,8 @@ const menuIcon    = menuButton?.querySelector('i');
 
 menuButton?.addEventListener('click', () => {
   const open = mobileMenu.classList.toggle('active');
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
   if (menuIcon) {
     menuIcon.className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
   }
@@ -54,6 +56,8 @@ menuButton?.addEventListener('click', () => {
 mobileMenu?.querySelectorAll('a').forEach(a => {
   a.addEventListener('click', () => {
     mobileMenu.classList.remove('active');
+    menuButton?.setAttribute('aria-expanded', 'false');
+    menuButton?.setAttribute('aria-label', 'Abrir menú');
     if (menuIcon) menuIcon.className = 'fa-solid fa-bars';
   });
 });

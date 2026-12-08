@@ -15,7 +15,7 @@ class Card {
 
         <div class="product-image">
             <img class="img-front" src="${e(p.imagen_principal)}" alt="${e(p.nombre)}" loading="lazy">
-            <img class="img-back"  src="${e(img2)}"               alt="${e(p.nombre)}" loading="lazy">
+            <img class="img-back"  src="${e(img2)}"               alt="" loading="lazy">
             ${p.nuevo ? `<span class="product-tag">Nuevo</span>` : ""}
             ${p.destacado && !p.nuevo ? `<span class="product-tag">Destacado</span>` : ""}
         </div>

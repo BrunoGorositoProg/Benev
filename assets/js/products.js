@@ -306,8 +306,9 @@ async function cargarProducto() {
             </div>
         </div>
 
-        <span class="size-label">Talle</span>
-        <div class="size-selector" id="size-selector"></div>
+        <span class="size-label" id="size-label">Talle</span>
+        <div class="size-selector" id="size-selector" role="group" aria-labelledby="size-label"></div>
+        <p class="size-error" id="size-error" role="alert" hidden>Elegí un talle para continuar.</p>
 
         <button class="btn-primary btn-add-cart" id="add-cart-btn">
             Agregar al carrito
@@ -326,12 +327,20 @@ async function cargarProducto() {
     /* miniaturas */
     const thumbs = document.getElementById("gallery-thumbnails");
     imagenes.forEach((img, i) => {
-        const div = document.createElement("div");
+        /* B7: miniaturas como botones, para usarlas con teclado y lector de pantalla */
+        const div = document.createElement("button");
+        div.type = "button";
         div.className = "gallery-thumb" + (i === 0 ? " active" : "");
+        div.setAttribute("aria-label", `Ver imagen ${i + 1} de ${imagenes.length}`);
+        div.setAttribute("aria-pressed", String(i === 0));
         div.innerHTML = `<img src="${e(img.imagen)}" alt="">`;
         div.addEventListener("click", () => {
-            document.querySelectorAll(".gallery-thumb").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".gallery-thumb").forEach(t => {
+                t.classList.remove("active");
+                t.setAttribute("aria-pressed", "false");
+            });
             div.classList.add("active");
+            div.setAttribute("aria-pressed", "true");
             changeImage(img.imagen);
         });
         thumbs.appendChild(div);
@@ -346,11 +355,21 @@ async function cargarProducto() {
         btn.dataset.id    = v.id;
         btn.dataset.stock = v.stock ?? 0;
         btn.disabled      = sinStock;
+        btn.type          = "button";
         btn.title         = sinStock ? "Sin stock" : `Stock: ${v.stock}`;
         btn.textContent   = v.talle;
+        /* B8: el nombre accesible es el talle (antes se anunciaba "Stock: 2") */
+        btn.setAttribute("aria-label", sinStock ? `${v.talle}, sin stock` : v.talle);
+        btn.setAttribute("aria-pressed", "false");
         btn.addEventListener("click", () => {
-            document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("selected"));
+            document.querySelectorAll(".size-btn").forEach(b => {
+                b.classList.remove("selected");
+                b.setAttribute("aria-pressed", "false");
+            });
             btn.classList.add("selected");
+            btn.setAttribute("aria-pressed", "true");
+            const aviso = document.getElementById("size-error");
+            if (aviso) aviso.hidden = true;
         });
         sizeContainer.appendChild(btn);
     });
@@ -362,6 +381,10 @@ async function cargarProducto() {
         if (!selectedBtn) {
             sizeContainer.style.outline = "1px solid red";
             setTimeout(() => sizeContainer.style.outline = "", 1200);
+            /* B8: el aviso también se dice en texto, no solo con el borde rojo */
+            const aviso = document.getElementById("size-error");
+            if (aviso) aviso.hidden = false;
+            sizeContainer.querySelector(".size-btn:not([disabled])")?.focus();
             return;
         }
         const variante = variantes.find(v => v.id === Number(selectedBtn.dataset.id));

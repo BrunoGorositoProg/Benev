@@ -28,6 +28,7 @@ function makeEl() {
         classList: { add() {}, remove() {}, contains() { return false; } },
         addEventListener(t, fn) { handlers[t] = fn; },
         querySelectorAll() { return []; },
+        setAttribute() {}, removeAttribute() {}, focus() {},
         _handlers: handlers
     };
 }

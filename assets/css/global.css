@@ -83,6 +83,12 @@ main{ overflow-x:hidden; }
   color:#fff;
 }
 
+/* B6: foco visible al navegar con teclado (no aparece con mouse) */
+:focus-visible{
+  outline:2px solid var(--color-text);
+  outline-offset:3px;
+}
+
 /* B3: catálogo no disponible (Home, Tienda y ficha) */
 .catalog-error{
   grid-column:1/-1;

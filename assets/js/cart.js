@@ -9,12 +9,12 @@ if (_drawerContainer) {
     _drawerContainer.innerHTML = `
 <div id="cart-overlay" class="cart-overlay"></div>
 
-<aside id="cart-drawer-panel" class="cart-drawer">
+<aside id="cart-drawer-panel" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" inert>
 
     <div class="cart-header">
         <div class="cart-header-info">
             <span class="cart-label">Tu bolsa</span>
-            <h2>Carrito</h2>
+            <h2 id="cart-title">Carrito</h2>
         </div>
         <button id="close-cart" class="close-cart" aria-label="Cerrar carrito">
             <i class="fa-solid fa-xmark"></i>
@@ -32,7 +32,7 @@ if (_drawerContainer) {
     <div class="cart-footer">
         <div class="cart-total">
             <span>Total</span>
-            <strong id="cart-total">$0</strong>
+            <strong id="cart-total" aria-live="polite">$0</strong>
         </div>
         <button id="checkout-btn" class="cart-checkout">
             Realizar pedido por WhatsApp
@@ -81,16 +81,30 @@ class Cart {
     }
 
     /* ── DRAWER ──────────────────────────────────────────── */
+    /* B6: cerrado queda `inert` (fuera del Tab y del lector de pantalla);
+       al abrir, el foco entra al carrito y al cerrar vuelve a donde estaba. */
+    isOpen() {
+        return !!this.drawer?.classList.contains("active");
+    }
     open() {
         this.sync();
+        if (!this.isOpen()) this.focoPrevio = document.activeElement;
+        this.drawer?.removeAttribute("inert");
         this.drawer?.classList.add("active");
         this.overlay?.classList.add("active");
+        document.getElementById("cart-button")?.setAttribute("aria-expanded", "true");
         document.body.style.overflow = "hidden";
+        document.getElementById("close-cart")?.focus({ preventScroll: true });
     }
     close() {
+        const estabaAbierto = this.isOpen();
         this.drawer?.classList.remove("active");
+        this.drawer?.setAttribute("inert", "");
         this.overlay?.classList.remove("active");
+        document.getElementById("cart-button")?.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
+        if (estabaAbierto && this.focoPrevio?.isConnected) this.focoPrevio.focus({ preventScroll: true });
+        this.focoPrevio = null;
     }
 
     /* ── EVENTS ──────────────────────────────────────────── */
@@ -103,7 +117,17 @@ class Cart {
 
         /* cerrar con Escape */
         document.addEventListener("keydown", e => {
-            if (e.key === "Escape") this.close();
+            if (!this.isOpen()) return;
+            if (e.key === "Escape") { this.close(); return; }
+            /* B6: con el carrito abierto, Tab recorre solo el carrito */
+            if (e.key === "Tab") {
+                const focusables = [...this.drawer.querySelectorAll("button:not([disabled]), a[href]")];
+                if (!focusables.length) return;
+                const primero = focusables[0], ultimo = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+                else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+                else if (!this.drawer.contains(document.activeElement)) { e.preventDefault(); primero.focus(); }
+            }
         });
 
         this.checkoutButton?.addEventListener("click", () => this.checkout());
@@ -263,12 +287,12 @@ class Cart {
         ${!item.noDisponible && item.precioActualizado ? `<span class="cart-item-alert" role="status">Precio actualizado.</span>` : ""}
 
         <div class="cart-qty">
-            <button class="cart-qty-btn cart-minus" data-index="${index}" aria-label="Reducir">−</button>
+            <button class="cart-qty-btn cart-minus" data-index="${index}" aria-label="Reducir cantidad de ${e(item.nombre)} talle ${e(item.talle)}">−</button>
             <span class="cart-qty-num">${e(item.cantidad)}</span>
-            <button class="cart-qty-btn cart-plus"  data-index="${index}" aria-label="Aumentar">+</button>
+            <button class="cart-qty-btn cart-plus"  data-index="${index}" aria-label="Aumentar cantidad de ${e(item.nombre)} talle ${e(item.talle)}">+</button>
         </div>
 
-        <button class="cart-item-remove" data-index="${index}">Eliminar</button>
+        <button class="cart-item-remove" data-index="${index}" aria-label="Eliminar ${e(item.nombre)} talle ${e(item.talle)}">Eliminar</button>
     </div>
 
 </div>`;
@@ -280,19 +304,26 @@ class Cart {
         const total = this.items.reduce((acc, i) => acc + i.cantidad, 0);
         this.counterElement.textContent = total;
         this.counterElement.style.display = total > 0 ? "flex" : "none";
+        document.getElementById("cart-button")?.setAttribute("aria-label",
+            total > 0 ? `Abrir carrito, ${total} ${total === 1 ? "producto" : "productos"}` : "Abrir carrito");
     }
 
     /* ── BIND ITEM EVENTS ────────────────────────────────── */
     bindItemEvents() {
-        this.itemsContainer.querySelectorAll(".cart-plus").forEach(btn => {
-            btn.onclick = () => this.increase(Number(btn.dataset.index));
-        });
-        this.itemsContainer.querySelectorAll(".cart-minus").forEach(btn => {
-            btn.onclick = () => this.decrease(Number(btn.dataset.index));
-        });
-        this.itemsContainer.querySelectorAll(".cart-item-remove").forEach(btn => {
-            btn.onclick = () => this.remove(Number(btn.dataset.index));
-        });
+        /* B6: al redibujar la lista, el foco vuelve al mismo botón (o al de cerrar si el ítem se fue) */
+        const conFoco = (clase, accion) => {
+            this.itemsContainer.querySelectorAll(`.${clase}`).forEach(btn => {
+                btn.onclick = () => {
+                    const index = Number(btn.dataset.index);
+                    accion(index);
+                    const mismo = this.itemsContainer.querySelector?.(`.${clase}[data-index="${index}"]`);
+                    (mismo || document.getElementById("close-cart"))?.focus?.({ preventScroll: true });
+                };
+            });
+        };
+        conFoco("cart-plus",        i => this.increase(i));
+        conFoco("cart-minus",       i => this.decrease(i));
+        conFoco("cart-item-remove", i => this.remove(i));
     }
 
     /* ── CHECKOUT → WHATSAPP ─────────────────────────────── */

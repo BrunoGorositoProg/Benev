@@ -28,6 +28,16 @@
     transform:none;
     transition:none;
   }
+  /* B8: el resto del sitio tampoco anima (zoom, carrito, menú, desplazamiento suave) */
+  html{ scroll-behavior:auto !important; }
+  *,
+  *::before,
+  *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    transition-delay:0s !important;
+  }
 }
 
 /* ============================================================

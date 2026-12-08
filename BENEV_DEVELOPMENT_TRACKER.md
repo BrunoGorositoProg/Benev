@@ -24,7 +24,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F1-T7 B3 (catálogo sin respaldo si Supabase falla) — **aprobada y publicada** (commit `69d5136`). Verificada en
   producción: Tienda con red caída muestra el aviso y Reintentar recupera los 2 productos; Home y ficha normales; consola
   solo con los errores provocados en la prueba.
-- **Próximo paso:** F1-T8 accesibilidad (B6–B8 + nombre accesible de talles), con aprobación del usuario.
+- F1-T8 B6–B8 accesibilidad — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F1-T8. Después, de la Fase 1 solo queda F1-T2 (legal), que espera datos del usuario:
+  si no llegan, pasar a Fase 2 dejando F1-T2 abierta (decisión del usuario).
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -214,6 +216,33 @@ No cambia el flujo de pedido ni Supabase.
 | Falla en la primera carga real (bloqueo de red antes de cargar la página) | NOT TESTED — se simuló llamando de nuevo a la carga con `fetch` caído |
 | Producción: aviso, link de WhatsApp, Reintentar → 2 productos; ficha 5 talles; Home 2 destacados | PASSED |
 
+### F1-T8 — Accesibilidad de carrito, menú, ficha y tarjetas (B6–B8) — ESPERANDO REVISIÓN
+- `assets/js/cart.js`: carrito como `role="dialog"` con `aria-modal` y título; cerrado queda `inert` (fuera del Tab y del
+  lector); al abrir, el foco va a "Cerrar" y Tab no sale del carrito; Escape solo actúa si está abierto y el foco vuelve a
+  donde estaba; total con `aria-live`; botones +/−/Eliminar dicen producto y talle; tras +/− el foco queda en el mismo
+  botón; el botón del carrito anuncia la cantidad ("Abrir carrito, 1 producto").
+- `components/navbar.js`: etiquetas en español, `aria-expanded`/`aria-controls` en carrito y menú mobile.
+- `assets/js/products.js`: talles con nombre accesible = talle ("M, sin stock"), `aria-pressed`, grupo "Talle"; el
+  `title` con stock se conserva como tooltip. Sin talle elegido: aviso en texto "Elegí un talle para continuar." y foco
+  al primer talle (antes solo un borde rojo). Miniaturas como `<button>` ("Ver imagen N de 8", `aria-pressed`).
+- `components/card.js`: la segunda foto lleva `alt=""` (el nombre no se lee dos veces).
+- CSS: `:focus-visible` global (global.css); segunda foto también al enfocar con teclado (home/shop/product.css);
+  `prefers-reduced-motion` ahora cubre todas las transiciones, animaciones y el scroll suave (animation.css);
+  estilos `.size-error` y reset de `.gallery-thumb` (product.css).
+- `whatsapp-checkout.test.js`: el DOM simulado suma `setAttribute`/`removeAttribute`/`focus`.
+
+| Prueba | Resultado |
+|---|---|
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Árbol de accesibilidad de la ficha: talles "XL, L, M, sin stock, S, XS", grupo, miniaturas con nombre; carrito cerrado ausente | PASSED |
+| Teclado real: Shift+Tab/Tab dan la vuelta dentro del carrito; Escape cierra y el foco vuelve a "Agregar al carrito" | PASSED |
+| +/− mantiene el foco; Eliminar lleva el foco a "Cerrar"; pedido abre WhatsApp una vez con el número correcto | PASSED |
+| Sin talle: aviso visible y foco en XL; al elegir talle el aviso se oculta | PASSED |
+| Mobile 375 px: menú alterna `aria-expanded` y etiqueta; tarjeta enfocada muestra 2.ª foto; sin scroll horizontal | PASSED |
+| Regla de movimiento reducido cargada | PASSED (CSSOM) · con la preferencia activada en el sistema: NOT TESTED (no se puede emular desde la herramienta) |
+| Lector de pantalla real (NVDA / VoiceOver) | NOT TESTED — requiere al usuario |
+| Producción | NOT TESTED — no publicado |
+
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
 No se modificó nada: solo consultas SELECT, una de ellas dentro de una transacción `read only` con rol `anon`.
@@ -264,9 +293,8 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
 ## Plan de fases (esquema completo)
-**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) ·
-F1-T8 B6–B8 accesibilidad.
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7).
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario).
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7), B6–B8 (F1-T8, en revisión).
 **Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).

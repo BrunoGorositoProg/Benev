@@ -126,6 +126,9 @@
 .product-image .img-back{  opacity:0; transform:scale(1.04); }
 .product-card:hover .img-front{ opacity:0; transform:scale(1.04); }
 .product-card:hover .img-back{  opacity:1; transform:scale(1); }
+/* B7: con teclado, la segunda foto también aparece al enfocar la tarjeta */
+.product-card:focus-within .img-front{ opacity:0; transform:scale(1.04); }
+.product-card:focus-within .img-back{  opacity:1; transform:scale(1); }
 
 /* badge */
 .product-tag{
