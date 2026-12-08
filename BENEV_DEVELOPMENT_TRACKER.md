@@ -8,7 +8,8 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   Verificado en producción: pedido correcto en desktop y mobile (375 px), footer con el mismo número, consola sin errores.
   `resumen.md`, `CLAUDE.md`, el tracker, el test, `.env.local` y `.vercelignore` responden 404 en el sitio.
 - F1-T3 Arreglos visibles (B17, B4, B5) — **aprobada y publicada** (commit `f14d0c4`), verificada en producción.
-- F1-T4 Datos del pedido al día (B2 + B1b) — **aprobada y publicada** (2026-12-08).
+- F1-T4 Datos del pedido al día (B2 + B1b) — **aprobada y publicada** (commit `4af2ca3`). Verificada en producción:
+  carrito viejo se corrige (precio, cantidad, color), talle agotado bloquea el pedido, mensaje con Color, consola limpia.
 - **Próxima tarea propuesta:** F1-T5 B9–B10 + SEO básico (títulos/metadatos por página, Open Graph, robots, sitemap).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
