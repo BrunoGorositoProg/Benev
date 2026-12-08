@@ -253,11 +253,17 @@ async function cargarProducto() {
 
         <div class="gallery-thumbnails" id="gallery-thumbnails"></div>
 
-        <div class="gallery-main">
+        <div class="gallery-main${imagenes.length > 1 ? " has-nav" : ""}" id="gallery-main"
+             role="region" aria-roledescription="galería" aria-label="Imágenes de ${e(producto.nombre)}" tabindex="0">
             <img
                 id="main-product-image"
                 src="${e(imagenes[0]?.imagen)}"
-                alt="${e(producto.nombre)}">
+                alt="${e(producto.nombre)}${imagenes.length > 1 ? `, imagen 1 de ${imagenes.length}` : ""}">
+            ${imagenes.length > 1 ? `
+            <button type="button" class="gallery-nav gallery-prev" aria-label="Imagen anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="gallery-nav gallery-next" aria-label="Imagen siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <span class="gallery-counter" aria-hidden="true">1 / ${imagenes.length}</span>` : ""}
+            <button type="button" class="gallery-zoom" aria-label="Ampliar imagen"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
         </div>
 
     </div>
@@ -324,27 +330,8 @@ async function cargarProducto() {
 
 </section>`;
 
-    /* miniaturas */
-    const thumbs = document.getElementById("gallery-thumbnails");
-    imagenes.forEach((img, i) => {
-        /* B7: miniaturas como botones, para usarlas con teclado y lector de pantalla */
-        const div = document.createElement("button");
-        div.type = "button";
-        div.className = "gallery-thumb" + (i === 0 ? " active" : "");
-        div.setAttribute("aria-label", `Ver imagen ${i + 1} de ${imagenes.length}`);
-        div.setAttribute("aria-pressed", String(i === 0));
-        div.innerHTML = `<img src="${e(img.imagen)}" alt="">`;
-        div.addEventListener("click", () => {
-            document.querySelectorAll(".gallery-thumb").forEach(t => {
-                t.classList.remove("active");
-                t.setAttribute("aria-pressed", "false");
-            });
-            div.classList.add("active");
-            div.setAttribute("aria-pressed", "true");
-            changeImage(img.imagen);
-        });
-        thumbs.appendChild(div);
-    });
+    /* miniaturas, flechas, swipe, teclado y zoom (F2-T1) */
+    iniciarGaleria(imagenes.map(i => i.imagen), producto.nombre);
 
     /* talles — ya vienen ordenados */
     const sizeContainer = document.getElementById("size-selector");
@@ -467,6 +454,171 @@ async function cargarRelacionados(categoria, idActual) {
 /*==================================
 CAMBIAR IMAGEN PRINCIPAL
 ==================================*/
+/*==================================
+F2-T1 — GALERÍA DE LA FICHA
+Miniaturas, flechas, swipe y teclado en la foto principal;
+visor a pantalla completa con la foto entera (sin recorte)
+y zoom que sigue al puntero o al dedo.
+==================================*/
+function iniciarGaleria(urls, nombre) {
+    const thumbs = document.getElementById("gallery-thumbnails");
+    const main   = document.getElementById("gallery-main");
+    const img    = document.getElementById("main-product-image");
+    if (!main || !img || !urls.length) return;
+
+    const e     = escapeHTML;
+    const total = urls.length;
+    let actual  = 0;
+    const altDe = i => total > 1 ? `${nombre}, imagen ${i + 1} de ${total}` : nombre;
+
+    /* miniaturas (B7: botones) */
+    urls.forEach((url, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gallery-thumb" + (i === 0 ? " active" : "");
+        btn.setAttribute("aria-label", `Ver imagen ${i + 1} de ${total}`);
+        btn.setAttribute("aria-pressed", String(i === 0));
+        btn.innerHTML = `<img src="${e(url)}" alt="">`;
+        btn.addEventListener("click", () => mostrar(i));
+        thumbs?.appendChild(btn);
+    });
+
+    function mostrar(i) {
+        actual = (i + total) % total;
+        thumbs?.querySelectorAll(".gallery-thumb").forEach((t, n) => {
+            const activa = n === actual;
+            t.classList.toggle("active", activa);
+            t.setAttribute("aria-pressed", String(activa));
+            /* mobile: la miniatura activa queda a la vista sin mover la página */
+            if (activa && thumbs.scrollWidth > thumbs.clientWidth) {
+                const d = t.getBoundingClientRect().left - thumbs.getBoundingClientRect().left;
+                thumbs.scrollLeft += d - (thumbs.clientWidth - t.clientWidth) / 2;
+            }
+        });
+        changeImage(urls[actual]);
+        img.alt = altDe(actual);
+        const contador = main.querySelector(".gallery-counter");
+        if (contador) contador.textContent = `${actual + 1} / ${total}`;
+        visor.actualizar();
+    }
+
+    /* swipe horizontal (el desplazamiento vertical de la página no se toca) */
+    function detectarSwipe(zona, puede, alDeslizar) {
+        let x0 = null, y0 = null;
+        zona.addEventListener("touchstart", ev => {
+            if (ev.touches.length !== 1 || !puede()) { x0 = null; return; }
+            x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY;
+        }, { passive: true });
+        zona.addEventListener("touchend", ev => {
+            if (x0 === null) return;
+            const dx = ev.changedTouches[0].clientX - x0;
+            const dy = ev.changedTouches[0].clientY - y0;
+            x0 = null;
+            if (total > 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                zona.dataset.swipe = "1";
+                setTimeout(() => delete zona.dataset.swipe, 350);
+                alDeslizar(dx < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+    }
+
+    /* visor a pantalla completa */
+    const visor = (() => {
+        const el = document.createElement("div");
+        el.className = "lightbox";
+        el.hidden = true;
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        el.setAttribute("aria-label", `Imágenes de ${nombre}`);
+        el.innerHTML = `
+            <button type="button" class="lightbox-btn lightbox-close" aria-label="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            ${total > 1 ? `
+            <button type="button" class="lightbox-btn lightbox-prev" aria-label="Imagen anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="lightbox-btn lightbox-next" aria-label="Imagen siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>` : ""}
+            <div class="lightbox-stage"><img class="lightbox-img" alt=""></div>
+            <p class="lightbox-info"><span class="lightbox-counter" aria-live="polite"></span><span class="lightbox-hint">Tocá la foto para ampliarla</span></p>`;
+        document.body.appendChild(el);
+
+        const stage = el.querySelector(".lightbox-stage");
+        const foto  = el.querySelector(".lightbox-img");
+        let focoPrevio = null;
+        const abierto = () => !el.hidden;
+
+        const moverOrigen = ev => {
+            const r = stage.getBoundingClientRect();
+            const x = Math.min(100, Math.max(0, (ev.clientX - r.left) / r.width * 100));
+            const y = Math.min(100, Math.max(0, (ev.clientY - r.top) / r.height * 100));
+            foto.style.transformOrigin = `${x}% ${y}%`;
+        };
+        const quitarZoom = () => { foto.classList.remove("zoomed"); foto.style.transformOrigin = ""; };
+
+        function actualizar() {
+            if (!abierto()) return;
+            quitarZoom();
+            foto.src = urls[actual];
+            foto.alt = altDe(actual);
+            const c = el.querySelector(".lightbox-counter");
+            if (c) c.textContent = total > 1 ? `${actual + 1} / ${total}` : "";
+        }
+        function abrir() {
+            focoPrevio = document.activeElement;
+            el.hidden = false;
+            document.body.style.overflow = "hidden";
+            actualizar();
+            el.querySelector(".lightbox-close").focus({ preventScroll: true });
+        }
+        function cerrar() {
+            if (!abierto()) return;
+            el.hidden = true;
+            quitarZoom();
+            document.body.style.overflow = "";
+            if (focoPrevio?.isConnected) focoPrevio.focus({ preventScroll: true });
+        }
+
+        el.querySelector(".lightbox-close").addEventListener("click", cerrar);
+        el.querySelector(".lightbox-prev")?.addEventListener("click", () => mostrar(actual - 1));
+        el.querySelector(".lightbox-next")?.addEventListener("click", () => mostrar(actual + 1));
+        el.addEventListener("click", ev => { if (ev.target === el || ev.target === stage) cerrar(); });
+
+        foto.addEventListener("click", ev => {
+            if (stage.dataset.swipe) return;
+            if (foto.classList.toggle("zoomed")) moverOrigen(ev); else quitarZoom();
+        });
+        foto.addEventListener("pointermove", ev => {
+            if (foto.classList.contains("zoomed")) moverOrigen(ev);
+        });
+        detectarSwipe(stage, () => !foto.classList.contains("zoomed"), paso => mostrar(actual + paso));
+
+        document.addEventListener("keydown", ev => {
+            if (!abierto()) return;
+            if (ev.key === "Escape") { ev.stopImmediatePropagation(); cerrar(); return; }
+            if (ev.key === "ArrowLeft"  && total > 1) { ev.preventDefault(); mostrar(actual - 1); return; }
+            if (ev.key === "ArrowRight" && total > 1) { ev.preventDefault(); mostrar(actual + 1); return; }
+            if (ev.key === "Tab") {
+                const botones = [...el.querySelectorAll(".lightbox-btn")];
+                const primero = botones[0], ultimo = botones[botones.length - 1];
+                if (ev.shiftKey && document.activeElement === primero) { ev.preventDefault(); ultimo.focus(); }
+                else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primero.focus(); }
+                else if (!el.contains(document.activeElement)) { ev.preventDefault(); primero.focus(); }
+            }
+        }, true);
+
+        return { abrir, actualizar };
+    })();
+
+    /* foto principal: flechas, clic para ampliar, teclado y swipe */
+    main.querySelector(".gallery-prev")?.addEventListener("click", () => mostrar(actual - 1));
+    main.querySelector(".gallery-next")?.addEventListener("click", () => mostrar(actual + 1));
+    main.querySelector(".gallery-zoom")?.addEventListener("click", () => visor.abrir());
+    img.addEventListener("click", () => { if (!main.dataset.swipe) visor.abrir(); });
+    main.addEventListener("keydown", ev => {
+        if (ev.key === "ArrowLeft"  && total > 1) { ev.preventDefault(); mostrar(actual - 1); }
+        if (ev.key === "ArrowRight" && total > 1) { ev.preventDefault(); mostrar(actual + 1); }
+        if ((ev.key === "Enter" || ev.key === " ") && ev.target === main) { ev.preventDefault(); visor.abrir(); }
+    });
+    detectarSwipe(main, () => true, paso => mostrar(actual + paso));
+}
+
 function changeImage(url) {
     const img = document.getElementById("main-product-image");
     if (!img) return;

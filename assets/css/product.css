@@ -60,6 +60,113 @@
   object-fit:cover;
   object-position:center top; /* FIX: misma lógica que thumbs */
   transition:opacity .3s ease;
+  cursor:zoom-in;
+}
+
+/* F2-T1: flechas, contador y botón de ampliar sobre la foto principal */
+.gallery-main{ touch-action:pan-y pinch-zoom; }
+.gallery-nav,
+.gallery-zoom{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:rgba(255,255,255,.88);
+  color:var(--color-text);
+  font-size:.9rem;
+  box-shadow:0 2px 12px rgba(0,0,0,.08);
+  transition:opacity var(--transition), background var(--transition);
+}
+.gallery-nav:hover,
+.gallery-zoom:hover{ background:#fff; }
+.gallery-prev{ left:16px;  top:50%; transform:translateY(-50%); }
+.gallery-next{ right:16px; top:50%; transform:translateY(-50%); }
+.gallery-zoom{ right:16px; bottom:16px; }
+.gallery-counter{
+  position:absolute;
+  left:16px;
+  bottom:16px;
+  padding:6px 12px;
+  border-radius:20px;
+  background:rgba(14,14,14,.6);
+  color:#fff;
+  font-size:var(--fs-xs);
+  letter-spacing:.08em;
+  pointer-events:none;
+}
+/* con mouse, las flechas aparecen al pasar por la foto o al enfocarla */
+@media(hover:hover){
+  .gallery-nav{ opacity:0; }
+  .gallery-main:hover .gallery-nav,
+  .gallery-main:focus-within .gallery-nav{ opacity:1; }
+}
+
+/* F2-T1: visor a pantalla completa (foto entera, sin recorte) */
+.lightbox{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:#0e0e0e;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.lightbox[hidden]{ display:none; }
+.lightbox-stage{
+  position:absolute;
+  inset:64px 72px 56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  touch-action:pan-y pinch-zoom;
+}
+.lightbox-img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  cursor:zoom-in;
+  transition:transform .35s ease;
+}
+.lightbox-img.zoomed{
+  transform:scale(2.2);
+  cursor:zoom-out;
+  touch-action:none;
+}
+.lightbox-btn{
+  position:absolute;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  color:#fff;
+  background:rgba(255,255,255,.08);
+  font-size:1.1rem;
+  transition:background var(--transition);
+}
+.lightbox-btn:hover{ background:rgba(255,255,255,.18); }
+.lightbox-btn:focus-visible{ outline-color:#fff; }
+.lightbox-close{ top:12px; right:12px; }
+.lightbox-prev{ left:12px;  top:50%; transform:translateY(-50%); }
+.lightbox-next{ right:12px; top:50%; transform:translateY(-50%); }
+.lightbox-info{
+  position:absolute;
+  bottom:16px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  color:rgba(255,255,255,.7);
+  font-size:var(--fs-xs);
+  letter-spacing:.08em;
+  pointer-events:none;
 }
 
 /* ============================================================
@@ -442,10 +549,25 @@
     gap:10px;
   }
   .gallery-thumb{ width:70px; height:88px; flex-shrink:0; }
+  /* F2-T1: en mobile la galería es un bloque propio (con display:contents la grilla
+     no reservaba el alto real de la foto y las miniaturas se le superponían) */
+  .product-gallery{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-width:0;
+  }
   .gallery-main{
-    position:static;
+    width:100%;
+    position:relative; /* F2-T1: ancla flechas y contador */
+    top:auto;          /* el top:100px de escritorio (sticky) desplazaría la foto */
+    order:-1;          /* F2-T1: en mobile la foto va primero y las miniaturas debajo */
     aspect-ratio:4/5; /* sin max-height: recortaba la foto a la mitad en mobile (B4) */
   }
+  .gallery-nav{ width:40px; height:40px; }
+  .lightbox-stage{ inset:64px 0 48px; }
+  .lightbox-prev,
+  .lightbox-next{ top:auto; bottom:4px; transform:none; width:44px; height:44px; }
   .product-information{ max-width:100%; padding-top:0; }
   .related-grid{ grid-template-columns:repeat(2,1fr); }
 }

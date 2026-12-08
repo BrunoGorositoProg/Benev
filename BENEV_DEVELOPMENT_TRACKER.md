@@ -24,9 +24,11 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - F1-T7 B3 (catálogo sin respaldo si Supabase falla) — **aprobada y publicada** (commit `69d5136`). Verificada en
   producción: Tienda con red caída muestra el aviso y Reintentar recupera los 2 productos; Home y ficha normales; consola
   solo con los errores provocados en la prueba.
-- F1-T8 B6–B8 accesibilidad — **implementada, esperando revisión** (sin commit).
-- **Próximo paso:** revisión de F1-T8. Después, de la Fase 1 solo queda F1-T2 (legal), que espera datos del usuario:
-  si no llegan, pasar a Fase 2 dejando F1-T2 abierta (decisión del usuario).
+- F1-T8 B6–B8 accesibilidad — **aprobada y publicada** (commit `c16537c`). Verificada en producción: carrito `inert`
+  cerrado, foco a "Cerrar" y de vuelta con Escape, talles con nombre accesible, aviso sin talle, WhatsApp OK.
+- **Fase 1 cerrada salvo F1-T2 (legal)**, que queda abierta esperando datos del usuario. El usuario pidió pasar a Fase 2.
+- **Fase actual: 2.** F2-T1 Galería de la ficha — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F2-T1.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -241,7 +243,28 @@ No cambia el flujo de pedido ni Supabase.
 | Mobile 375 px: menú alterna `aria-expanded` y etiqueta; tarjeta enfocada muestra 2.ª foto; sin scroll horizontal | PASSED |
 | Regla de movimiento reducido cargada | PASSED (CSSOM) · con la preferencia activada en el sistema: NOT TESTED (no se puede emular desde la herramienta) |
 | Lector de pantalla real (NVDA / VoiceOver) | NOT TESTED — requiere al usuario |
+| Producción: inert, foco, talles, aviso sin talle, pedido por WhatsApp | PASSED |
+
+### F2-T1 — Galería de la ficha: flechas, swipe, teclado y visor con zoom — ESPERANDO REVISIÓN
+- `assets/js/products.js`: nueva `iniciarGaleria(urls, nombre)` (reemplaza el armado de miniaturas). Foto principal con
+  flechas, contador "1 / 8", swipe horizontal en mobile (ignora el desplazamiento vertical), flechas del teclado y
+  vuelta circular; `alt` con "imagen N de 8". Clic/Enter o botón "Ampliar" abre un visor a pantalla completa con la
+  foto ENTERA (sin el recorte 4:5 de la ficha), flechas, swipe, contador, zoom ×2,2 que sigue al puntero/dedo, foco
+  atrapado, Escape y foco devuelto. Con una sola foto no se muestran flechas ni contador.
+- `assets/css/product.css`: estilos de flechas, contador, botón ampliar y visor. Mobile: foto primero y miniaturas
+  debajo (la galería pasa a bloque propio y se anula el `top:100px` de escritorio, que desplazaba la foto y fue
+  detectado en la prueba). Escritorio sin cambios de layout (3 columnas).
+- Sin datos nuevos ni imágenes nuevas: usa las 8 fotos reales de cada producto.
+
+| Prueba | Resultado |
+|---|---|
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Escritorio: siguiente/anterior, vuelta 8→1, flecha del teclado, miniatura activa, `alt` | PASSED |
+| Visor: abre con foco en Cerrar, flecha → sincroniza ficha y visor, zoom en el punto tocado, Tab no sale, Escape devuelve el foco, no abre el carrito | PASSED |
+| Mobile 375 px: swipe izq./der. cambia la foto; gesto vertical no; foto arriba y miniaturas debajo sin superposición; sin scroll horizontal | PASSED (swipe con eventos táctiles simulados) |
+| Swipe y zoom con el dedo en un teléfono real | NOT TESTED — requiere al usuario |
 | Producción | NOT TESTED — no publicado |
+**Advertencia (Fase 5):** las miniaturas y el visor cargan las fotos originales (~2900 px); optimizarlas en Fase 5.
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
@@ -294,8 +317,8 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 
 ## Plan de fases (esquema completo)
 **Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario).
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7), B6–B8 (F1-T8, en revisión).
-**Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4), B9/B10 + SEO (F1-T5), B11/B16 (F1-T6), B3 (F1-T7), B6–B8 (F1-T8).
+**Fase 2:** galería con swipe, zoom y miniaturas (F2-T1, en revisión) · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).
 **Fase 3:** paleta vigente (negro, blanco, beige, chocolate claro, neutros) · Instrument Serif · Home editorial · plantilla de Drop.
