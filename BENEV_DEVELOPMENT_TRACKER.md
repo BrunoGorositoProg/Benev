@@ -21,7 +21,8 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   veces en la ficha (etiqueta, fila y lista): revisar en Fase 2 (ficha premium).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
-- **Próximo paso:** revisión de F1-T3 por el usuario.
+- F1-T7 B3 (catálogo sin respaldo si Supabase falla) — **implementada, esperando revisión** (sin commit).
+- **Próximo paso:** revisión de F1-T7 por el usuario; luego F1-T8 accesibilidad.
 
 ## Fases
 0 Línea base · 1 Fundamentos y correcciones · 2 Producto y compra · 3 Identidad HYBRID ·
@@ -188,6 +189,27 @@ Fecha: 2026-12-08. Commit y push autorizados.
 | Carrito con nombre `<img onerror>` en navegador: se muestra como texto, no ejecuta | PASSED |
 | Home (1 consulta, 2 destacados) y Tienda (2 productos) | PASSED |
 | Consola sin errores; CRLF en todos los archivos | PASSED |
+| Producción | PASSED — verificada tras publicar |
+
+### F1-T7 — Catálogo sin respaldo si Supabase falla (B3) — ESPERANDO REVISIÓN
+Antes: si fallaba la consulta, la Tienda decía "No hay productos disponibles", la Home quedaba vacía sin aviso y la ficha
+decía "Producto no encontrado". Ahora se distingue "falló la conexión" de "no hay datos".
+- `assets/js/supabase.js`: `getProductos` y `getVariantes` devuelven `null` si falla la consulta (antes `[]`);
+  `getProducto` lanza el error (null sigue siendo "no existe").
+- `assets/js/products.js`: nueva `renderErrorCatalogo(contenedor, reintentar)`: mensaje "No pudimos cargar los
+  productos", botón Reintentar y enlace a WhatsApp (`BENEV_WHATSAPP_URL`, texto de consulta). Se usa en Home, Tienda
+  y ficha (también si falla la lectura de talles o si no cargó la librería de Supabase).
+- `assets/css/global.css`: estilos `.catalog-error` (reusa `.btn-primary` y `.btn-outline`).
+No cambia el flujo de pedido ni Supabase.
+
+| Prueba | Resultado |
+|---|---|
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Tienda con red caída: mensaje con `role="alert"`, link a WhatsApp correcto; Reintentar con red → 2 productos | PASSED |
+| Home con librería Supabase ausente (ReferenceError simulado): mensaje y botones | PASSED |
+| Ficha con red caída en mobile 375 px: mensaje legible, sin scroll horizontal | PASSED |
+| Ficha y carga normal: 5 talles, relacionados, título real, sin errores nuevos en consola | PASSED |
+| Falla en la primera carga real (bloqueo de red antes de cargar la página) | NOT TESTED — se simuló llamando de nuevo a la carga con `fetch` caído |
 | Producción | NOT TESTED — no publicado |
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
@@ -249,6 +271,12 @@ pedidos por Telegram (requiere autorización: toca flujo y privacidad).
 **Fase 3:** paleta vigente (negro, blanco, beige, chocolate claro, neutros) · Instrument Serif · Home editorial · plantilla de Drop.
 **Fase 4:** selector de ángulos · perchas/estante con alternativa mobile (requiere fotos con fondo recortado) ·
 experiencia de "caja Benev" al armar el pedido · 360 solo si hay fotos.
+Ideas de la propuesta del usuario (2026-12-08) aún sin fase asignada, a ubicar: explicación por talle basada en medidas
+reales ("Encontrá tu calce Benev", F2) · comparador de contexturas con la misma prenda (requiere fotos de 2+ modelos,
+F2/F4) · selector visual de color que cambia la foto (F2; hoy cada color es un producto) · entrada breve de marca sin
+intro obligatoria (F3) · navegación editorial (F3) · "Conocé la prenda": tela, cuello, costuras (F4, requiere fotos de
+detalle y datos reales) · Benev ID / fidelización (después de las fases: requiere cuentas y datos personales).
+Descartado por ahora: probador con foto personal e IA (costo, privacidad y resultados no fieles).
 **Fase 5:** imágenes optimizadas (fotos de ~2900 px), fuentes sin @import, Font Awesome reducido, rendimiento.
 
 ## Visibilidad y analítica (pedido del usuario, 2026-12-08) — pendiente, priorizar dentro de las fases

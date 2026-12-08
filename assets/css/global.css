@@ -83,6 +83,36 @@ main{ overflow-x:hidden; }
   color:#fff;
 }
 
+/* B3: catálogo no disponible (Home, Tienda y ficha) */
+.catalog-error{
+  grid-column:1/-1;
+  max-width:560px;
+  margin:0 auto;
+  padding:96px 20px;
+  text-align:center;
+}
+.catalog-error h2{
+  font-size:var(--fs-xl);
+  font-weight:var(--fw-medium);
+  margin-bottom:14px;
+}
+.catalog-error p{
+  color:var(--color-text-light);
+  line-height:1.6;
+  margin-bottom:28px;
+}
+.catalog-error-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center;
+}
+.catalog-error-actions button:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
+
 /* ============================================================
    NAVBAR
    ============================================================ */

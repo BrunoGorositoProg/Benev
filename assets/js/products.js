@@ -8,7 +8,9 @@ async function cargarProductos() {
     /* B16: solo Home y Tienda muestran el catálogo; la ficha no lo descarga. */
     if (!document.getElementById("featured-products") && !document.getElementById("shop-products")) return;
     try {
-        productos = await DB.getProductos();
+        const resultado = await DB.getProductos();
+        if (resultado === null) throw new Error("No se pudo leer el catálogo");
+        productos = resultado;
         productosFiltrados = [...productos];
         renderHomeProducts();
         renderShopProducts();
@@ -16,7 +18,37 @@ async function cargarProductos() {
         iniciarOrdenamiento();
     } catch (error) {
         console.error("Error cargando productos:", error);
+        ["featured-products", "shop-products"].forEach(idContenedor => {
+            const contenedor = document.getElementById(idContenedor);
+            if (contenedor) renderErrorCatalogo(contenedor, cargarProductos);
+        });
     }
+}
+
+/*==================================
+B3 — ERROR DE CONEXIÓN CON EL CATÁLOGO
+Mensaje claro, reintento y salida por WhatsApp
+para no perder el pedido.
+==================================*/
+function renderErrorCatalogo(contenedor, reintentar) {
+    const whatsapp = typeof BENEV_WHATSAPP_URL !== "undefined"
+        ? `${BENEV_WHATSAPP_URL}?text=${encodeURIComponent("Hola Benev, quiero consultar por sus productos.")}`
+        : null;
+    contenedor.innerHTML = `
+        <div class="catalog-error" role="alert">
+            <h2>No pudimos cargar los productos.</h2>
+            <p>Puede ser un problema de conexión. Probá de nuevo o escribinos por WhatsApp y te ayudamos con tu pedido.</p>
+            <div class="catalog-error-actions">
+                <button type="button" class="btn-primary catalog-error-retry">Reintentar</button>
+                ${whatsapp ? `<a class="btn-outline" href="${whatsapp}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ""}
+            </div>
+        </div>`;
+    const boton = contenedor.querySelector(".catalog-error-retry");
+    boton.addEventListener("click", async () => {
+        boton.disabled = true;
+        boton.textContent = "Cargando…";
+        await reintentar();
+    });
 }
 
 /*==================================
@@ -175,11 +207,20 @@ async function cargarProducto() {
     if (!id) return;
 
     /* B16: las 3 consultas de la ficha van en paralelo (antes, una tras otra). */
-    const [producto, variantesRaw, imagenesDB] = await Promise.all([
-        DB.getProducto(id),
-        DB.getVariantes(id),
-        DB.getImagenes(id)
-    ]);
+    let producto, variantesRaw, imagenesDB;
+    try {
+        [producto, variantesRaw, imagenesDB] = await Promise.all([
+            DB.getProducto(id),
+            DB.getVariantes(id),
+            DB.getImagenes(id)
+        ]);
+        /* B3: sin variantes no se puede elegir talle; se trata como falla y no como "sin talles". */
+        if (variantesRaw === null) throw new Error("No se pudieron leer los talles");
+    } catch (error) {
+        console.error("Error cargando producto:", error);
+        renderErrorCatalogo(container, cargarProducto);
+        return;
+    }
     if (!producto) {
         container.innerHTML = `<h2 style="padding:120px 0;text-align:center">Producto no encontrado.</h2>`;
         document.title = "Producto no encontrado | Benev";

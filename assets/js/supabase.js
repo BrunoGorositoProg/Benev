@@ -18,7 +18,8 @@ const DB = {
             .select("*")
             .eq("activo", true)
             .order("created_at", { ascending: false });
-        if (error) { console.error(error); return []; }
+        /* B3: null = falló la consulta (distinto de "no hay productos", que es []). */
+        if (error) { console.error(error); return null; }
         return data;
     },
 
@@ -29,7 +30,8 @@ const DB = {
             .eq("id", id)
             .eq("activo", true)
             .maybeSingle();
-        if (error) { console.error(error); return null; }
+        /* B3: null = no existe; si falla la consulta se lanza el error para no decir "no encontrado". */
+        if (error) { console.error(error); throw error; }
         return data;
     },
 
@@ -70,7 +72,7 @@ const DB = {
             .from("variantes")
             .select("*")
             .eq("producto_id", productoId);
-        if (error) { console.error(error); return []; }
+        if (error) { console.error(error); return null; } // B3: null = falló la consulta
         return data;
     },
 
