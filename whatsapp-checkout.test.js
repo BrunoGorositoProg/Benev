@@ -158,7 +158,7 @@ for (const [nombre, o] of invalidos) {
     const b = boot([]);
     const c = b.cart;
     c.add({ id: 1, nombre: "Buzo", imagen_principal: "a.jpg", precio: "45000" }, { id: 10, talle: "M", stock: 2 });
-    check("add: guarda el ítem con la forma original", JSON.stringify(c.items[0]) === JSON.stringify({ id: 1, nombre: "Buzo", imagen: "a.jpg", precio: 45000, varianteId: 10, talle: "M", stock: 2, cantidad: 1 }));
+    check("add: guarda el ítem (con color, F1-T4)", JSON.stringify(c.items[0]) === JSON.stringify({ id: 1, nombre: "Buzo", imagen: "a.jpg", precio: 45000, color: null, varianteId: 10, talle: "M", stock: 2, cantidad: 1 }), JSON.stringify(c.items[0]));
     c.add({ id: 1, nombre: "Buzo", imagen_principal: "a.jpg", precio: "45000" }, { id: 10, talle: "M", stock: 2 });
     check("add: misma variante suma cantidad", c.items.length === 1 && c.items[0].cantidad === 2);
     c.increase(0);
@@ -169,7 +169,85 @@ for (const [nombre, o] of invalidos) {
     check("Contador oculto con bolsa vacía", b.els["cart-count"].style.display === "none");
 }
 
-/* ── 7. Largo del enlace (informativo) ──────────────────── */
+/* ── 7. F1-T4: color en el pedido y sincronización con el catálogo ── */
+function bootConDB(stored, snapshot) {
+    const b = boot(stored);
+    // DB simulado: se inyecta después del arranque para controlar cuándo sincroniza.
+    b.ctx.DB = { getCartSnapshot: async () => (typeof snapshot === "function" ? snapshot() : snapshot) };
+    return b;
+}
+const prodDB = (o = {}) => Object.assign({ id: 1, nombre: "Buzo Essential", precio: 45000, color: "Negro", imagen_principal: "a.jpg" }, o);
+const varDB = (o = {}) => Object.assign({ id: 10, producto_id: 1, talle: "M", stock: 5, activo: true }, o);
+
+(async () => {
+    {
+        const b = boot([item({ color: "Negro" })]);
+        b.cart.checkout();
+        const t = texto(b.opened[0]?.url || "x");
+        check("Color: aparece en el mensaje", (t || "").includes("• Buzo Essential\n  Color: Negro\n  Talle: M\n"), JSON.stringify(t));
+        check("Color: aparece en el drawer", (b.els["cart-items"]?.innerHTML || "").includes("Color: Negro"));
+    }
+    {
+        const b = bootConDB([item()], { productos: [prodDB({ precio: 50000 })], variantes: [varDB()] });
+        const ok = await b.cart.sync();
+        check("Sync: devuelve true con datos", ok === true);
+        check("Sync: actualiza el precio", b.cart.items[0].precio === 50000);
+        check("Sync: agrega el color del catálogo", b.cart.items[0].color === "Negro");
+        check("Sync: avisa 'Precio actualizado'", (b.els["cart-items"]?.innerHTML || "").includes("Precio actualizado"));
+        check("Sync: guarda en localStorage", JSON.parse(b.store["benev-cart"])[0].precio === 50000);
+        b.cart.checkout();
+        check("Sync: el pedido usa el precio nuevo", (texto(b.opened[0]?.url || "x") || "").includes("Subtotal: $50.000"));
+    }
+    {
+        const b = bootConDB([item({ cantidad: 4 })], { productos: [prodDB()], variantes: [varDB({ stock: 2 })] });
+        await b.cart.sync();
+        check("Sync: ajusta la cantidad al stock", b.cart.items[0].cantidad === 2 && b.cart.items[0].stock === 2);
+        check("Sync: avisa el ajuste", (b.els["cart-items"]?.innerHTML || "").includes("Ajustamos la cantidad"));
+    }
+    for (const [nombre, snap] of [
+        ["Sin stock", { productos: [prodDB()], variantes: [varDB({ stock: 0 })] }],
+        ["Variante inactiva", { productos: [prodDB()], variantes: [varDB({ activo: false })] }],
+        ["Producto inactivo o borrado", { productos: [], variantes: [varDB()] }],
+        ["Variante borrada", { productos: [prodDB()], variantes: [] }]
+    ]) {
+        const b = bootConDB([item(), item({ id: 2, varianteId: 20, nombre: "Remera" })], () => ({
+            productos: [...snap.productos, prodDB({ id: 2, nombre: "Remera", precio: 18000 })],
+            variantes: [...snap.variantes, varDB({ id: 20, producto_id: 2 })]
+        }));
+        await b.cart.sync();
+        check(`${nombre}: marca el ítem no disponible`, b.cart.items[0].noDisponible === true && !b.cart.items[1].noDisponible);
+        check(`${nombre}: el drawer avisa "Sin stock"`, (b.els["cart-items"]?.innerHTML || "").includes("Sin stock"));
+        check(`${nombre}: el total excluye el ítem`, b.els["cart-total"]?.textContent === "$18.000", b.els["cart-total"]?.textContent);
+        b.cart.checkout();
+        check(`${nombre}: bloquea el pedido y avisa`, b.opened.length === 0 && b.alerts.length === 1);
+        b.cart.remove(0);
+        b.cart.checkout();
+        check(`${nombre}: al eliminarlo, el pedido sale`, b.opened.length === 1);
+    }
+    {
+        const b = bootConDB([item({ precio: 45000 })], null);
+        const ok = await b.cart.sync();
+        check("Supabase falla: sync devuelve false", ok === false);
+        check("Supabase falla: la bolsa queda igual", b.cart.items[0].precio === 45000 && !b.cart.items[0].noDisponible);
+        b.cart.checkout();
+        check("Supabase falla: el pedido igual sale", b.opened.length === 1);
+    }
+    {
+        const b = bootConDB([item()], async () => { throw new Error("red caída"); });
+        let lanzo = false;
+        try { await b.cart.sync(); } catch { lanzo = true; }
+        check("Error de red en sync: no rompe", !lanzo);
+    }
+    {
+        const b = bootConDB([item({ cantidad: 4 })], { productos: [prodDB()], variantes: [varDB({ stock: 2 })] });
+        await b.cart.sync();
+        b.cart.decrease(0);
+        check("Al tocar la cantidad se limpia el aviso", !(b.els["cart-items"]?.innerHTML || "").includes("Ajustamos"));
+    }
+    finish();
+})();
+
+/* ── 8. Largo del enlace (informativo) ──────────────────── */
 {
     const muchos = Array.from({ length: 20 }, (_, k) => item({ id: k, varianteId: k, nombre: "Buzo Oversized Essential Edición " + k }));
     const b = boot(muchos);
@@ -178,5 +256,7 @@ for (const [nombre, o] of invalidos) {
     console.log(`INFO  Enlace con 20 productos: ${largo} caracteres (límite real de WhatsApp no verificado)`);
 }
 
-console.log(`\nResultado: ${pass} PASS / ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+function finish() {
+    console.log(`\nResultado: ${pass} PASS / ${fail} FAIL`);
+    process.exit(fail ? 1 : 0);
+}

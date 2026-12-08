@@ -7,7 +7,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - **Última tarea:** F1-T1 Pedido por WhatsApp — **aprobada y publicada** (2026-12-08, push autorizado, commit `edba847`).
   Verificado en producción: pedido correcto en desktop y mobile (375 px), footer con el mismo número, consola sin errores.
   `resumen.md`, `CLAUDE.md`, el tracker, el test, `.env.local` y `.vercelignore` responden 404 en el sitio.
-- **En revisión:** F1-T3 Arreglos visibles (B17, B4, B5) — implementada y probada en local, **sin commit ni deploy**.
+- F1-T3 Arreglos visibles (B17, B4, B5) — **aprobada y publicada** (commit `f14d0c4`), verificada en producción.
+- F1-T4 Datos del pedido al día (B2 + B1b) — **aprobada y publicada** (2026-12-08).
+- **Próxima tarea propuesta:** F1-T5 B9–B10 + SEO básico (títulos/metadatos por página, Open Graph, robots, sitemap).
 - **Orden acordado con el usuario (2026-12-08):** terminar TODAS las fases (1→5) y recién después las propuestas extra
   (ver "Propuestas extra" al final).
 - **Próximo paso:** revisión de F1-T3 por el usuario.
@@ -62,8 +64,8 @@ y con el enlace de WhatsApp definido en un solo lugar.
   Si faltara, el pedido avisa en lugar de abrir un enlace roto.
 - Un ítem viejo con datos inválidos queda en la bolsa hasta que el cliente lo elimine (el aviso lo indica).
 
-### F1-T3 — Arreglos visibles (B17, B4, B5) — PENDIENTE DE REVISIÓN
-Fecha: 2026-12-08. Sin commit ni deploy.
+### F1-T3 — Arreglos visibles (B17, B4, B5) — APROBADA Y PUBLICADA
+Fecha: 2026-12-08. Commit `f14d0c4`. En producción: tarjetas con fit real y visibles, sin `max-height:65vw`, consola limpia.
 
 **Archivos modificados**
 - `components/card.js` (B17): el fit solo se muestra si viene de la base; se quitó el "Oversized Fit" inventado.
@@ -89,6 +91,38 @@ Fecha: 2026-12-08. Sin commit ni deploy.
 
 **Advertencia:** las fotos de producto son casi cuadradas (≈2906×2931) y el marco es 4:5, así que se recortan los
 costados ~20% (igual que en desktop). Se resuelve con la galería de Fase 2 o con fotos verticales.
+
+### F1-T4 — Datos del pedido al día (B2 precio/stock congelados + B1b color) — APROBADA Y PUBLICADA
+Fecha: 2026-12-08. Commit y push autorizados.
+
+**Archivos modificados**
+- `assets/js/supabase.js`: nuevo `DB.getCartSnapshot(productoIds, varianteIds)` — 2 consultas de solo lectura en
+  paralelo (productos activos + variantes), solo de lo que está en la bolsa.
+- `assets/js/cart.js`:
+  - `add()` guarda `color` del producto.
+  - Nuevo `sync()`: al cargar cualquier página y al abrir el carrito, actualiza precio, nombre, imagen, color, talle y
+    stock. Si la cantidad supera el stock, la ajusta. Si el producto/variante no existe, está inactivo o tiene stock 0,
+    marca el ítem "Sin stock". Si Supabase falla, la bolsa queda como estaba (no bloquea la venta).
+  - Avisos en el drawer: "Sin stock. Eliminalo para continuar.", "Ajustamos la cantidad al stock disponible.",
+    "Precio actualizado." (se limpian al tocar la cantidad). El total excluye ítems sin stock.
+  - `checkout()` bloquea si hay ítems sin stock; el mensaje suma `Color:` cuando existe.
+  - El pedido sigue abriendo WhatsApp de forma sincrónica (no espera a Supabase) para que iPhone no bloquee la ventana.
+- `assets/css/cart.css`: estilo `.cart-item-alert` (color `--color-danger`) e imagen atenuada del ítem sin stock.
+- `whatsapp-checkout.test.js`: +35 pruebas de color y sincronización con catálogo simulado.
+
+**Pruebas**
+| Prueba | Resultado |
+|---|---|
+| Node: 116 PASS / 0 FAIL (incluye regresión de F1-T1) | PASSED |
+| Navegador local + Supabase real: carrito viejo (precio 30.000, cantidad 5) → 45.000, cantidad 2, color Negro, avisos | PASSED |
+| Variante sin stock (L Negro) → "Sin stock", total la excluye, pedido bloqueado; al eliminarla el pedido sale con Color | PASSED |
+| Mobile 375 px: agregar XS Melange guarda color; aviso legible; sin scroll horizontal | PASSED |
+| Consola sin errores | PASSED |
+| Producción | NOT TESTED — no publicado |
+| WhatsApp real / iPhone real | NOT TESTED |
+
+**Riesgo:** si el stock cambia entre abrir el carrito y tocar "Realizar pedido", el mensaje puede salir con el dato
+de la apertura (diferencia de segundos). El pedido se confirma igual por WhatsApp.
 
 ## Revisión Supabase y Vercel (solo lectura) — 2026-12-08
 Conectores: Supabase (proyecto "Benev", el que usa `assets/js/supabase.js`) y Vercel (proyecto "benev").
@@ -140,10 +174,10 @@ administración, usar Supabase Auth y eliminar esa tabla (requiere autorización
 5. Para tareas siguientes: ¿colores = productos separados o variantes? ¿Datos reales de envíos, cambios y pagos?
 
 ## Plan de fases (esquema completo)
-**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · B2 precio/stock congelados en el carrito ·
-B1b color en el pedido (el color es del producto: fácil) · B16 ficha descarga todo el catálogo · B3 sin respaldo si
-Supabase falla · B6–B8 accesibilidad · B9–B10 scroll/filtros/metadatos/Open Graph · B11 innerHTML sin escapar.
-Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3, en revisión).
+**Fase 1 — pendientes:** F1-T2 base legal (espera datos del usuario) · B16 ficha descarga todo el catálogo ·
+B3 sin respaldo si Supabase falla · B6–B8 accesibilidad · B9–B10 scroll/filtros/metadatos/Open Graph (+ SEO básico) ·
+B11 innerHTML sin escapar.
+Hechas: B1 (F1-T1), S1 (RLS), B17/B4/B5 (F1-T3), B2/B1b (F1-T4).
 **Fase 2:** galería con swipe, zoom y miniaturas · ficha premium (medidas, altura y talle del modelo: datos del usuario) ·
 Fit Assistant v1 en el navegador sin guardar datos (falta: qué mide "ancho") · pedido con color y link · aviso de
 pedidos por Telegram (requiere autorización: toca flujo y privacidad).
@@ -151,6 +185,21 @@ pedidos por Telegram (requiere autorización: toca flujo y privacidad).
 **Fase 4:** selector de ángulos · perchas/estante con alternativa mobile (requiere fotos con fondo recortado) ·
 experiencia de "caja Benev" al armar el pedido · 360 solo si hay fotos.
 **Fase 5:** imágenes optimizadas (fotos de ~2900 px), fuentes sin @import, Font Awesome reducido, rendimiento.
+
+## Visibilidad y analítica (pedido del usuario, 2026-12-08) — pendiente, priorizar dentro de las fases
+Objetivo: que la web sea más visitada y medir qué funciona. Todo gratis salvo que se indique.
+- **SEO técnico (Fase 1, con B9–B10):** `<title>` y descripción por página y por producto, Open Graph/Twitter
+  (vista previa linda al compartir por WhatsApp/Instagram), `robots.txt`, `sitemap.xml`, URLs canónicas, `alt` reales.
+- **Datos estructurados (Fase 2):** Schema.org `Product`/`Offer` con precio y stock reales → resultados enriquecidos en Google.
+- **Google Search Console:** verificar el sitio, enviar el sitemap, ver búsquedas. Lo da de alta el usuario.
+- **Perfil de Empresa de Google** (Rafaela): aparecer en Maps y búsquedas locales. Lo da de alta el usuario.
+- **Analítica:** Vercel Web Analytics (sin cookies, plan gratuito con límite) como primera opción; mide visitas,
+  páginas y origen. Eventos propios: "agregar al carrito" y "pedido por WhatsApp" para medir conversión.
+  Requiere ajustar CSP si cambia el origen del script, y mencionarlo en la política de privacidad (F1-T2).
+  Google Analytics / Meta Pixel: más potentes pero usan cookies → necesitan banner de consentimiento; evaluar después.
+- **Rendimiento (Fase 5):** Core Web Vitals influyen en Google; fotos de ~2900 px a optimizar.
+- **Tráfico desde redes:** links con UTM en la bio de Instagram/TikTok para saber de dónde llegan; contenido
+  semanal (propuesta extra); dominio propio (ej. benev.com.ar, costo anual) para marca y SEO, decisión del usuario.
 
 ## Datos que faltan del usuario
 F1-T2: producción (¿a mano/taller?), envíos, cambios, medios de pago, email público, monotributo/CUIT.

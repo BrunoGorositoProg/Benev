@@ -60,6 +60,27 @@ const DB = {
     },
 
     /*==================================
+    CARRITO — precio, color y stock actuales
+    de lo que hay en la bolsa (solo lectura)
+    ==================================*/
+
+    async getCartSnapshot(productoIds, varianteIds) {
+        const [p, v] = await Promise.all([
+            supabaseClient
+                .from("productos")
+                .select("id, nombre, precio, color, imagen_principal")
+                .in("id", productoIds)
+                .eq("activo", true),
+            supabaseClient
+                .from("variantes")
+                .select("id, producto_id, talle, stock, activo")
+                .in("id", varianteIds)
+        ]);
+        if (p.error || v.error) { console.error(p.error || v.error); return null; }
+        return { productos: p.data, variantes: v.data };
+    },
+
+    /*==================================
     GUÍA DE TALLES
     ==================================*/
  

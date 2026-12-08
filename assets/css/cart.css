@@ -278,6 +278,14 @@
   color:var(--color-text);
   margin-top:2px;
 }
+/* Avisos del carrito: sin stock, cantidad ajustada, precio actualizado */
+.cart-item-alert{
+  font-size:var(--fs-xs);
+  color:var(--color-danger);
+  margin-top:4px;
+  line-height:1.4;
+}
+.cart-item.is-unavailable .cart-item-img img{ opacity:.45; }
 .cart-item-remove{
   font-size:var(--fs-xs);
   color:var(--color-text-light);

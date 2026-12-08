@@ -62,6 +62,7 @@ class Cart {
         this.load();
         this.events();
         this.render();
+        this.sync();
     }
 
     /* ── STORAGE ─────────────────────────────────────────── */
@@ -81,6 +82,7 @@ class Cart {
 
     /* ── DRAWER ──────────────────────────────────────────── */
     open() {
+        this.sync();
         this.drawer?.classList.add("active");
         this.overlay?.classList.add("active");
         document.body.style.overflow = "hidden";
@@ -120,6 +122,7 @@ class Cart {
                 nombre:    producto.nombre,
                 imagen:    producto.imagen_principal,
                 precio:    Number(producto.precio),
+                color:     producto.color || null,
                 varianteId: variante.id,
                 talle:     variante.talle,
                 stock:     variante.stock ?? null,
@@ -131,18 +134,77 @@ class Cart {
         this.open();
     }
 
+    /* ── SYNC CON EL CATÁLOGO ────────────────────────────── */
+    /* Actualiza precio, color, nombre, imagen y stock de lo guardado en la
+       bolsa con los datos actuales de Supabase. Si falla la consulta, la
+       bolsa queda como estaba. Devuelve true si pudo sincronizar. */
+    async sync() {
+        if (this.items.length === 0) return true;
+        if (typeof DB === "undefined" || typeof DB.getCartSnapshot !== "function") return false;
+
+        let snap = null;
+        try {
+            snap = await DB.getCartSnapshot(
+                [...new Set(this.items.map(i => i.id))],
+                [...new Set(this.items.map(i => i.varianteId))]
+            );
+        } catch (e) {
+            console.error(e);
+        }
+        if (!snap) return false;
+
+        const antes = JSON.stringify(this.items);
+
+        this.items.forEach(item => {
+            const p = snap.productos.find(x => x.id === item.id);
+            const v = snap.variantes.find(x => x.id === item.varianteId && x.producto_id === item.id);
+
+            if (!p || !v || v.activo === false || v.stock === 0) {
+                item.noDisponible = true;
+                return;
+            }
+            delete item.noDisponible;
+
+            const precio = Number(p.precio);
+            if (Number.isFinite(precio) && precio !== item.precio) {
+                item.precio = precio;
+                item.precioActualizado = true;
+            }
+            item.nombre = p.nombre;
+            item.imagen = p.imagen_principal;
+            item.color  = p.color || null;
+            item.talle  = v.talle;
+            item.stock  = v.stock ?? null;
+
+            if (item.stock !== null && item.cantidad > item.stock) {
+                item.cantidad = item.stock;
+                item.ajustado = true;
+            }
+        });
+
+        if (JSON.stringify(this.items) !== antes) {
+            this.save();
+            this.render();
+        }
+        return true;
+    }
+
     /* ── REMOVE / INCREASE / DECREASE / CLEAR ────────────── */
     remove(index)   { this.items.splice(index, 1); this.save(); this.render(); }
     increase(index) {
         const item = this.items[index];
         if (item.stock !== undefined && item.cantidad >= item.stock) return;
         item.cantidad++;
+        delete item.ajustado;
+        delete item.precioActualizado;
         this.save();
         this.render();
     }
     decrease(index) {
         if (this.items[index].cantidad > 1) {
             this.items[index].cantidad--;
+            delete this.items[index].ajustado;
+            delete this.items[index].precioActualizado;
             this.save();
             this.render();
         } else {
@@ -169,7 +231,9 @@ class Cart {
 
         let total = 0;
         this.itemsContainer.innerHTML = this.items.map((item, i) => {
-            total += Number.isFinite(item.precio) ? item.precio * item.cantidad : NaN;
+            if (!item.noDisponible) {
+                total += Number.isFinite(item.precio) ? item.precio * item.cantidad : NaN;
+            }
             return this.itemTemplate(item, i);
         }).join("");
 
@@ -183,7 +247,7 @@ class Cart {
     /* ── ITEM TEMPLATE ───────────────────────────────────── */
     itemTemplate(item, index) {
         return `
-<div class="cart-item">
+<div class="cart-item${item.noDisponible ? " is-unavailable" : ""}">
 
     <div class="cart-item-img">
         <img src="${item.imagen}" alt="${item.nombre}" loading="lazy">
@@ -191,8 +255,11 @@ class Cart {
 
     <div class="cart-item-info">
         <span class="cart-item-name">${item.nombre}</span>
-        <span class="cart-item-meta">Talle: ${item.talle}</span>
+        <span class="cart-item-meta">${item.color ? `Color: ${item.color} · ` : ""}Talle: ${item.talle}</span>
         <span class="cart-item-price">${Number.isFinite(item.precio) ? "$" + item.precio.toLocaleString("es-AR") : "Precio no disponible"}</span>
+        ${item.noDisponible ? `<span class="cart-item-alert" role="status">Sin stock. Eliminalo para continuar.</span>` : ""}
+        ${!item.noDisponible && item.ajustado ? `<span class="cart-item-alert" role="status">Ajustamos la cantidad al stock disponible.</span>` : ""}
+        ${!item.noDisponible && item.precioActualizado ? `<span class="cart-item-alert" role="status">Precio actualizado.</span>` : ""}
 
         <div class="cart-qty">
             <button class="cart-qty-btn cart-minus" data-index="${index}" aria-label="Reducir">−</button>
@@ -245,6 +312,12 @@ class Cart {
             return;
         }
 
+        /* Productos que se quedaron sin stock desde que se agregaron. */
+        if (this.items.some(item => item.noDisponible)) {
+            alert("Hay productos sin stock en tu bolsa. Eliminalos para continuar con el pedido.");
+            return;
+        }
+
         if (typeof BENEV_WHATSAPP_URL === "undefined") {
             alert("No pudimos abrir WhatsApp. Escribinos desde el enlace de contacto.");
             return;
@@ -254,6 +327,7 @@ class Cart {
         msg += `*Pedido:*\n\n`;
         this.items.forEach(item => {
             msg += `• ${item.nombre}\n`;
+            if (item.color) msg += `  Color: ${item.color}\n`;
             msg += `  Talle: ${item.talle}\n`;
             msg += `  Cantidad: ${item.cantidad}\n`;
             msg += `  Subtotal: $${(item.precio * item.cantidad).toLocaleString("es-AR")}\n\n`;
