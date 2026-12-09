@@ -546,3 +546,24 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 
 - 2026-12-09: el usuario seguía viendo rosada la banda quality con #ebe8e1 (tono cálido). Cambio a piedra neutro
   #e9e9e6 (sin tinte rojo), bordes #dadad5, gris de texto #5f5f5b. Publicado junto con F4-T1.
+
+### F5-T1 — Fotos optimizadas — ESPERANDO REVISIÓN (sin commit)
+- Se adelanta de la Fase 5 porque la Home descargaba ~80 MB solo en el carrusel (3 PNG de 27, 47 y 6 MB).
+- 10 JPEG en uso (Supabase y código) achicados a máx. 2000 px, calidad 82, MISMO nombre y ruta: no se toca Supabase.
+  Ej.: BautiEspindola 2984→638 KB, Bauti 1353→544 KB. Los originales quedan en el historial de git.
+- Carrusel: nuevas copias JPEG en `assets/img/Carrusel/web/` (335, 463, 282 KB); `index.html` apunta a ellas.
+  Los PNG originales de `Listas/` no se tocaron ni se borraron.
+- Home: imágenes totales ~8,3 MB (antes >90 MB). Ficha producto 1: 5,5 MB.
+- Error propio corregido: la 1ª pasada no achicaba (Math.Min redondeaba a entero) y recomprimió 2 fotos; se
+  restauraron desde git antes de la pasada buena.
+- Pendiente (requiere autorización para cambiar rutas en Supabase): 3 fotos Melange en PNG de ~2,5 MB
+  (MadeInArgentina, EtiquetaManga, EtiquetaCapucha) y las 2 guías de talle PNG (1,5–2 MB) → pasarlas a JPEG.
+- Aviso: ~800 MB de originales (`Listas/`, `upscayl...`) están en el repo y se suben en cada deploy aunque la web no
+  los use. Decisión del usuario: moverlos fuera del repo o excluirlos en `.vercelignore`.
+| Prueba | Resultado |
+|---|---|
+| Home local: 0 imágenes rotas, carrusel 1600x2000 | PASSED |
+| Ficha producto 1: 9 fotos, 0 rotas, principal 1983 px | PASSED |
+| Orientación y calidad revisadas a ojo (BautiIzq) | PASSED |
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Producción | NOT TESTED — no publicado |
