@@ -2,3 +2,6 @@
 *.md
 .env*
 whatsapp-checkout.test.js
+# Originales de fotos en alta (la web no los usa; siguen en el repo y en la compu)
+Listas/
+upscayl*/

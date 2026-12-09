@@ -547,7 +547,7 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 - 2026-12-09: el usuario seguía viendo rosada la banda quality con #ebe8e1 (tono cálido). Cambio a piedra neutro
   #e9e9e6 (sin tinte rojo), bordes #dadad5, gris de texto #5f5f5b. Publicado junto con F4-T1.
 
-### F5-T1 — Fotos optimizadas — ESPERANDO REVISIÓN (sin commit)
+### F5-T1 — Fotos optimizadas — PUBLICADA (commit e7c5fee), verificada en producción: 0 rotas, Home 8,3 MB, consola limpia
 - Se adelanta de la Fase 5 porque la Home descargaba ~80 MB solo en el carrusel (3 PNG de 27, 47 y 6 MB).
 - 10 JPEG en uso (Supabase y código) achicados a máx. 2000 px, calidad 82, MISMO nombre y ruta: no se toca Supabase.
   Ej.: BautiEspindola 2984→638 KB, Bauti 1353→544 KB. Los originales quedan en el historial de git.
