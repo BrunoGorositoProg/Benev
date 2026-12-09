@@ -597,7 +597,7 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 | Home sigue cargando 2 productos; tests 121/0 | PASSED |
 | Celular real con la app instalada | NOT TESTED — lo prueba el usuario |
 
-### F4-T3 — Preventa Summer (plantilla, APAGADA hasta tener fotos reales) — ESPERANDO REVISIÓN
+### F4-T3 — Preventa Summer (plantilla, APAGADA hasta tener fotos reales) — PUBLICADA (commit 6423499)
 Decisiones del usuario (2026-12-09): reserva por WhatsApp con pago total; esperar fotos reales (nada de mockups);
 límite por persona; usar la página Drop y además un destacado en la Home que lleva a drop.html.
 - Nuevo assets/js/drop-config.js: BENEV_DROP (ahora con tipo "drop"/"preventa", limitePorPersona, entrega),
