@@ -258,6 +258,72 @@ const varDB = (o = {}) => Object.assign({ id: 10, producto_id: 1, talle: "M", st
         b.cart.decrease(0);
         check("Al tocar la cantidad se limpia el aviso", !(b.els["cart-items"]?.innerHTML || "").includes("Ajustamos"));
     }
+    /* ── 9. F6-T1: cupones de un solo uso ── */
+    function bootCupon(items, cupon, db) {
+        const b = boot(items);
+        const ventana = { location: {}, cerrada: false, close() { this.cerrada = true; } };
+        b.ctx.open = (u, t) => { b.opened.push({ url: u, target: t }); return ventana; };
+        b.ctx.location = {};
+        b.ctx.DB = db;
+        b.ventana = ventana;
+        if (cupon) { b.cart.cupon = cupon; b.cart.render(); }
+        return b;
+    }
+    const PCT = { codigo: "BENEV10", tipo: "porcentaje", valor: 10, aplica_preventa: false };
+    {
+        const canjes = [];
+        const b = bootCupon([item()], PCT, { canjearCupon: async c => { canjes.push(c); return true; } });
+        check("Cupón %: el total del drawer descuenta", b.els["cart-total"]?.textContent === "$40.500", b.els["cart-total"]?.textContent);
+        check("Cupón %: muestra la fila de descuento", b.els["cart-descuento"]?.textContent === "−$4.500", b.els["cart-descuento"]?.textContent);
+        await b.cart.checkout();
+        const t2 = texto(b.ventana.location.href || "x");
+        check("Cupón %: se gasta una vez con el código", canjes.length === 1 && canjes[0] === "BENEV10");
+        check("Cupón %: mensaje con subtotal, cupón y total", (t2 || "").endsWith("Subtotal: $45.000\nCupón BENEV10 (10%): -$4.500\n*TOTAL: $40.500*"), JSON.stringify(t2));
+        check("Cupón %: va a WhatsApp", (b.ventana.location.href || "").startsWith("https://wa.me/" + NUMERO + "?text="));
+        check("Cupón %: queda quitado tras usarse", b.cart.cupon === null && !b.store["benev-cupon"]);
+    }
+    {
+        const b = bootCupon([item({ precio: 3000 })], { codigo: "MENOS5000", tipo: "monto", valor: 5000 }, { canjearCupon: async () => true });
+        check("Cupón monto: no deja el total en negativo", b.els["cart-total"]?.textContent === "$0", b.els["cart-total"]?.textContent);
+    }
+    {
+        const b = bootCupon([item()], PCT, { canjearCupon: async () => false });
+        await b.cart.checkout();
+        check("Cupón usado/vencido: no envía, cierra la pestaña y avisa", !b.ventana.location.href && b.ventana.cerrada && b.alerts.length === 1);
+        check("Cupón usado/vencido: lo quita y el total vuelve", b.cart.cupon === null && b.els["cart-total"]?.textContent === "$45.000");
+    }
+    {
+        const b = bootCupon([item()], PCT, { canjearCupon: async () => { throw new Error("red caída"); } });
+        await b.cart.checkout();
+        check("Cupón sin conexión: no envía, avisa y conserva el cupón", !b.ventana.location.href && b.alerts.length === 1 && b.cart.cupon?.codigo === "BENEV10");
+    }
+    {
+        const canjes = [];
+        const b = bootCupon([item()], null, { canjearCupon: async () => { canjes.push(1); return true; } });
+        b.ctx.BENEV_DROP = { activo: true, tipo: "preventa", productos: [1] };
+        b.cart.cupon = PCT; b.cart.render();
+        check("Preventa: cupón que no la incluye no descuenta", b.els["cart-total"]?.textContent === "$45.000");
+        b.cart.checkout();
+        check("Preventa: el pedido sale sin gastar el cupón", b.opened.length === 1 && canjes.length === 0 && texto(b.opened[0].url) === esperado([item()]));
+        b.cart.cupon = Object.assign({}, PCT, { aplica_preventa: true }); b.cart.render();
+        check("Preventa: cupón que la incluye sí descuenta", b.els["cart-total"]?.textContent === "$40.500");
+    }
+    for (const [nombre, validar, esperaCupon, msg] of [
+        ["Validar: código válido", async () => ({ codigo: "BENEV10", tipo: "porcentaje", valor: "10", aplica_preventa: false }), true, "Cupón aplicado"],
+        ["Validar: código inexistente", async () => null, false, "no existe"],
+        ["Validar: sin conexión", async () => { throw new Error("x"); }, false, "conexión"]
+    ]) {
+        const b = bootCupon([item()], null, { validarCupon: validar });
+        await b.cart.aplicarCupon(" benev10 ");
+        check(nombre, !!b.cart.cupon === esperaCupon && (b.els["cupon-msg"]?.textContent || "").includes(msg), b.els["cupon-msg"]?.textContent);
+        if (esperaCupon) check("Validar: guarda el cupón y el valor como número", JSON.parse(b.store["benev-cupon"]).valor === 10);
+    }
+    {
+        const b = boot([item()]);
+        b.store["benev-cupon"] = "{roto";
+        b.cart.load();
+        check("Cupón guardado corrupto: se ignora", b.cart.cupon === null);
+    }
     finish();
 })();
 

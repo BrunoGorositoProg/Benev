@@ -71,4 +71,9 @@ function colorTextoSobre(hex) {
     return luz > .32 ? "#0e0e0e" : "#fff";
 }
 
-document.addEventListener("DOMContentLoaded", () => { pintarDestacadoDrop(); });
+document.addEventListener("DOMContentLoaded", () => {
+    pintarDestacadoDrop();
+    /* F6-T1: el carrito se dibuja antes de que exista BENEV_DROP; con un cupón aplicado,
+       se recalcula para excluir la preventa si el cupón no la incluye */
+    if (typeof cart !== "undefined" && cart.cupon) cart.render();
+});

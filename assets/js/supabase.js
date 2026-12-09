@@ -98,6 +98,27 @@ const DB = {
     },
 
     /*==================================
+    CUPONES (F6-T1) — un solo uso
+    La tabla no se lee desde la web: solo se consulta
+    un código por vez y se gasta al enviar el pedido.
+    ==================================*/
+
+    /* Devuelve { codigo, tipo, valor, aplica_preventa } si es válido, null si no existe,
+       venció o ya se usó. Lanza error si falla la conexión. */
+    async validarCupon(codigo) {
+        const { data, error } = await supabaseClient.rpc("validar_cupon", { p_codigo: codigo });
+        if (error) throw error;
+        return Array.isArray(data) && data.length ? data[0] : null;
+    },
+
+    /* true si se gastó ahora; false si ya estaba usado o vencido. Lanza error si falla la conexión. */
+    async canjearCupon(codigo) {
+        const { data, error } = await supabaseClient.rpc("canjear_cupon", { p_codigo: codigo });
+        if (error) throw error;
+        return data === true;
+    },
+
+    /*==================================
     GUÍA DE TALLES
     ==================================*/
  

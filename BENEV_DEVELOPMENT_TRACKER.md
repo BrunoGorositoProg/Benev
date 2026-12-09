@@ -632,3 +632,34 @@ límite por persona; usar la página Drop y además un destacado en la Home que 
 | Consola sin errores; tests WhatsApp 121/0 | PASSED |
 | Movimiento reducido | NOT TESTED en emulación — verificado en el código (animaciones solo con no-preference) |
 | Celular real | NOT TESTED |
+
+## Propuesta cupones, acceso anticipado y cuentas (2026-12-09) — APROBADA (cupones en F6-T1)
+- Recomendado: cupones por código validados en Supabase (tabla cupones + función que solo responde válido/descuento,
+  sin exponer la lista), campo de cupón en el carrito y línea "Cupón" en el mensaje de WhatsApp. El pedido se sigue
+  confirmando a mano.
+- Acceso anticipado: cupón de tipo "acceso" con ventana de 24 h antes de la preventa y límite de unidades; desbloquea
+  la preventa en drop.html. Los códigos se mandan por WhatsApp a compradores previos.
+- Cuentas (Supabase Auth con link por email): postergar; requieren email propio de envío, política de privacidad
+  (F1-T2, Ley 25.326) y no son necesarias para cupones. Avisos de novedades: empezar con canal de WhatsApp o
+  lista de difusión de Instagram; push de la app después.
+
+### F6-T1 — Cupones de un solo uso — PUBLICADA
+Decisiones del usuario: porcentaje o monto fijo; un cupón = un uso; cada cupón dice si vale en la preventa;
+los cupones los carga Claude cuando el usuario los pide.
+- Supabase (autorizado): tabla public.cupones (codigo en mayúsculas, tipo, valor, aplica_preventa, vence, usado,
+  usado_en, nota) con RLS y sin acceso directo desde la web; funciones validar_cupon (consulta un código) y
+  canjear_cupon (lo gasta de forma atómica). Advisor: avisa que las funciones son públicas — es intencional.
+- cart.js: campo "¿Tenés un cupón?" en el carrito, fila de descuento, total con descuento, mensaje de WhatsApp con
+  Subtotal / Cupón / TOTAL. Sin cupón el mensaje es idéntico al anterior. El cupón se gasta al tocar "Realizar pedido";
+  si ya se usó o venció, se quita y no se envía; sin conexión, no se envía y se conserva.
+- drop-config.js cargado también en shop, product y cart (después de app.js) para excluir la preventa si el cupón no la incluye.
+- Corregido: el perchero publicado mostraba el precio sin "$" (error del script de edición).
+| Prueba | Resultado |
+|---|---|
+| SQL como anon: válido, vencido, canje doble, tabla no legible | PASSED |
+| Tests WhatsApp 139/0 (18 nuevos de cupones) | PASSED |
+| Navegador: aplicar, descuento, envío real a WhatsApp con el cupón, cupón gastado en Supabase, reuso rechazado, mobile | PASSED |
+| Cupones de prueba borrados; consola sin errores | PASSED |
+| Celular real y WhatsApp real (enviar el mensaje) | NOT TESTED |
+Riesgos: quien conozca un código puede gastarlo sin comprar; usar códigos de 8+ caracteres difíciles de adivinar.
+El cupón se gasta aunque la persona no termine de enviar el mensaje en WhatsApp (se puede reactivar a pedido).

@@ -114,7 +114,7 @@ function renderPerchero(lista) {
                 </span>
                 <span class="perchero-etiqueta">
                     <span class="perchero-nombre">${e(p.nombre)}</span>
-                    <span class="perchero-precio">${Number(p.precio).toLocaleString("es-AR")}</span>
+                    <span class="perchero-precio">$${Number(p.precio).toLocaleString("es-AR")}</span>
                 </span>
             </a>
         </li>`).join("");
