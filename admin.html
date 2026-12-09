@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel | Benev</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0e0e">
+  <link rel="icon" href="assets/img/icons/favicon.png">
+  <!-- F4-T1: instalable en el celular (acceso directo) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Benev">
+
+  <!-- Fuentes (F5-T3): conexión anticipada y carga directa, sin @import -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Outfit:wght@300;400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/cart.css">
+  <link rel="stylesheet" href="assets/css/cuenta.css">
+  <link rel="stylesheet" href="assets/css/animation.css">
+
+  <link rel="stylesheet" href="assets/css/icons.css">
+</head>
+
+<body data-page="admin">
+
+  <div id="navbar"></div>
+
+  <!-- F6-T2: panel de administración — dar cartoncitos. El servidor verifica que seas admin. -->
+  <main class="cuenta-page">
+    <div class="container" id="admin-app" aria-live="polite">
+      <p class="cuenta-cargando">Cargando…</p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <!-- SCRIPTS — mismo orden que el resto del sitio; los de esta página van al final -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="components/navbar.js"></script>
+  <script src="components/footer.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/drop-config.js"></script>
+  <script src="assets/js/cuenta.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+
+</html>

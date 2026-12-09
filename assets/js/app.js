@@ -97,3 +97,34 @@ function esAppInstalada() {
     setTimeout(() => intro.classList.add("is-saliendo"), 1100);
     setTimeout(() => intro.remove(), 1700);
 })();
+
+/*==================================================
+AVISO DE REGALO (F6-T2)
+Si el cliente tiene la sesión iniciada y le dimos un
+cartoncito que todavía no abrió, se lo avisamos en
+cualquier página (menos en Mi cuenta, donde se abre).
+Sin sesión no se consulta nada.
+==================================================*/
+(async function avisoDeRegalo() {
+    if (typeof DB === "undefined" || typeof DB.sesion !== "function") return;
+    if (["cuenta", "admin"].includes(document.body.dataset.page)) return;
+    let nuevos = 0;
+    try {
+        if (!(await DB.sesion())) return;
+        nuevos = (await DB.misBeneficios()).filter(b => !b.visto).length;
+    } catch (e) { console.error(e); return; }
+    if (!nuevos) return;
+    const aviso = document.createElement("div");
+    aviso.className = "aviso-regalo";
+    aviso.setAttribute("role", "status");
+    aviso.innerHTML = `
+        <div>
+            <strong>Tenés ${nuevos === 1 ? "un regalo" : nuevos + " regalos"} de Benev</strong>
+            <span>Te dejamos ${nuevos === 1 ? "un cartoncito" : "cartoncitos"} en tu cuenta.</span>
+        </div>
+        <a href="cuenta.html" class="aviso-regalo-abrir">Abrir</a>
+        <button type="button" class="aviso-regalo-cerrar" aria-label="Cerrar aviso"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
+    document.body.appendChild(aviso);
+    requestAnimationFrame(() => aviso.classList.add("is-visible"));
+    aviso.querySelector(".aviso-regalo-cerrar").addEventListener("click", () => aviso.remove());
+})();

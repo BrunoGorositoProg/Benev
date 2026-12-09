@@ -42,6 +42,7 @@ if (_drawerContainer) {
                 <span id="cupon-nombre"></span>
                 <button type="button" id="cupon-quitar" class="cupon-quitar">Quitar</button>
             </div>
+            <div id="cupon-cartoncitos" class="cupon-cartoncitos" hidden></div>
             <p id="cupon-msg" class="cupon-msg" role="status" aria-live="polite"></p>
         </div>
         <div class="cart-descuento" id="cart-descuento-fila" hidden>
@@ -172,6 +173,22 @@ class Cart {
             ? "Cupón aplicado. Se usa al enviar el pedido."
             : "Cupón aplicado, pero no descuenta sobre productos de preventa.");
     }
+    /* F6-T2: con la sesión iniciada, los cartoncitos de descuento disponibles se aplican con un toque */
+    async cargarCartoncitos() {
+        const caja = document.getElementById("cupon-cartoncitos");
+        if (!caja || typeof DB === "undefined" || typeof DB.misBeneficios !== "function") return;
+        let lista = [];
+        try {
+            if (!(await DB.sesion())) { caja.hidden = true; return; }
+            lista = (await DB.misBeneficios()).filter(b => b.codigo && !b.usado && !(b.vence && new Date(b.vence) < new Date()));
+        } catch (e) { console.error(e); return; }
+        if (!lista.length) { caja.hidden = true; return; }
+        const e = typeof escapeHTML === "function" ? escapeHTML : v => String(v ?? "");
+        caja.innerHTML = `<span>Tus cartoncitos</span>` + lista.map(b => `<button type="button" data-codigo="${e(b.codigo)}">${
+            b.tipo === "porcentaje" ? e(Number(b.valor)) + "% OFF" : "$" + e(Number(b.valor).toLocaleString("es-AR")) + " OFF"}</button>`).join("");
+        caja.querySelectorAll("button").forEach(bt => { bt.onclick = () => this.aplicarCupon(bt.dataset.codigo); });
+        caja.hidden = !!this.cupon;
+    }
     quitarCupon(mensaje = "") {
         this.cupon = null;
         this.guardarCupon();
@@ -187,6 +204,7 @@ class Cart {
     }
     open() {
         this.sync();
+        this.cargarCartoncitos();
         if (!this.isOpen()) this.focoPrevio = document.activeElement;
         this.drawer?.removeAttribute("inert");
         this.drawer?.classList.add("active");
@@ -384,6 +402,8 @@ class Cart {
         const aplicado = document.getElementById("cupon-aplicado");
         const fila = document.getElementById("cart-descuento-fila");
         if (this.cuponForm) this.cuponForm.hidden = !!this.cupon;
+        const cartoncitos = document.getElementById("cupon-cartoncitos");
+        if (cartoncitos && cartoncitos.innerHTML) cartoncitos.hidden = !!this.cupon;
         if (aplicado) aplicado.hidden = !this.cupon;
         const nombre = document.getElementById("cupon-nombre");
         if (nombre) nombre.textContent = this.cupon ? "Cupón " + this.textoCupon() : "";

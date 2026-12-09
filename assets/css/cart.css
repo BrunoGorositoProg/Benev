@@ -221,6 +221,18 @@
   color:var(--color-text-light);
   cursor:pointer;
 }
+.cupon-cartoncitos{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+.cupon-cartoncitos[hidden]{ display:none; }
+.cupon-cartoncitos span{ width:100%; font-size:var(--fs-xs); letter-spacing:.12em; text-transform:uppercase; color:var(--color-text-light); }
+.cupon-cartoncitos button{
+  padding:8px 14px;
+  border:1px dashed var(--color-text);
+  background:var(--color-gray-light);
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.12em;
+  cursor:pointer;
+}
 .cupon-msg{ margin-top:8px; font-size:var(--fs-xs); color:var(--color-text-light); }
 .cupon-msg:empty{ display:none; }
 .cart-descuento{

@@ -684,3 +684,29 @@ Referencia del usuario: short de un "perchero virtual" (no se usó ninguna image
 | Consola sin errores; tests WhatsApp 139/0 | PASSED |
 | Movimiento reducido | NOT TESTED en emulación — verificado en el código |
 | Celular real (gesto táctil real) | NOT TESTED |
+
+### F6-T2 — Cuentas con "cartoncitos" y panel (base; registro CERRADO al público) — PUBLICADA
+Decisiones del usuario: email + contraseña + nombre; panel admin para dar cartoncitos tras validar la compra por
+WhatsApp; empezar sin dominio. Hallazgo: el email por defecto de Supabase SOLO envía a miembros del equipo, así que
+para clientes reales hace falta SMTP propio (propuesto: Gmail de la cuenta oficial con contraseña de aplicación).
+- Supabase (autorizado): perfiles (nombre, es_admin; es_admin no editable desde la web), trigger que crea el perfil al
+  registrarse, beneficios (porcentaje / monto / acceso_preventa, mensaje, vence, visto). Los descuentos se crean
+  también como cupón de un uso (mismo canje del carrito). Funciones: mis_beneficios, marcar_beneficios_vistos y
+  admin_buscar_clientes / admin_dar_beneficio / admin_beneficios_recientes (verifican es_admin en el servidor).
+  Anónimos no pueden ejecutarlas. La tabla vieja usuarios_admin (vacía, contraseña en texto plano) no se usa ni se tocó.
+- cuenta.html + cuenta.js: ingresar, crear cuenta (solo con BENEV_REGISTRO_ABIERTO o ?registro), olvidé mi contraseña,
+  contraseña nueva, perfil con cartoncitos tipo ticket que llegan dados vuelta y se abren con un giro; "Usar en mi
+  pedido" aplica el cupón en el carrito.
+- admin.html + admin.js: buscar cliente, armar cartoncito con vista previa, dar, ver últimos (usado/visto).
+- app.js: aviso "Tenés un regalo" en cualquier página si hay cartoncitos sin abrir. navbar: ícono Mi cuenta.
+  cart.js: con sesión, los cartoncitos de descuento aparecen en el carrito y se aplican con un toque.
+| Prueba | Resultado |
+|---|---|
+| SQL: cliente no puede dar cartoncitos ni hacerse admin; admin sí; código creado también en cupones | PASSED |
+| Navegador: error de contraseña, ingreso, revelado y marcado como visto, "Usar en mi pedido" | PASSED |
+| Panel: sin sesión, cliente sin acceso (y RPC rechazada), admin busca y da $5.000 | PASSED |
+| Aviso de regalo en la Home; cartoncitos en el carrito; mobile 375 px | PASSED |
+| Tests WhatsApp 139/0; usuarios y cupones de prueba borrados | PASSED |
+| Registro real con email de confirmación y recuperar contraseña | NOT TESTED — requiere SMTP propio |
+Pendiente del usuario: configurar SMTP (Gmail oficial), Site URL y Redirect URLs en Supabase Auth, crear su cuenta
+(cuenta.html?registro) para marcarla como admin; datos legales (CUIT publicado o no, días de cambio ≥10, envíos).

@@ -1,0 +1,245 @@
+/* ============================================================
+   MI CUENTA, CARTONCITOS Y PANEL (F6-T2)
+   ============================================================ */
+.cuenta-page{ padding:150px 0 var(--space-lg); min-height:70vh; }
+.cuenta-cargando{ color:var(--color-text-light); }
+
+/* ── ingreso / registro ── */
+.cuenta-acceso{ max-width:440px; margin:0 auto; text-align:center; }
+.cuenta-acceso h1,
+.cuenta-perfil h1,
+.panel h1{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(2.6rem,6vw,4rem);
+  line-height:1;
+  margin:12px 0 16px;
+}
+.cuenta-intro{ color:var(--color-text-light); line-height:1.7; margin-bottom:28px; }
+.cuenta-tabs{ display:flex; margin-bottom:24px; }
+.cuenta-tabs button{
+  flex:1;
+  height:44px;
+  border:1px solid var(--color-border);
+  background:#fff;
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.cuenta-tabs button + button{ border-left:none; }
+.cuenta-tabs button.active{ background:var(--color-navy); border-color:var(--color-navy); color:#fff; }
+.cuenta-form{ display:flex; flex-direction:column; gap:16px; text-align:left; }
+.cuenta-form label{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  font-size:var(--fs-xs);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--color-text-light);
+}
+.cuenta-form input:not([type="checkbox"]),
+.cuenta-form select{
+  height:48px;
+  padding:0 14px;
+  border:1px solid var(--color-border);
+  background:#fff;
+  font:inherit;
+  font-size:var(--fs-base, 1rem);
+  letter-spacing:normal;
+  text-transform:none;
+  color:var(--color-text);
+}
+.cuenta-form input:focus,
+.cuenta-form select:focus{ outline:none; border-color:var(--color-text); }
+.cuenta-form .btn-primary{ width:100%; margin-top:4px; }
+.cuenta-link{
+  align-self:center;
+  background:none;
+  border:none;
+  font-size:var(--fs-sm);
+  text-decoration:underline;
+  color:var(--color-text-light);
+  cursor:pointer;
+}
+.cuenta-msg{ min-height:1.4em; font-size:var(--fs-sm); color:var(--color-text-light); text-align:center; }
+.cuenta-msg.is-error{ color:#9b2c2c; }
+.cuenta-msg.is-ok{ color:#2f5d3a; }
+.cuenta-nota{ margin-top:24px; font-size:var(--fs-sm); color:var(--color-text-light); }
+
+/* ── perfil ── */
+.cuenta-cabecera{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:24px;
+  flex-wrap:wrap;
+  padding-bottom:32px;
+  border-bottom:1px solid var(--color-border);
+  margin-bottom:40px;
+}
+.cuenta-email{ color:var(--color-text-light); font-size:var(--fs-sm); }
+.cuenta-acciones{ display:flex; gap:10px; }
+.cuenta-subtitulo{
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+.cuenta-vacio{ color:var(--color-text-light); line-height:1.7; }
+
+/* ── cartoncito: un ticket con muescas a los costados ── */
+.cartoncitos{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:28px;
+}
+.cartoncito{ --fondo:#0e0e0e; --tinta:#fff; perspective:1200px; display:flex; flex-direction:column; gap:12px; }
+.cartoncito--monto{ --fondo:#e8dcc8; --tinta:#0e0e0e; }
+.cartoncito--acceso_preventa{ --fondo:#14213d; --tinta:#fff; }
+.cartoncito-giro{
+  position:relative;
+  aspect-ratio:1.5;
+  transform-style:preserve-3d;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1);
+}
+.cartoncito.is-oculto .cartoncito-giro{ transform:rotateY(180deg); }
+.cartoncito.is-oculto{ cursor:pointer; }
+.cartoncito.is-oculto:focus-visible{ outline:2px solid var(--color-navy); outline-offset:4px; }
+.cartoncito-cara{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  padding:22px 26px;
+  background:var(--fondo);
+  color:var(--tinta);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  box-shadow:0 20px 40px -24px rgba(0,0,0,.55);
+  /* muescas de ticket */
+  -webkit-mask:radial-gradient(circle 13px at 0 62%,transparent 97%,#000) left/51% 100% no-repeat,
+               radial-gradient(circle 13px at 100% 62%,transparent 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 13px at 0 62%,transparent 97%,#000) left/51% 100% no-repeat,
+               radial-gradient(circle 13px at 100% 62%,transparent 97%,#000) right/51% 100% no-repeat;
+}
+.cartoncito-top{ display:flex; justify-content:space-between; align-items:center; }
+.cartoncito-top img{ width:78px; height:auto; }
+.cartoncito-top span{ white-space:nowrap; font-size:var(--fs-xs); letter-spacing:.18em; text-transform:uppercase; opacity:.75; }
+.cartoncito-valor{
+  margin-top:auto;
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(2.2rem,5vw,2.8rem);
+  line-height:1;
+}
+.cartoncito-mensaje{
+  margin-top:6px;
+  font-size:var(--fs-sm);
+  line-height:1.35;
+  opacity:.85;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.cartoncito-pie{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:auto;
+  padding-top:10px;
+  border-top:1px dashed currentColor;
+  font-size:var(--fs-xs);
+  letter-spacing:.08em;
+  opacity:.9;
+}
+.cartoncito-pie b{ letter-spacing:.12em; }
+.cartoncito-sello{
+  position:absolute;
+  top:50%;
+  left:50%;
+  padding:6px 16px;
+  border:2px solid currentColor;
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  transform:translate(-50%,-50%) rotate(-12deg);
+}
+.cartoncito.is-usado .cartoncito-frente > :not(.cartoncito-sello),
+.cartoncito.is-vencido .cartoncito-frente > :not(.cartoncito-sello){ opacity:.35; }
+.cartoncito-dorso{
+  transform:rotateY(180deg);
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  text-align:center;
+  background:#0e0e0e;
+  color:#fff;
+}
+.cartoncito-dorso img{ width:110px; height:auto; }
+.cartoncito-dorso strong{ font-family:var(--font-serif); font-weight:var(--fw-regular); font-size:2rem; }
+.cartoncito-dorso span{ font-size:var(--fs-xs); letter-spacing:.24em; text-transform:uppercase; opacity:.7; }
+@media(prefers-reduced-motion:no-preference){
+  .cartoncito.is-oculto .cartoncito-giro{ animation:cartoncito-latido 1.6s ease-in-out infinite; }
+}
+@media(prefers-reduced-motion:reduce){
+  .cartoncito-giro{ transition:none; }
+}
+@keyframes cartoncito-latido{
+  0%,100%{ transform:rotateY(180deg) scale(1); }
+  50%{ transform:rotateY(180deg) scale(1.03); }
+}
+.cartoncito-usar{
+  align-self:flex-start;
+  background:none;
+  border:none;
+  padding:4px 0;
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  text-decoration:underline;
+  cursor:pointer;
+}
+
+/* ── panel ── */
+.panel-grid{ display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-bottom:56px; }
+.panel-buscar{ flex-direction:row; align-items:flex-end; }
+.panel-buscar label{ flex:1; }
+.panel-buscar .btn-primary{ width:auto; }
+.panel-resultados{ list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.panel-resultados button{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  padding:12px 14px;
+  border:1px solid var(--color-border);
+  background:#fff;
+  text-align:left;
+  cursor:pointer;
+}
+.panel-resultados button span{ font-size:var(--fs-sm); color:var(--color-text-light); }
+.panel-resultados button.active{ border-color:var(--color-navy); box-shadow:inset 3px 0 0 var(--color-navy); }
+.panel-nada{ color:var(--color-text-light); font-size:var(--fs-sm); }
+.panel-elegido{ margin-top:16px; font-weight:var(--fw-medium); }
+.panel-check{ flex-direction:row !important; align-items:center; }
+.cuenta-form label[hidden]{ display:none; }
+.panel-preview{ max-width:360px; }
+.panel-tabla-wrap{ overflow-x:auto; }
+.panel-tabla{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+.panel-tabla th,
+.panel-tabla td{ padding:12px 10px; border-bottom:1px solid var(--color-border); text-align:left; vertical-align:top; }
+.panel-tabla th{ font-size:var(--fs-xs); letter-spacing:.14em; text-transform:uppercase; color:var(--color-text-light); }
+.panel-tabla small{ color:var(--color-text-light); }
+
+@media(max-width:900px){
+  .cuenta-page{ padding-top:120px; }
+  .panel-grid{ grid-template-columns:1fr; gap:40px; }
+}

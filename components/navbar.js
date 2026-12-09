@@ -14,6 +14,9 @@ class Navbar {
     </nav>
 
     <div class="nav-actions">
+      <a href="cuenta.html" class="nav-icon" aria-label="Mi cuenta">
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
+      </a>
       <button id="cart-button" class="nav-icon" aria-label="Abrir carrito" aria-controls="cart-drawer-panel" aria-expanded="false">
         <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
         <span id="cart-count" aria-hidden="true">0</span>

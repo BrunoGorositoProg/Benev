@@ -119,6 +119,74 @@ const DB = {
     },
 
     /*==================================
+    CUENTAS Y CARTONCITOS (F6-T2)
+    Supabase Auth con email y contraseña. Los datos de
+    cada cliente solo los ve ese cliente; las funciones
+    admin_* verifican en el servidor que seas admin.
+    ==================================*/
+
+    async sesion() {
+        const { data } = await supabaseClient.auth.getSession();
+        return data?.session || null;
+    },
+    async ingresar(email, password) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        return data.session;
+    },
+    async registrar(email, password, nombre) {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email, password,
+            options: { data: { nombre }, emailRedirectTo: location.origin + "/cuenta.html" }
+        });
+        if (error) throw error;
+        return data;
+    },
+    async salir() {
+        await supabaseClient.auth.signOut();
+    },
+    async recuperarClave(email) {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/cuenta.html" });
+        if (error) throw error;
+    },
+    async cambiarClave(password) {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+    },
+    async miPerfil(id) {
+        const { data, error } = await supabaseClient.from("perfiles").select("nombre, es_admin").eq("id", id).maybeSingle();
+        if (error) throw error;
+        return data;
+    },
+    async misBeneficios() {
+        const { data, error } = await supabaseClient.rpc("mis_beneficios");
+        if (error) throw error;
+        return data || [];
+    },
+    async marcarBeneficiosVistos() {
+        const { error } = await supabaseClient.rpc("marcar_beneficios_vistos");
+        if (error) throw error;
+    },
+    async adminBuscarClientes(texto) {
+        const { data, error } = await supabaseClient.rpc("admin_buscar_clientes", { p_texto: texto });
+        if (error) throw error;
+        return data || [];
+    },
+    async adminDarBeneficio(b) {
+        const { data, error } = await supabaseClient.rpc("admin_dar_beneficio", {
+            p_usuario: b.usuario, p_tipo: b.tipo, p_valor: b.valor, p_aplica_preventa: b.aplicaPreventa,
+            p_vence: b.vence, p_mensaje: b.mensaje
+        });
+        if (error) throw error;
+        return data;
+    },
+    async adminBeneficiosRecientes() {
+        const { data, error } = await supabaseClient.rpc("admin_beneficios_recientes");
+        if (error) throw error;
+        return data || [];
+    },
+
+    /*==================================
     GUÍA DE TALLES
     ==================================*/
  
