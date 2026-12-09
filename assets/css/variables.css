@@ -7,11 +7,11 @@
      Los nombres "navy" se conservan para no tocar cada archivo; ya no son azules. */
   /* 2026-12-09: el beige anterior (#f1ece5) se leía rosado; pasa a un beige piedra neutro.
      El acento vuelve al azul de Benev, más profundo (azul noche) en lugar del chocolate. */
-  --color-gray-light:   #ebe8e1;   /* beige piedra: fondos de fotos y paneles */
-  --color-border:       #dcd8d0;
+  --color-gray-light:   #e9e9e6;   /* piedra neutro (sin tinte rojo): fondos de fotos y paneles */
+  --color-border:       #dadad5;
 
   --color-text:         #0a0a0a;
-  --color-text-light:   #64625d;
+  --color-text-light:   #5f5f5b;
 
   --color-navy:         #0e0e0e;   /* negro Benev: botones y estados activos */
   --color-navy-mid:     #14213d;   /* azul noche: etiquetas y numeración */

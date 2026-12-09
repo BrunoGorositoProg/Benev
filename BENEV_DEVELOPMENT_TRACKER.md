@@ -38,7 +38,7 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
   producción: botón negro, etiqueta chocolate, hero en Instrument Serif, 2 destacados.
 - F2-T5 Recomendador v2 por holgura — **aprobada y publicada** (commit `b087309`).
 - F3-T2 Home editorial — **aprobada y publicada** (commit `55cee62`), verificada en producción (espacio 80 px, manifiesto negro, banda beige 01–04).
-- F3-T3 Plantilla de Drop — **implementada, esperando revisión** (sin commit). Inactiva hasta tener datos reales de un drop.
+- F3-T3 Plantilla de Drop y F3-T4 paleta/texto — **publicadas** (commit 00d5740). Inactiva hasta tener datos reales de un drop.
 - **Próximo paso:** revisión de F3-T3. Para activar un drop faltan datos reales: número, nombre, frase, manifiesto, color, fecha y productos. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
@@ -468,7 +468,7 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
   el color de tendencia solo como acento de un Drop (plantilla de Drop, F3), no en toda la web.
 - Letras: serif editorial + sans es el estándar premium actual; no se encontraron datos fiables de tipografía 2027.
 
-### F3-T3 — Plantilla de Drop con color de acento por lanzamiento — ESPERANDO REVISIÓN
+### F3-T3 — Plantilla de Drop con color de acento por lanzamiento — PUBLICADA (commit 00d5740)
 - Nuevos: `drop.html` (mismo orden de scripts; `drop.js` va al final), `assets/js/drop.js` (config `BENEV_DROP`),
   `assets/css/drop.css`. Sin cambios en Supabase ni en el pedido; no está enlazada en el menú ni en el sitemap.
 - Inactiva (`activo:false`): muestra "Próximo drop" + enlace a la colección y `noindex`.
@@ -483,7 +483,7 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 | `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
 | Producción | NOT TESTED — no publicado |
 
-### F3-T4 — Ajustes 2026-12-09: texto del recomendador y paleta — ESPERANDO REVISIÓN (sin commit)
+### F3-T4 — Ajustes 2026-12-09: texto del recomendador y paleta — PUBLICADA (commit 00d5740)
 - `products.js`: el recomendador ya no menciona el peso ni el cuerpo ("Con tu peso estimamos..." eliminado).
   Ahora habla de la prenda: "Para el calce X que buscás, el talle Y es el que mejor cae: mide N cm de contorno."
   Aviso de largo: "Si preferís más largo, mirá también el talle siguiente." Fuera de rango: "preferimos asesorarte en
@@ -504,3 +504,45 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 - Cupones, cuentas de usuario y avisos de productos nuevos: requieren backend (Supabase Auth + tablas nuevas) y
   validar el código del lado del servidor; cambia el modelo comercial → necesita autorización expresa.
 - "Acceso directo": instalar la web en el celular (PWA: manifest + íconos), con pantalla de inicio propia.
+
+- Verificado en producción (2026-12-09): recomendador 188/95 normal → XL con texto neutro, sin mencionar el peso;
+  --color-navy-mid #14213d; drop.html inactiva ("Próximo drop", noindex, fondo azul noche); consola sin errores.
+- Preventa Summer Season (4 remeras): EN ESPERA — el usuario solo tiene mockups (2026-12-09). Faltan fechas, remeras
+  en Supabase con fotos reales, forma de cobro (seña/total) y límite de unidades. Los mockups no se muestran como inventario real.
+
+### F4-T1 — Acceso directo en el celular (web instalable) — PUBLICADA
+- Nuevo `manifest.webmanifest`: nombre Benev, pantalla completa sin barra del navegador (standalone), fondo y barra
+  negros (pantalla de carga negra con el logo en Android), atajos "Colección" y "Mi pedido" (mantener apretado el ícono).
+  `start_url` lleva `?app=1` para poder medir y personalizar luego la experiencia de quien entra desde el ícono.
+- Nuevos íconos en `assets/img/icons/` (generados del logo blanco sobre negro): 512, 192, apple-touch 180 y favicon 48.
+- Las 5 páginas enlazan manifest, ícono de Apple y metas de app. Corrige un error previo: `assets/img/favicon.png`
+  no existía (404 en todas las páginas); ahora apunta a `assets/img/icons/favicon.png`.
+- Sin service worker a propósito: guardar páginas en caché podría mostrar precios o stock viejos. Sin modo offline.
+| Prueba | Resultado |
+|---|---|
+| Manifest JSON válido; 4 íconos responden 200 en local | PASSED |
+| Home con ?app=1: 2 productos, consola sin errores | PASSED |
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Instalar en Android/iPhone reales | NOT TESTED — requiere publicar y probar en un celular |
+| CSP de producción con el manifest (default-src 'self' lo cubre) | NOT TESTED — no publicado |
+
+## Banco de ideas (actualizado 2026-12-09) — nuevas del usuario + pendientes sin hacer
+**Nuevas (2026-12-09):**
+- Preventa con fechas, cuenta regresiva, etiqueta y fecha de entrega (sobre la plantilla Drop) — prioridad cuando haya fotos reales.
+- Acceso anticipado de 1 día con cupón para compradores previos, con límite de X artículos (simple por código o seguro con servidor).
+- Cupones de descuento (requiere validar del lado del servidor y autorización para cambiar el flujo comercial).
+- Cuentas / sesiones por usuario (Supabase Auth; datos personales → política de privacidad F1-T2).
+- Avisos de productos nuevos a quien quiera (opciones: lista por WhatsApp/Instagram, email, o notificaciones push
+  de la app instalada — esta última requiere service worker y servidor de envío).
+- Experiencia al entrar desde el acceso directo (pantalla propia para quien abre con ?app=1).
+**Pendientes de propuestas anteriores (sin hacer):**
+- F1-T2 base legal (faltan datos). Ficha premium con altura y talle del modelo por foto (faltan datos).
+- Comparador de contexturas con la misma prenda; selector visual de color; navegación editorial; entrada breve de marca.
+- Selector de ángulos; perchas/estante con alternativa mobile; "caja Benev" al armar el pedido; 360 solo con fotos.
+- "Conocé la prenda" (tela, cuello, costuras) con fotos de detalle reales. Benev ID / fidelización.
+- Aviso de pedidos por Telegram. Visibilidad y analítica (Search Console, Perfil de Google, Vercel Analytics, UTM).
+- Fase 5: fotos optimizadas (~2900 px), fuentes sin @import, Font Awesome reducido.
+- Extras: guía de fotos de estudio caseras, WhatsApp Business, contenido semanal para redes, dominio propio.
+
+- 2026-12-09: el usuario seguía viendo rosada la banda quality con #ebe8e1 (tono cálido). Cambio a piedra neutro
+  #e9e9e6 (sin tinte rojo), bordes #dadad5, gris de texto #5f5f5b. Publicado junto con F4-T1.
