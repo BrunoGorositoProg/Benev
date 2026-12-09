@@ -1,0 +1,94 @@
+/* ============================================================
+   DROP — plantilla de lanzamiento (F3-T3)
+   El color de cada drop llega por --drop-acento (drop.js);
+   --drop-texto es blanco o negro según el contraste.
+   ============================================================ */
+.drop-page{
+  --drop-acento:#14213d;
+  --drop-texto:#fff;
+}
+.drop-hero{
+  background:var(--drop-acento);
+  color:var(--drop-texto);
+  /* el bloque de color arranca debajo de la barra (transparente arriba de todo):
+     así el logo negro nunca queda sobre un acento oscuro */
+  margin-top:104px;
+  padding:72px 0 96px;
+}
+.drop-hero-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:center;
+}
+.drop-numero{
+  display:block;
+  margin-bottom:20px;
+  font-size:var(--fs-xs);
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  opacity:.8;
+}
+.drop-hero h1{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(3.5rem,8vw,7rem);
+  line-height:.95;
+  margin-bottom:24px;
+}
+.drop-frase{
+  max-width:440px;
+  font-size:var(--fs-lg);
+  line-height:1.6;
+  opacity:.85;
+  margin-bottom:36px;
+}
+.drop-cta{
+  background:var(--drop-texto);
+  color:var(--drop-acento);
+}
+.drop-cta:hover{ background:#0e0e0e; color:#fff; }
+.drop-hero-img{ margin:0; aspect-ratio:4/5; overflow:hidden; }
+.drop-hero-img img{ width:100%; height:100%; object-fit:cover; object-position:center top; }
+
+/* cuenta regresiva: solo con fecha real */
+.drop-countdown{
+  display:flex;
+  gap:12px;
+  margin-bottom:36px;
+}
+.drop-countdown div{
+  min-width:72px;
+  padding:14px 10px;
+  border:1px solid currentColor;
+  text-align:center;
+}
+.drop-countdown strong{
+  display:block;
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:2.2rem;
+  line-height:1;
+}
+.drop-countdown span{ font-size:var(--fs-xs); letter-spacing:.12em; text-transform:uppercase; opacity:.8; }
+.drop-disponible{ font-size:var(--fs-sm); letter-spacing:.2em; text-transform:uppercase; }
+
+.drop-manifiesto{
+  padding:var(--space-lg) 0;
+  text-align:center;
+  background:var(--color-gray-light);
+}
+.drop-manifiesto p{
+  max-width:720px;
+  margin:20px auto 0;
+  font-family:var(--font-serif);
+  font-size:clamp(1.6rem,3vw,2.4rem);
+  line-height:1.3;
+}
+.drop-productos{ padding-top:var(--space-md); }
+
+@media(max-width:900px){
+  .drop-hero{ margin-top:88px; padding:48px 0 64px; }
+  .drop-hero-grid{ grid-template-columns:1fr; gap:40px; }
+  .drop-countdown div{ min-width:0; flex:1; }
+}

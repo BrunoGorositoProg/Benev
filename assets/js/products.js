@@ -281,8 +281,8 @@ function iniciarRecomendador(producto, variantes) {
 
         const sinReferencia = () => {
             salida.innerHTML = `
-                <p>Todavía no tenemos una referencia confiable para tu altura y peso, así que preferimos no adivinar.</p>
-                ${linkWhatsApp(`Hola Benev, quiero ayuda con el talle del ${producto.nombre}. Mido ${altura} cm y peso ${peso} kg.`)}`;
+                <p>Para encontrar tu talle justo preferimos asesorarte en persona: escribinos y lo vemos juntos.</p>
+                ${linkWhatsApp(`Hola Benev, quiero ayuda para elegir mi talle del ${producto.nombre}.`)}`;
         };
 
         if (guia === undefined && producto.size_guide_id && typeof DB !== "undefined") {
@@ -295,10 +295,10 @@ function iniciarRecomendador(producto, variantes) {
         if (calculo === "fuera") { sinReferencia(); return; }
         if (calculo) {
             talle = calculo.talle;
-            explicacion = `Con tu peso estimamos un contorno de pecho de unos ${Math.round(calculo.pecho)} cm. `
-                + `El talle ${talle} mide ${calculo.contorno} cm de contorno, unos ${Math.round(calculo.holgura)} cm de holgura: `
-                + `calce ${CALCE_TEXTO[calce]}.`;
-            if (calculo.cortoDeLargo) nota = "Por tu altura, puede quedarte un poco corto de largo.";
+            /* Texto neutro: se habla de la prenda, nunca del cuerpo de la persona */
+            explicacion = `Para el calce ${CALCE_TEXTO[calce]} que buscás, el talle ${talle} es el que mejor cae: `
+                + `mide ${calculo.contorno} cm de contorno.`;
+            if (calculo.cortoDeLargo) nota = "Si preferís más largo, mirá también el talle siguiente.";
         } else {
             const ref = buscarReferenciaTalle(altura, peso);
             if (!ref) { sinReferencia(); return; }

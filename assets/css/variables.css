@@ -5,15 +5,17 @@
   --color-surface:      #fff;
   /* F3-T1: paleta vigente (negro, blanco, beige, chocolate claro, neutros cálidos).
      Los nombres "navy" se conservan para no tocar cada archivo; ya no son azules. */
-  --color-gray-light:   #f1ece5;   /* beige arena: fondos de fotos y paneles */
-  --color-border:       #e4ddd4;
+  /* 2026-12-09: el beige anterior (#f1ece5) se leía rosado; pasa a un beige piedra neutro.
+     El acento vuelve al azul de Benev, más profundo (azul noche) en lugar del chocolate. */
+  --color-gray-light:   #ebe8e1;   /* beige piedra: fondos de fotos y paneles */
+  --color-border:       #dcd8d0;
 
   --color-text:         #0a0a0a;
-  --color-text-light:   #6e655d;
+  --color-text-light:   #64625d;
 
   --color-navy:         #0e0e0e;   /* negro Benev: botones y estados activos */
-  --color-navy-mid:     #5c4636;   /* chocolate claro: etiquetas */
-  --color-navy-hover:   #5c4636;   /* chocolate claro: hover de botones */
+  --color-navy-mid:     #14213d;   /* azul noche: etiquetas y numeración */
+  --color-navy-hover:   #14213d;   /* azul noche: hover de botones */
 
   --color-success:      #2e7d32;
   --color-danger:       #c62828;

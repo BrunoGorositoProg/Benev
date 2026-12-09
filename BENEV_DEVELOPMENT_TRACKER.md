@@ -37,8 +37,9 @@ Archivo excluido del deploy por `.vercelignore` (`*.md`). No escribir credencial
 - **Fase actual: 3.** F3-T1 Paleta y tipografía — **aprobada y publicada** (commit `8f7c712`). Verificada en
   producción: botón negro, etiqueta chocolate, hero en Instrument Serif, 2 destacados.
 - F2-T5 Recomendador v2 por holgura — **aprobada y publicada** (commit `b087309`).
-- F3-T2 Home editorial — **aprobada y publicada** (ver sección).
-- **Próximo paso:** decisión del usuario sobre la propuesta de paleta/letras 2027 (abajo). Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
+- F3-T2 Home editorial — **aprobada y publicada** (commit `55cee62`), verificada en producción (espacio 80 px, manifiesto negro, banda beige 01–04).
+- F3-T3 Plantilla de Drop — **implementada, esperando revisión** (sin commit). Inactiva hasta tener datos reales de un drop.
+- **Próximo paso:** revisión de F3-T3. Para activar un drop faltan datos reales: número, nombre, frase, manifiesto, color, fecha y productos. Propuesta pendiente de aprobación: recomendador v2 por holgura (ver abajo). Falta del usuario: qué modelo aparece en qué foto y con qué talle. Pendiente del
   usuario: pasar la ficha por el Rich Results Test de Google.
 
 ## Fases
@@ -466,3 +467,40 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 - Recomendación: mantener la base negro/blanco/beige/chocolate (atemporal, coherente con "Menos tendencias") y usar
   el color de tendencia solo como acento de un Drop (plantilla de Drop, F3), no en toda la web.
 - Letras: serif editorial + sans es el estándar premium actual; no se encontraron datos fiables de tipografía 2027.
+
+### F3-T3 — Plantilla de Drop con color de acento por lanzamiento — ESPERANDO REVISIÓN
+- Nuevos: `drop.html` (mismo orden de scripts; `drop.js` va al final), `assets/js/drop.js` (config `BENEV_DROP`),
+  `assets/css/drop.css`. Sin cambios en Supabase ni en el pedido; no está enlazada en el menú ni en el sitemap.
+- Inactiva (`activo:false`): muestra "Próximo drop" + enlace a la colección y `noindex`.
+- Activa: número, nombre, frase, manifiesto (si hay), cuenta regresiva SOLO con fecha real, productos reales por id,
+  foto de campaña (o la del primer producto). Texto blanco o negro según el contraste del acento. Si falla Supabase,
+  usa el aviso con Reintentar/WhatsApp (F1-T7).
+| Prueba | Resultado |
+|---|---|
+| Inactiva: "Próximo drop", botón a shop.html, noindex | PASSED |
+| Activa (datos de ejemplo NO guardados): Aqua #7fd1c7 → texto negro; chocolate → texto blanco; 2 productos reales; cuenta regresiva 02 días 23 h; sin fecha → sin contador; sin manifiesto → bloque oculto | PASSED |
+| Mobile 375 px: sin scroll horizontal; barra sobre blanco (logo legible; se corrigió que quedaba sobre el acento) | PASSED |
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Producción | NOT TESTED — no publicado |
+
+### F3-T4 — Ajustes 2026-12-09: texto del recomendador y paleta — ESPERANDO REVISIÓN (sin commit)
+- `products.js`: el recomendador ya no menciona el peso ni el cuerpo ("Con tu peso estimamos..." eliminado).
+  Ahora habla de la prenda: "Para el calce X que buscás, el talle Y es el que mejor cae: mide N cm de contorno."
+  Aviso de largo: "Si preferís más largo, mirá también el talle siguiente." Fuera de rango: "preferimos asesorarte en
+  persona" y el WhatsApp ya no incluye altura ni peso. La lógica de cálculo no cambió.
+- `variables.css`: beige #f1ece5 (se veía rosado) → beige piedra #ebe8e1; bordes #dcd8d0; gris #64625d;
+  acento chocolate → azul noche #14213d (etiquetas, numeración, hover). Drop: acento por defecto azul noche.
+- Contraste AA: blanco/azul 15.97 · gris/blanco 6.09 · gris/piedra 4.98 · azul/piedra 13.05.
+| Prueba | Resultado |
+|---|---|
+| Home local desktop: banda piedra neutra, numeración y etiquetas en azul noche | PASSED |
+| `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
+| Recomendador en navegador con el texto nuevo | NOT TESTED — solo revisión de código |
+
+## Plan propuesto (Fase 4) — preventa y acceso anticipado (pendiente de decisiones del usuario)
+- Próximo: PREVENTA Summer Season (4 remeras). Página reutilizando la plantilla Drop: fecha de inicio/fin, cuenta
+  regresiva, productos con etiqueta "Preventa", fecha estimada de entrega y pedido por WhatsApp marcado "PREVENTA".
+- Acceso anticipado (1 día antes): código que se entrega a compradores previos; habilita pedir X artículos antes.
+- Cupones, cuentas de usuario y avisos de productos nuevos: requieren backend (Supabase Auth + tablas nuevas) y
+  validar el código del lado del servidor; cambia el modelo comercial → necesita autorización expresa.
+- "Acceso directo": instalar la web en el celular (PWA: manifest + íconos), con pantalla de inicio propia.

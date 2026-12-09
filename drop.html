@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drop | Benev</title>
+  <meta name="description" content="Lanzamiento Benev. Pedí por WhatsApp.">
+  <!-- F3-T3: la página no se indexa hasta que haya un drop real activo (ver assets/js/drop.js) -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0e0e">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Benev">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Drop | Benev">
+  <meta property="og:image" content="https://benevoficial.vercel.app/assets/img/og/benev-og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.png">
+
+  <!-- CSS — orden importante: variables → global → página → módulos -->
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/shop.css">
+  <link rel="stylesheet" href="assets/css/drop.css">
+  <link rel="stylesheet" href="assets/css/cart.css">
+  <link rel="stylesheet" href="assets/css/animation.css">
+
+  <!-- ICONS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body data-page="drop">
+
+  <div id="navbar"></div>
+
+  <main id="drop-page" class="drop-page">
+
+    <section class="drop-hero">
+      <div class="container drop-hero-grid">
+        <div class="drop-hero-text">
+          <span class="drop-numero" id="drop-numero"></span>
+          <h1 id="drop-nombre"></h1>
+          <p class="drop-frase" id="drop-frase"></p>
+          <div class="drop-countdown" id="drop-countdown" hidden></div>
+          <a href="#drop-productos" class="btn-primary drop-cta" id="drop-cta">Ver el drop</a>
+        </div>
+        <figure class="drop-hero-img" id="drop-hero-img" hidden>
+          <img src="" alt="">
+        </figure>
+      </div>
+    </section>
+
+    <section class="drop-manifiesto" id="drop-manifiesto" hidden>
+      <div class="container">
+        <span class="label">Manifiesto</span>
+        <p id="drop-manifiesto-texto"></p>
+      </div>
+    </section>
+
+    <section class="drop-productos shop-products" id="drop-productos">
+      <div class="container">
+        <div id="drop-grid" class="shop-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="footer"></div>
+
+  <!-- SCRIPTS — mismo orden que el resto del sitio; drop.js va al final -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="components/navbar.js"></script>
+  <script src="components/footer.js"></script>
+  <script src="components/card.js"></script>
+  <script src="components/cartDrawer.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/drop.js"></script>
+
+</body>
+
+</html>
