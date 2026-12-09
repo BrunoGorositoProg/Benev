@@ -567,3 +567,21 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 | Orientación y calidad revisadas a ojo (BautiIzq) | PASSED |
 | `node whatsapp-checkout.test.js .` | PASSED — 121/0 |
 | Producción | NOT TESTED — no publicado |
+
+### F5-T2 — JPEG para fotos Melange y guías; originales fuera del deploy — PUBLICADA (commit 23c94c8)
+- Autorizado por el usuario (2026-12-09). Copias JPEG (79–262 KB) de 5 PNG de 1,5–2,7 MB; los PNG siguen en el repo.
+- Supabase: productos id 2 imagen2/3/4 → .jpeg; size_guides.imagen_guia de las 2 guías → .jpeg. Hay una 3ª fila de
+  size_guides con "GuiaDeTalleBuzoMelange01.png" sin ruta que ningún producto usa: no se tocó.
+- .vercelignore excluye Listas/ y upscayl*/ (~800 MB): en producción dan 404, la web no los usa.
+- Verificado en producción: ficha Melange sin PNG, 0 rotas, 3,3 MB de imágenes; guía de talle JPEG visible.
+
+### F5-T3 — Fuentes sin @import e íconos propios — PUBLICADA
+- global.css ya no usa @import (bloqueaba en cadena); cada página carga las fuentes con preconnect + <link> (mismas
+  familias y pesos). Font Awesome completo (CDN, ~300 KB entre CSS y fuente) reemplazado por assets/css/icons.css:
+  6 íconos SVG propios con las mismas clases (fa-solid fa-bars/xmark/chevron-left/right/expand/bag-shopping), sin
+  cambios en el JS. CSP: se quitó cdnjs.cloudflare.com de style-src y font-src.
+| Prueba | Resultado |
+|---|---|
+| Local: Instrument Serif y Outfit cargadas; h1 en serif; 0 pedidos a cdnjs | PASSED |
+| Local: íconos visibles (barra, carrito vacío, galería, lightbox) desktop y mobile | PASSED |
+| Tests 121/0 | PASSED |

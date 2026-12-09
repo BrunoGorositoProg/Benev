@@ -1,7 +1,7 @@
 /* ============================================================
-   GOOGLE FONTS  (única importación para todo el proyecto)
+   GOOGLE FONTS — se cargan con <link> en cada página (F5-T3)
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap');
+/* antes: @import (bloqueaba en cadena la carga de las fuentes) */
 
 /* ============================================================
    RESET
