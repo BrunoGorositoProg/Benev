@@ -663,3 +663,24 @@ los cupones los carga Claude cuando el usuario los pide.
 | Celular real y WhatsApp real (enviar el mensaje) | NOT TESTED |
 Riesgos: quien conozca un código puede gastarlo sin comprar; usar códigos de 8+ caracteres difíciles de adivinar.
 El cupón se gasta aunque la persona no termine de enviar el mensaje en WhatsApp (se puede reactivar a pedido).
+
+### F4-T5 — "Encontrá tu próxima prenda": perchero deslizable en la Home — PUBLICADA
+Referencia del usuario: short de un "perchero virtual" (no se usó ninguna imagen del video: son de otra marca y hechas con IA).
+- Fotos REALES FrenteNegro y FrenteMelange2 con el fondo recortado (sin modificar la prenda): BiRefNet vía rembg
+  (Python + modelo instalados en la carpeta temporal de la sesión, fuera del repo, con autorización del usuario).
+  assets/img/perchero/negro.webp (36 KB) y melange.webp (102 KB), 900 px de alto, con transparencia.
+- index.html: bloque #perchero-home en "featured"; si se muestra, el título pasa a "Encontrá tu próxima prenda" y
+  las tarjetas quedan ocultas como respaldo (si no hay recortes o falla, se ven las tarjetas como antes).
+- products.js: PERCHERO_RECORTES (id → recorte; agregar una línea por prenda nueva) y renderPercheroHome:
+  barra de metal, gancho que entra en la capucha, la prenda del centro grande y las demás chicas, nombre, precio y
+  "Ver prenda". Flechas, teclado (← →), deslizar con dedo/mouse (las prendas se inclinan al arrastrar y se mecen al
+  llegar); un toque en una prenda lateral la elige y en la central abre la ficha.
+- home.css: estilos; sin animaciones con prefers-reduced-motion.
+| Prueba | Resultado |
+|---|---|
+| Desktop: render, gancho sobre la barra, prenda centrada (0 px de desvío), info y enlace correctos | PASSED |
+| Flechas, teclado, deslizar, toque lateral, toque tras deslizar (bug encontrado y corregido) | PASSED |
+| Mobile 375 px: sin scroll horizontal, la prenda vecina asoma | PASSED |
+| Consola sin errores; tests WhatsApp 139/0 | PASSED |
+| Movimiento reducido | NOT TESTED en emulación — verificado en el código |
+| Celular real (gesto táctil real) | NOT TESTED |

@@ -63,6 +63,136 @@ function renderHomeProducts() {
     const destacados = productos.filter(p => p.destacado).slice(0, 3);
     container.innerHTML = destacados.map(p => new Card(p).render()).join("");
     if (typeof Animation !== "undefined") Animation.fadeElements();
+    renderPercheroHome();
+}
+
+/*==================================
+F4-T5 — "ENCONTRÁ TU PRÓXIMA PRENDA"
+Perchero deslizable en la Home. Usa fotos REALES de cada
+prenda con el fondo recortado (la prenda no se modifica).
+Solo aparecen los productos que tienen recorte; si no hay
+ninguno, quedan las tarjetas de siempre.
+==================================*/
+const PERCHERO_RECORTES = {
+    1: "assets/img/perchero/negro.webp",    // Buzo Negro con capucha
+    2: "assets/img/perchero/melange.webp"   // Buzo Melange con capucha
+};
+const GANCHO_SVG = `<svg class="perchero-gancho" viewBox="0 0 40 70" aria-hidden="true" focusable="false"><path d="M20 70V36c0-5 8-6 8-15a8 8 0 0 0-16 0"/></svg>`;
+
+function renderPercheroHome() {
+    const bloque = document.getElementById("perchero-home");
+    if (!bloque) return;
+    const lista = productos.filter(p => PERCHERO_RECORTES[p.id]);
+    if (!lista.length) return;
+
+    const e = escapeHTML;
+    const pista = bloque.querySelector(".perchero-pista");
+    pista.innerHTML = lista.map((p, i) => `
+        <li class="perchero-colgada" data-i="${i}">
+            <button type="button" class="perchero-prenda-btn" aria-label="${e(p.nombre)}, $${Number(p.precio).toLocaleString("es-AR")}">
+                ${GANCHO_SVG}
+                <img src="${e(PERCHERO_RECORTES[p.id])}" alt="" width="900" height="900" loading="lazy" draggable="false">
+            </button>
+        </li>`).join("");
+
+    bloque.hidden = false;
+    document.getElementById("featured-products").hidden = true;
+    const titulo = document.querySelector("#featured .featured-header h2");
+    if (titulo) titulo.textContent = "Encontrá tu próxima prenda";
+
+    const viewport = bloque.querySelector(".perchero-viewport");
+    const items = [...pista.children];
+    const prev = bloque.querySelector(".perchero-prev");
+    const next = bloque.querySelector(".perchero-next");
+    const info = {
+        cat: bloque.querySelector(".perchero-info-cat"),
+        nombre: bloque.querySelector(".perchero-info-nombre"),
+        precio: bloque.querySelector(".perchero-info-precio"),
+        cta: bloque.querySelector(".perchero-info-cta")
+    };
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let activa = 0, desplazamiento = 0;
+
+    const centrar = (extra = 0) => {
+        const item = items[activa];
+        desplazamiento = viewport.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+        pista.style.transform = `translateX(${desplazamiento + extra}px)`;
+    };
+    const mostrar = (i, mecer = true) => {
+        activa = Math.max(0, Math.min(lista.length - 1, i));
+        const p = lista[activa];
+        items.forEach((li, k) => {
+            li.classList.toggle("is-activa", k === activa);
+            li.querySelector("button").setAttribute("aria-current", k === activa ? "true" : "false");
+        });
+        info.cat.textContent = p.categoria || "";
+        info.nombre.textContent = p.nombre;
+        info.precio.textContent = "$" + Number(p.precio).toLocaleString("es-AR");
+        info.cta.href = `product.html?id=${encodeURIComponent(p.id)}`;
+        prev.disabled = activa === 0;
+        next.disabled = activa === lista.length - 1;
+        bloque.classList.toggle("es-unica", lista.length === 1);
+        centrar();
+        if (mecer && !sinMovimiento) {
+            const li = items[activa];
+            li.classList.remove("se-mece");
+            void li.offsetWidth;            /* reinicia la animación */
+            li.classList.add("se-mece");
+        }
+    };
+
+    prev.addEventListener("click", () => mostrar(activa - 1));
+    next.addEventListener("click", () => mostrar(activa + 1));
+    viewport.addEventListener("keydown", ev => {
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); mostrar(activa - 1); }
+        if (ev.key === "ArrowRight") { ev.preventDefault(); mostrar(activa + 1); }
+    });
+
+    /* deslizar con el dedo o el mouse; un toque elige la prenda y,
+       si ya estaba elegida, abre su ficha */
+    let inicioX = null, movido = false;
+    viewport.addEventListener("pointerdown", ev => {
+        inicioX = ev.clientX; movido = false;
+        pista.classList.add("arrastrando");
+    });
+    viewport.addEventListener("pointermove", ev => {
+        if (inicioX === null) return;
+        const dx = ev.clientX - inicioX;
+        if (Math.abs(dx) > 6) movido = true;
+        if (movido) {
+            pista.style.transform = `translateX(${desplazamiento + dx}px)`;
+            if (!sinMovimiento) pista.style.setProperty("--inclinacion", `${Math.max(-6, Math.min(6, -dx / 25))}deg`);
+        }
+    });
+    const soltar = ev => {
+        if (inicioX === null) return;
+        const dx = (ev.clientX ?? inicioX) - inicioX;
+        inicioX = null;
+        pista.classList.remove("arrastrando");
+        pista.style.setProperty("--inclinacion", "0deg");
+        if (movido && Math.abs(dx) > 50) mostrar(activa + (dx < 0 ? 1 : -1));
+        else centrar();
+        setTimeout(() => { movido = false; }, 0);   /* el click que sigue al arrastre se ignora; después, todo normal */
+    };
+    viewport.addEventListener("pointerup", soltar);
+    viewport.addEventListener("pointercancel", soltar);
+    viewport.addEventListener("pointerleave", soltar);
+    items.forEach((li, k) => li.querySelector("button").addEventListener("click", () => {
+        if (movido) return;
+        if (k === activa) window.location.href = info.cta.href;
+        else mostrar(k);
+    }));
+
+    window.addEventListener("resize", () => centrar());
+    /* arranca centrado y, cuando se ve en pantalla, la primera prenda se mece */
+    mostrar(0, false);
+    items.forEach(li => li.querySelector("img").addEventListener("load", () => centrar(), { once: true }));
+    if ("IntersectionObserver" in window && !sinMovimiento) {
+        const obs = new IntersectionObserver(entradas => {
+            if (entradas.some(en => en.isIntersecting)) { mostrar(activa); obs.disconnect(); }
+        }, { threshold: .4 });
+        obs.observe(viewport);
+    }
 }
 
 /*==================================

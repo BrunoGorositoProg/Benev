@@ -122,6 +122,30 @@
           Diseñamos las prendas que queríamos usar, no la que era más fácil vender.
         </p>
 
+        <!-- F4-T5: "Encontrá tu próxima prenda" — perchero deslizable con fotos reales recortadas.
+             Si no puede mostrarse, quedan las tarjetas de abajo. -->
+        <div id="perchero-home" class="perchero-home" hidden>
+          <div class="perchero-escena">
+            <button type="button" class="perchero-flecha perchero-prev" aria-label="Prenda anterior">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="perchero-viewport" tabindex="0" role="group" aria-roledescription="perchero"
+                 aria-label="Perchero de prendas. Usá las flechas o deslizá para recorrerlo.">
+              <div class="perchero-riel" aria-hidden="true"></div>
+              <ul class="perchero-pista"></ul>
+            </div>
+            <button type="button" class="perchero-flecha perchero-next" aria-label="Prenda siguiente">
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="perchero-info" aria-live="polite">
+            <span class="perchero-info-cat"></span>
+            <h3 class="perchero-info-nombre"></h3>
+            <span class="perchero-info-precio"></span>
+            <a class="btn-primary perchero-info-cta" href="shop.html">Ver prenda</a>
+          </div>
+        </div>
+
         <div id="featured-products" class="products-grid"></div>
 
       </div>

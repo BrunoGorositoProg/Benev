@@ -410,6 +410,142 @@
   .lookbook-track img{ width:240px; height:360px; }
 }
 
+/* "ENCONTRÁ TU PRÓXIMA PRENDA" (F4-T5) */
+.perchero-home{ margin-top:12px; }
+.perchero-home[hidden], .products-grid[hidden]{ display:none; }
+.perchero-escena{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.perchero-viewport{
+  position:relative;
+  flex:1;
+  overflow:hidden;
+  padding-top:6px;
+  touch-action:pan-y;
+  cursor:grab;
+  user-select:none;
+  -webkit-user-select:none;
+  outline:none;
+}
+.perchero-viewport:focus-visible{ box-shadow:0 0 0 2px var(--color-navy); }
+.perchero-viewport:active{ cursor:grabbing; }
+/* la barra: metal fino de lado a lado */
+.perchero-riel{
+  position:absolute;
+  top:14px;
+  left:0;
+  right:0;
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(#8a8a85,#3a3a37);
+  box-shadow:0 3px 6px rgba(0,0,0,.18);
+}
+.perchero-pista{
+  --inclinacion:0deg;
+  display:flex;
+  gap:clamp(8px,3vw,48px);
+  margin:0;
+  padding:0;
+  list-style:none;
+  transition:transform .7s cubic-bezier(.22,.8,.24,1);
+  will-change:transform;
+}
+.perchero-pista.arrastrando{ transition:none; }
+.perchero-colgada{
+  flex:0 0 clamp(200px,30vw,360px);
+  transform-origin:50% 12px;           /* cuelga del gancho */
+  transform:scale(.72) rotate(var(--inclinacion));
+  opacity:.45;
+  transition:transform .7s cubic-bezier(.22,.8,.24,1), opacity .5s ease;
+}
+.perchero-colgada.is-activa{ transform:scale(1) rotate(var(--inclinacion)); opacity:1; }
+.perchero-pista.arrastrando .perchero-colgada{ transition:opacity .5s ease; }
+.perchero-prenda-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  padding:0;
+  border:none;
+  background:none;
+  cursor:pointer;
+}
+.perchero-gancho{
+  position:relative;
+  z-index:0;
+  width:30px;
+  height:auto;
+  fill:none;
+  stroke:#3a3a37;
+  stroke-width:3;
+  stroke-linecap:round;
+}
+.perchero-prenda-btn img{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:auto;
+  margin-top:-22px;                    /* el gancho entra en la capucha */
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.18));
+  pointer-events:none;
+}
+.perchero-flecha{
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border:1px solid var(--color-border);
+  border-radius:50%;
+  background:#fff;
+  color:var(--color-text);
+  cursor:pointer;
+  transition:var(--transition);
+}
+.perchero-flecha:hover:not(:disabled){ border-color:var(--color-text); }
+.perchero-flecha:disabled{ opacity:.3; cursor:default; }
+.perchero-home.es-unica .perchero-flecha{ visibility:hidden; }
+.perchero-info{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  margin-top:28px;
+  text-align:center;
+}
+.perchero-info-cat{
+  font-size:var(--fs-xs);
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--color-text-light);
+}
+.perchero-info-nombre{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(1.8rem,3vw,2.4rem);
+  line-height:1.1;
+}
+.perchero-info-precio{ font-size:var(--fs-sm); color:var(--color-text-light); margin-bottom:14px; }
+
+@media(prefers-reduced-motion:no-preference){
+  .perchero-colgada.se-mece .perchero-prenda-btn{
+    transform-origin:50% 12px;
+    animation:perchero-meceo 1.8s ease-in-out;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .perchero-pista, .perchero-colgada{ transition:none; }
+}
+@keyframes perchero-meceo{
+  0%,100%{ transform:rotate(0); }
+  20%{ transform:rotate(3deg); }
+  45%{ transform:rotate(-2deg); }
+  70%{ transform:rotate(.8deg); }
+}
+
 /* DROP / PREVENTA DESTACADA (F4-T3) */
 .drop-destacado{
   --drop-acento:#14213d;
@@ -443,6 +579,10 @@
 .drop-destacado .btn-primary:hover{ background:#0e0e0e; color:#fff; }
 
 @media(max-width:600px){
+  .perchero-colgada{ flex-basis:50vw; }
+  .perchero-pista{ gap:0; }
+  .perchero-flecha{ width:40px; height:40px; }
+  .perchero-escena{ gap:4px; }
   .drop-destacado{ padding:44px 0; }
   .drop-destacado-inner{ flex-direction:column; align-items:flex-start; }
   .hero h1{ letter-spacing:-1.5px; }
