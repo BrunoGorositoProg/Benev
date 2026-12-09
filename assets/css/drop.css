@@ -71,6 +71,16 @@
   line-height:1;
 }
 .drop-countdown span{ font-size:var(--fs-xs); letter-spacing:.12em; text-transform:uppercase; opacity:.8; }
+/* preventa: condiciones reales (pago, límite, entrega) */
+.drop-condiciones{
+  list-style:none;
+  margin:0 0 32px;
+  padding:16px 0 0;
+  border-top:1px solid currentColor;
+  font-size:var(--fs-sm);
+  line-height:1.8;
+  opacity:.9;
+}
 .drop-disponible{ font-size:var(--fs-sm); letter-spacing:.2em; text-transform:uppercase; }
 
 .drop-manifiesto{

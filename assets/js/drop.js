@@ -1,44 +1,17 @@
 /*==================================================
-BENEV — PLANTILLA DE DROP (F3-T3)
-Cada lanzamiento se arma completando BENEV_DROP.
-Nada se inventa: si un dato falta, su bloque no se muestra.
-- fecha: solo si hay una fecha REAL de lanzamiento (ISO, hora
-  de Argentina). Sin fecha no hay cuenta regresiva.
-- productos: ids reales de Supabase (tabla productos).
-- acento: color propio del drop (ej. "#7fd1c7" Aqua Splash).
-Mientras activo sea false, la página muestra "Próximo drop"
-y no se indexa.
+BENEV — PLANTILLA DE DROP / PREVENTA (F3-T3, F4-T3)
+Los datos del lanzamiento están en assets/js/drop-config.js
+(BENEV_DROP), que se carga antes que este archivo.
 ==================================================*/
-const BENEV_DROP = {
-    activo:     false,
-    numero:     "",            // ej. "002"
-    nombre:     "",            // ej. "Nombre del drop"
-    frase:      "",
-    manifiesto: "",
-    acento:     "#14213d",     // azul noche Benev por defecto
-    fecha:      null,          // ej. "2027-03-15T20:00:00-03:00"
-    imagen:     "",            // foto real de campaña (ruta en assets/img)
-    productos:  []             // ej. [1, 2]
-};
 
-/* Texto blanco o negro según lo claro que sea el acento (contraste legible) */
-function colorTextoSobre(hex) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
-    if (!m) return "#fff";
-    const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255)
-        .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-    const luz = .2126 * r + .7152 * g + .0722 * b;
-    return luz > .32 ? "#0e0e0e" : "#fff";
-}
-
-function iniciarCuentaRegresiva(el, fecha) {
+function iniciarCuentaRegresiva(el, fecha, textoFinal = "Disponible ahora") {
     const objetivo = new Date(fecha).getTime();
     if (!Number.isFinite(objetivo)) return;
     el.hidden = false;
     const pintar = () => {
         const resta = objetivo - Date.now();
         if (resta <= 0) {
-            el.innerHTML = `<span class="drop-disponible">Disponible ahora</span>`;
+            el.innerHTML = `<span class="drop-disponible">${textoFinal}</span>`;
             clearInterval(timer);
             return;
         }
@@ -70,11 +43,20 @@ async function iniciarDrop(drop = BENEV_DROP) {
         return;
     }
 
+    const esPreventa = drop.tipo === "preventa";
     const ctaActivo = document.getElementById("drop-cta");
-    if (ctaActivo) { ctaActivo.textContent = "Ver el drop"; ctaActivo.href = "#drop-productos"; }
-    document.title = `${drop.nombre || "Drop"} | Benev`;
+    if (ctaActivo) { ctaActivo.textContent = esPreventa ? "Reservar la tuya" : "Ver el drop"; ctaActivo.href = "#drop-productos"; }
+    document.title = `${esPreventa ? "Preventa " : ""}${drop.nombre || "Drop"} | Benev`;
     document.querySelector('meta[name="robots"]')?.remove();
-    set("drop-numero", drop.numero ? `Drop ${drop.numero}` : "Drop");
+    set("drop-numero", etiquetaDrop(drop));
+
+    const condiciones = condicionesPreventa(drop);
+    const ul = document.getElementById("drop-condiciones");
+    if (ul && condiciones.length) {
+        ul.innerHTML = "";
+        condiciones.forEach(texto => { const li = document.createElement("li"); li.textContent = texto; ul.appendChild(li); });
+        ul.hidden = false;
+    }
     set("drop-nombre", drop.nombre);
     set("drop-frase", drop.frase);
 
@@ -82,7 +64,7 @@ async function iniciarDrop(drop = BENEV_DROP) {
         set("drop-manifiesto-texto", drop.manifiesto);
         document.getElementById("drop-manifiesto").hidden = false;
     }
-    if (drop.fecha) iniciarCuentaRegresiva(document.getElementById("drop-countdown"), drop.fecha);
+    if (drop.fecha) iniciarCuentaRegresiva(document.getElementById("drop-countdown"), drop.fecha, esPreventa ? "Preventa abierta" : "Disponible ahora");
 
     /* productos reales del drop */
     const grid = document.getElementById("drop-grid");

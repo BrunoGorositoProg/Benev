@@ -596,3 +596,23 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 | Modo app simulado (navigator.standalone): aparece, se quita a los 1,7 s, no se repite en la sesión | PASSED |
 | Home sigue cargando 2 productos; tests 121/0 | PASSED |
 | Celular real con la app instalada | NOT TESTED — lo prueba el usuario |
+
+### F4-T3 — Preventa Summer (plantilla, APAGADA hasta tener fotos reales) — ESPERANDO REVISIÓN
+Decisiones del usuario (2026-12-09): reserva por WhatsApp con pago total; esperar fotos reales (nada de mockups);
+límite por persona; usar la página Drop y además un destacado en la Home que lleva a drop.html.
+- Nuevo assets/js/drop-config.js: BENEV_DROP (ahora con tipo "drop"/"preventa", limitePorPersona, entrega),
+  etiquetaDrop, condicionesPreventa, colorTextoSobre y el destacado de la Home. Se carga después de app.js
+  (Home) y antes de drop.js (Drop); el orden base de scripts no cambia.
+- drop.js: modo preventa (etiqueta "Preventa", botón "Reservar la tuya", condiciones reales, cuenta regresiva
+  termina en "Preventa abierta"). drop.html: lista #drop-condiciones. index.html + home.css: bloque #drop-destacado
+  oculto mientras activo sea false.
+- Para encenderla: completar BENEV_DROP (activo:true, nombre, fecha real, ids de productos con fotos reales,
+  limitePorPersona, entrega).
+| Prueba | Resultado |
+|---|---|
+| Apagada: Home sin destacado, Drop muestra "Próximo drop" | PASSED |
+| Encendida simulada: etiqueta, condiciones, CTA, cuenta regresiva, 2 productos, título, sin noindex | PASSED |
+| Destacado en Home desktop y mobile (375 px, sin scroll horizontal); acento claro → texto negro | PASSED |
+| Consola sin errores; tests WhatsApp 121/0 | PASSED |
+| Límite por persona aplicado en el carrito | NOT TESTED — no existe: se informa en la página y se controla al confirmar por WhatsApp |
+| Mensaje de WhatsApp marcado "PREVENTA" | NOT TESTED — no implementado (el carrito no sabe qué producto es de preventa sin tocar cart.js o Supabase) |
