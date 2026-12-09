@@ -616,3 +616,19 @@ límite por persona; usar la página Drop y además un destacado en la Home que 
 | Consola sin errores; tests WhatsApp 121/0 | PASSED |
 | Límite por persona aplicado en el carrito | NOT TESTED — no existe: se informa en la página y se controla al confirmar por WhatsApp |
 | Mensaje de WhatsApp marcado "PREVENTA" | NOT TESTED — no implementado (el carrito no sabe qué producto es de preventa sin tocar cart.js o Supabase) |
+
+### F4-T4 — Perchero en la tienda (versión de prueba con fotos actuales) — PUBLICADA
+- shop.html: selector "Grilla / Perchero" (aria-pressed). La grilla sigue siendo la vista por defecto; la vista
+  perchero queda en la URL (?vista=perchero) y convive con filtros y orden.
+- products.js: renderPerchero (percha SVG propia, foto principal real, nombre y precio siempre visibles) e iniciarVistaShop.
+- shop.css: barra del perchero, balanceo suave al pasar el mouse o enfocar, entrada en cascada; todo dentro de
+  prefers-reduced-motion: no-preference. En el celular la barra se desliza con el dedo (scroll-snap).
+- Limitación: las fotos son prendas extendidas sobre el piso, no recortadas. Para que la prenda "cuelgue" de verdad
+  hacen falta fotos sobre fondo liso o recortadas (sin IA generativa).
+| Prueba | Resultado |
+|---|---|
+| Desktop y mobile 375 px: barra, perchas, fotos, nombre y precio; sin scroll horizontal de la página | PASSED |
+| Cambio de vista, URL, filtros (incl. vacío), orden; enlace a la ficha correcta | PASSED |
+| Consola sin errores; tests WhatsApp 121/0 | PASSED |
+| Movimiento reducido | NOT TESTED en emulación — verificado en el código (animaciones solo con no-preference) |
+| Celular real | NOT TESTED |
