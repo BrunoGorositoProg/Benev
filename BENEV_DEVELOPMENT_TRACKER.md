@@ -575,7 +575,7 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 - .vercelignore excluye Listas/ y upscayl*/ (~800 MB): en producción dan 404, la web no los usa.
 - Verificado en producción: ficha Melange sin PNG, 0 rotas, 3,3 MB de imágenes; guía de talle JPEG visible.
 
-### F5-T3 — Fuentes sin @import e íconos propios — PUBLICADA
+### F5-T3 — Fuentes sin @import e íconos propios — PUBLICADA (commit 2da077e), verificada en producción con el CSP real: fuentes OK, íconos OK, consola limpia
 - global.css ya no usa @import (bloqueaba en cadena); cada página carga las fuentes con preconnect + <link> (mismas
   familias y pesos). Font Awesome completo (CDN, ~300 KB entre CSS y fuente) reemplazado por assets/css/icons.css:
   6 íconos SVG propios con las mismas clases (fa-solid fa-bars/xmark/chevron-left/right/expand/bag-shopping), sin
@@ -585,3 +585,14 @@ manifiesto "Built Different." en bloque negro con serif grande y botón blanco (
 | Local: Instrument Serif y Outfit cargadas; h1 en serif; 0 pedidos a cdnjs | PASSED |
 | Local: íconos visibles (barra, carrito vacío, galería, lightbox) desktop y mobile | PASSED |
 | Tests 121/0 | PASSED |
+
+### F4-T2 — Entrada de marca al abrir la app instalada — PUBLICADA
+- app.js + global.css: si la web se abre desde el acceso directo (display-mode standalone o iOS), muestra 1,1 s el
+  logo blanco sobre negro con "Hecho en Rafaela" y se desvanece. Una vez por sesión; no aparece con
+  prefers-reduced-motion ni en el navegador común. No toca el orden de scripts ni el flujo de compra.
+| Prueba | Resultado |
+|---|---|
+| Navegador normal: no aparece | PASSED |
+| Modo app simulado (navigator.standalone): aparece, se quita a los 1,7 s, no se repite en la sesión | PASSED |
+| Home sigue cargando 2 productos; tests 121/0 | PASSED |
+| Celular real con la app instalada | NOT TESTED — lo prueba el usuario |

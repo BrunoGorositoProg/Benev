@@ -313,3 +313,36 @@ main{ overflow-x:hidden; }
 @media(max-width:480px){
   .footer-links{ flex-direction:column; gap:32px; }
 }
+
+/* ============================================================
+   ENTRADA DE MARCA — solo en la app instalada (F4-T2)
+   ============================================================ */
+.app-intro{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  background:#0e0e0e;
+  transition:opacity .6s ease, visibility .6s ease;
+}
+.app-intro img{
+  width:min(56vw,260px);
+  height:auto;
+  animation:app-intro-logo .9s ease both;
+}
+.app-intro span{
+  color:rgba(255,255,255,.6);
+  font-size:var(--fs-xs);
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  animation:app-intro-logo .9s .25s ease both;
+}
+.app-intro.is-saliendo{ opacity:0; visibility:hidden; }
+@keyframes app-intro-logo{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:none; }
+}
