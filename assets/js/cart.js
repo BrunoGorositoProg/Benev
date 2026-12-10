@@ -499,15 +499,38 @@ class Cart {
             return;
         }
 
-        const descuento = this.getDescuento();
-        if (this.cupon && descuento > 0) return this.checkoutConCupon(descuento);
+        const marca = this.controlPreventa();
+        if (marca === null) return;
 
-        window.open(`${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje())}`, "_blank");
+        const descuento = this.getDescuento();
+        if (this.cupon && descuento > 0) return this.checkoutConCupon(descuento, marca);
+
+        window.open(`${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje(null, 0, marca))}`, "_blank");
+    }
+
+    /* F6-T6: con productos de una preventa que todavía no abrió al público, solo se envía
+       con acceso anticipado. Devuelve la marca para el mensaje ("" si no hace falta)
+       o null si el pedido no se puede enviar. Control del lado del navegador. */
+    controlPreventa() {
+        const ids = this.productosPreventa();
+        if (typeof estadoPreventa !== "function" || !this.items.some(i => ids.includes(i.id))) return "";
+        const estado = estadoPreventa();
+        if (estado === "abierta" || estado === "sin-preventa") return "";
+        const acceso = estado === "anticipada" ? accesoAnticipadoGuardado() : null;
+        if (acceso) return acceso.email ? `Acceso anticipado — cuenta: ${acceso.email}` : "Acceso anticipado";
+        if (acceso === undefined) {
+            accesoAnticipado();
+            alert("Estamos verificando tu acceso anticipado. Probá de nuevo en un momento.");
+            return null;
+        }
+        const apertura = textoFechaPreventa(BENEV_DROP.fecha);
+        alert(`La preventa todavía no abrió${apertura ? `: abre el ${apertura}` : ""}. Quitá esos productos de tu bolsa para enviar el resto del pedido.`);
+        return null;
     }
 
     /* El cupón se gasta en Supabase justo antes de abrir WhatsApp (un solo uso).
        La pestaña se abre antes de esperar la respuesta para que el navegador no la bloquee. */
-    async checkoutConCupon(descuento) {
+    async checkoutConCupon(descuento, marca = "") {
         const cupon = this.cupon;
         if (typeof DB === "undefined" || typeof DB.canjearCupon !== "function") {
             alert("No pudimos confirmar el cupón. Probá de nuevo en un momento.");
@@ -530,13 +553,13 @@ class Cart {
             }
             return;
         }
-        const url = `${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje(cupon, descuento))}`;
+        const url = `${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje(cupon, descuento, marca))}`;
         if (ventana) ventana.location.href = url;
         else window.location.href = url;
         this.quitarCupon("Cupón usado en tu pedido.");
     }
 
-    armarMensaje(cupon = null, descuento = 0) {
+    armarMensaje(cupon = null, descuento = 0, marca = "") {
         let msg = `*Benev — Built Different*\n\n`;
         msg += `*Pedido:*\n\n`;
         this.items.forEach(item => {
@@ -553,6 +576,7 @@ class Cart {
             msg += `Cupón ${cupon.codigo}${cupon.tipo === "porcentaje" ? ` (${v}%)` : ""}: -$${descuento.toLocaleString("es-AR")}\n`;
         }
         msg += `*TOTAL: $${(subtotal - descuento).toLocaleString("es-AR")}*`;
+        if (marca) msg += `\n\n${marca}`; /* sin cursiva: un "_" del email la rompería */
 
         /* Se codifica UNA sola vez (en checkout): así "&", "#", "+", "%" o acentos
            en un nombre no cortan ni alteran el mensaje. */
