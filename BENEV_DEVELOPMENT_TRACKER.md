@@ -779,3 +779,6 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - WebP al tamaño mostrado en assets/img/opt/, carga diferida y dimensiones en index.html, navbar.js y footer.js. Home: imágenes de 5.1 MB a 1.26 MB (≈0.31 MB antes de hacer scroll). Las fotos de producto siguen en tamaño original porque sus rutas están en Supabase.
 - Pruebas tras juntar: Home desktop y mobile 375 sin desborde ni imágenes rotas PASSED; producción 29 imágenes sin errores PASSED; pedido 139/0 PASSED.
 - Sesiones paralelas pendientes: F6-T5 arrepentimiento en DB (espera OK del diseño), F6-T6 preventa anticipada (rama sin commit, falta prueba con usuarios reales). Auditoría: contraste del footer, SKUs en Supabase y vista previa al compartir fichas por resolver.
+
+### F1-T9 — Contraste del footer (hallazgo de la auditoría) — PUBLICADA
+- global.css: textos del footer subidos de opacidad manteniendo la jerarquía (frase .4→.6, títulos .35→.55, copyright .28→.5). Contraste mínimo pasó de 2.45 a 5.34 (WCAG AA 4.5) PASSED; vista desktop revisada PASSED.

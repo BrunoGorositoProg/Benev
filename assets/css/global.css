@@ -264,7 +264,7 @@ main{ overflow-x:hidden; }
   opacity:.9;
 }
 .footer-brand p{
-  color:rgba(255,255,255,.4);
+  color:rgba(255,255,255,.6);
   font-size: 12px;
   letter-spacing:.1em;
   text-transform:uppercase;
@@ -275,7 +275,7 @@ main{ overflow-x:hidden; }
   font-weight:var(--fw-semibold);
   letter-spacing:.32em;
   text-transform:uppercase;
-  color:rgba(255,255,255,.35);
+  color:rgba(255,255,255,.55);
   margin-bottom:24px;
 }
 .footer-links a{
@@ -291,7 +291,7 @@ main{ overflow-x:hidden; }
   padding-top:28px;
   border-top:1px solid rgba(255,255,255,.08);
   text-align:center;
-  color:rgba(255,255,255,.28);
+  color:rgba(255,255,255,.5);
   font-size:var(--fs-xs);
   letter-spacing:.2em;
   text-transform:uppercase;
