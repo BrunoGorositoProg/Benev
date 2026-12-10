@@ -786,3 +786,7 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 ### F6-T5 — Arrepentimiento guardado en Supabase (sesión paralela) — PUBLICADA (00cfe39)
 - Tabla `arrepentimientos` con RLS, sin acceso directo para anon; alta solo por la función `registrar_arrepentimiento` (el código ARR lo genera el servidor). Panel admin: `admin_arrepentimientos_recientes` y `admin_marcar_arrepentimiento`, con chequeo de es_admin. legales.js registra y, si falla, genera el código local y avisa; WhatsApp/email igual que antes. Privacidad actualizada en legales.html.
 - Pruebas: permisos verificados por SQL PASSED; envío local guarda la fila con código del servidor PASSED (fila de prueba borrada); pedido 139/0 PASSED. Listado en el panel admin: probado por la sesión paralela, no repetido aquí.
+
+### F1-T10 — SKU de variantes corregidos en Supabase (hallazgo de la auditoría) — HECHO (solo datos)
+- Con autorización del usuario se reescribieron 5 SKU que no coincidían con su talle/color (variantes 2, 3, 4, 5 y 6). Stock, precios y talles sin cambios (el usuario confirmó que el stock mostrado es el real). El SKU no se usa en el código.
+- Verificación por SQL: 10 variantes, 10 SKU distintos, 0 incoherentes PASSED. Restricción de SKU único aplicada con autorización (migración `variantes_sku_unico`): un SKU repetido se rechaza PASSED (probado sin dejar cambios).
