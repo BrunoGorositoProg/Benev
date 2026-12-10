@@ -768,9 +768,14 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Se quitaron el enlace "Probador" del menú (desktop y mobile), el botón "Probátelo" de la ficha y la entrada del sitemap; probador.html queda con noindex. El código, el modelo y la regla de seguridad (CSP) se conservan para retomarlo.
 - Pruebas: menú solo Home/Shop PASSED; ficha sin enlaces al probador y "¿Qué talle soy?" funcionando PASSED; consola sin errores PASSED; pedido 139/0 PASSED.
 
-### F6-T7 — Titular en legales, cart.html y datos para Google — ESPERANDO REVISIÓN
+### F6-T7 — Titular en legales, cart.html y datos para Google — PUBLICADA (72b388d)
 - legales.html: titular y responsable de datos "Bruno Gorosito (Benev)" (pedido del usuario).
 - cart.html estaba vacía desde siempre (hallazgo de la auditoría): ahora muestra título, "Ver carrito" y "Seguir comprando", y abre el carrito lateral al cargar (cart.js, cart.css).
 - Datos estructurados: el Product (F2-T2) suma vendedor y política de devolución real (10 días, sin costo); index.html suma Organization + WebSite (Rafaela, Instagram, logo).
 - Pruebas: cart.html abre el carrito y sin errores PASSED; JSON-LD del producto con precio, stock y devolución PASSED; JSON-LD de la Home válido PASSED; nombre en legales PASSED; pedido 139/0 PASSED (falló 13 veces por el DOM simulado y se corrigió). Validación en Rich Results Test de Google: NOT TESTED (requiere publicar).
 - Pendiente del usuario para SEO: alta en Google Search Console, Merchant Center y Perfil de Empresa.
+
+### F5-T1 — Imágenes livianas (sesión paralela) — PUBLICADA (7aee8a5, merge 7fb1aa5)
+- WebP al tamaño mostrado en assets/img/opt/, carga diferida y dimensiones en index.html, navbar.js y footer.js. Home: imágenes de 5.1 MB a 1.26 MB (≈0.31 MB antes de hacer scroll). Las fotos de producto siguen en tamaño original porque sus rutas están en Supabase.
+- Pruebas tras juntar: Home desktop y mobile 375 sin desborde ni imágenes rotas PASSED; producción 29 imágenes sin errores PASSED; pedido 139/0 PASSED.
+- Sesiones paralelas pendientes: F6-T5 arrepentimiento en DB (espera OK del diseño), F6-T6 preventa anticipada (rama sin commit, falta prueba con usuarios reales). Auditoría: contraste del footer, SKUs en Supabase y vista previa al compartir fichas por resolver.
