@@ -5,7 +5,7 @@ class Navbar {
   <div class="container navbar-container">
 
     <a href="index.html" class="nav-logo">
-      <img src="assets/img/BenevSinFondo.png" alt="Benev">
+      <img src="assets/img/opt/BenevSinFondo-120.webp" alt="Benev">
     </a>
 
     <nav class="nav-menu">

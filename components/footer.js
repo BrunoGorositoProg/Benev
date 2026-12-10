@@ -19,7 +19,7 @@ class Footer {
   <div class="container footer-container">
 
     <div class="footer-brand">
-      <img src="assets/img/BenevSinFondoBlanco.png" alt="Benev">
+      <img src="assets/img/opt/BenevSinFondoBlanco-120.webp" alt="Benev" loading="lazy" decoding="async">
       <p>Hecho con intención.</p>
       <p>Los detalles cuentan. Nosotros empezamos por ellos.</p>
     </div>
