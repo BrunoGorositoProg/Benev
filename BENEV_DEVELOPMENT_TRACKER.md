@@ -782,3 +782,7 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 
 ### F1-T9 — Contraste del footer (hallazgo de la auditoría) — PUBLICADA
 - global.css: textos del footer subidos de opacidad manteniendo la jerarquía (frase .4→.6, títulos .35→.55, copyright .28→.5). Contraste mínimo pasó de 2.45 a 5.34 (WCAG AA 4.5) PASSED; vista desktop revisada PASSED.
+
+### F6-T5 — Arrepentimiento guardado en Supabase (sesión paralela) — PUBLICADA (00cfe39)
+- Tabla `arrepentimientos` con RLS, sin acceso directo para anon; alta solo por la función `registrar_arrepentimiento` (el código ARR lo genera el servidor). Panel admin: `admin_arrepentimientos_recientes` y `admin_marcar_arrepentimiento`, con chequeo de es_admin. legales.js registra y, si falla, genera el código local y avisa; WhatsApp/email igual que antes. Privacidad actualizada en legales.html.
+- Pruebas: permisos verificados por SQL PASSED; envío local guarda la fila con código del servidor PASSED (fila de prueba borrada); pedido 139/0 PASSED. Listado en el panel admin: probado por la sesión paralela, no repetido aquí.
