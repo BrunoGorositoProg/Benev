@@ -740,7 +740,7 @@ cambios fuera de Rafaela: cliente si es talle/modelo, Benev si es falla.
 | Envío real del arrepentimiento por WhatsApp/email | NOT TESTED — lo envía el cliente |
 | Revisión por un profesional (abogado/contador) | NOT TESTED — recomendado |
 
-### F6-T4 — Probador (probador.html): espejo automático + silueta a escala — ESPERANDO REVISIÓN
+### F6-T4 — Probador (probador.html): espejo automático + silueta a escala — PUBLICADA (d84f020)
 Decisiones del usuario: página propia; espejo AUTOMÁTICO tipo filtro (sin IA generativa).
 - Espejo: cámara frontal o foto → detector de postura MediaPipe Pose (Google, @mediapipe/tasks-vision 1.2.3 fijado,
   desde jsDelivr; modelo pose_landmarker_lite propio en assets/models, 5,8 MB). Corre en el dispositivo: la imagen no
@@ -761,3 +761,9 @@ Decisiones del usuario: página propia; espejo AUTOMÁTICO tipo filtro (sin IA g
 | Rendimiento en celulares de gama baja | NOT TESTED |
 Advertencias: la consola muestra mensajes informativos internos de MediaPipe (no son errores). Primera carga
 del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se aclara en pantalla.
+- Producción (2026-12-09): CSP con wasm-unsafe-eval y jsDelivr en connect-src PASSED; modelo servido (5.8 MB) PASSED; detección sobre foto y buzo ubicado PASSED; consola sin errores PASSED. Cámara en vivo en celular real: NOT TESTED (pendiente del usuario).
+
+### F6-T4b — Probador oculto — PUBLICADA
+- Pedido del usuario: ocultarlo hasta implementarlo mejor (con IA) más adelante.
+- Se quitaron el enlace "Probador" del menú (desktop y mobile), el botón "Probátelo" de la ficha y la entrada del sitemap; probador.html queda con noindex. El código, el modelo y la regla de seguridad (CSP) se conservan para retomarlo.
+- Pruebas: menú solo Home/Shop PASSED; ficha sin enlaces al probador y "¿Qué talle soy?" funcionando PASSED; consola sin errores PASSED; pedido 139/0 PASSED.

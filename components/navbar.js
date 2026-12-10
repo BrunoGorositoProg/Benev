@@ -11,7 +11,6 @@ class Navbar {
     <nav class="nav-menu">
       <a href="index.html">Home</a>
       <a href="shop.html">Shop</a>
-      <a href="probador.html">Probador</a>
     </nav>
 
     <div class="nav-actions">
@@ -33,7 +32,6 @@ class Navbar {
 <div id="mobile-menu" class="mobile-menu">
   <a href="index.html">Home</a>
   <a href="shop.html">Shop</a>
-  <a href="probador.html">Probador</a>
 </div>
 
 <div id="cart-drawer"></div>
