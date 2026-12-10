@@ -196,113 +196,8 @@
 }
 .shop-empty p{ color:var(--color-text-light); }
 
-/* ============================================================
-   VISTA: GRILLA / PERCHERO (F4-T4)
-   ============================================================ */
+/* toolbar: orden a la derecha */
 .toolbar-right{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-.vista-toggle{ display:flex; }
-.vista-btn{
-  height:44px;
-  padding:0 18px;
-  border:1px solid var(--color-border);
-  background:#fff;
-  font-size:var(--fs-xs);
-  font-weight:var(--fw-semibold);
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  cursor:pointer;
-  transition:var(--transition);
-}
-.vista-btn + .vista-btn{ border-left:none; }
-.vista-btn:hover{ border-color:var(--color-text); }
-.vista-btn.active{ background:var(--color-navy); color:#fff; border-color:var(--color-navy); }
-
-.perchero{ position:relative; }
-.perchero-lista{
-  position:relative;
-  display:flex;
-  gap:36px;
-  margin:0;
-  padding:0 8px 24px;
-  list-style:none;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:thin;
-  /* la barra del perchero: cruza todo el ancho (también al deslizar) a la altura de los ganchos */
-  background:linear-gradient(#5a5a56,#2b2b29) 0 5px / 100% 4px no-repeat local;
-}
-.perchero-item{
-  position:relative;
-  flex:0 0 260px;
-  scroll-snap-align:start;
-}
-.perchero-link{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  color:inherit;
-  text-decoration:none;
-  transform-origin:50% 6px;   /* gira desde el gancho */
-}
-.perchero-percha{
-  position:relative;
-  z-index:1;
-  width:150px;
-  height:auto;
-  fill:none;
-  stroke:#2b2b29;
-  stroke-width:3;
-  stroke-linejoin:round;
-  stroke-linecap:round;
-}
-.perchero-prenda{
-  display:block;
-  width:100%;
-  aspect-ratio:4/5;
-  margin-top:-10px;
-  overflow:hidden;
-  background:var(--color-gray-light);
-  box-shadow:0 18px 30px -18px rgba(0,0,0,.45);
-}
-.perchero-prenda img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  transition:transform .6s var(--ease, ease);
-}
-.perchero-etiqueta{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  width:100%;
-  padding-top:14px;
-  font-size:var(--fs-sm);
-}
-.perchero-nombre{ font-weight:var(--fw-medium); }
-.perchero-precio{ color:var(--color-text-light); white-space:nowrap; }
-.perchero-link:focus-visible{ outline:2px solid var(--color-navy); outline-offset:6px; }
-
-@media(prefers-reduced-motion:no-preference){
-  /* balanceo suave al pasar el mouse o enfocar con teclado */
-  .perchero-link:hover,
-  .perchero-link:focus-visible{ animation:percha-balanceo 1.6s ease-in-out; }
-  .perchero-link:hover .perchero-prenda img{ transform:scale(1.03); }
-  /* al aparecer, cada prenda se mece una vez, en cascada */
-  .perchero-item .perchero-link{ animation:percha-entrada 1.2s ease-out both; animation-delay:calc(var(--i) * 90ms); }
-}
-@keyframes percha-balanceo{
-  0%,100%{ transform:rotate(0); }
-  25%{ transform:rotate(2deg); }
-  60%{ transform:rotate(-1.2deg); }
-  85%{ transform:rotate(.4deg); }
-}
-@keyframes percha-entrada{
-  0%{ transform:rotate(3deg); opacity:0; }
-  30%{ opacity:1; }
-  55%{ transform:rotate(-1.5deg); }
-  80%{ transform:rotate(.6deg); }
-  100%{ transform:rotate(0); opacity:1; }
-}
 
 /* ============================================================
    RESPONSIVE
@@ -323,7 +218,4 @@
   }
   .toolbar-left{ gap:8px; }
   .filter-btn{ height:40px; padding:0 16px; }
-  .vista-btn{ height:40px; padding:0 14px; }
-  .perchero-lista{ gap:24px; }
-  .perchero-item{ flex-basis:72%; }
 }

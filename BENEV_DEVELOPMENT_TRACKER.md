@@ -710,3 +710,13 @@ para clientes reales hace falta SMTP propio (propuesto: Gmail de la cuenta ofici
 | Registro real con email de confirmación y recuperar contraseña | NOT TESTED — requiere SMTP propio |
 Pendiente del usuario: configurar SMTP (Gmail oficial), Site URL y Redirect URLs en Supabase Auth, crear su cuenta
 (cuenta.html?registro) para marcarla como admin; datos legales (CUIT publicado o no, días de cambio ≥10, envíos).
+
+### F4-T4b — Quitar la vista perchero del shop — PUBLICADA
+Pedido del usuario: el perchero queda solo en la Home (F4-T5). Se quitó del shop el botón Grilla/Perchero, el render
+y sus estilos; la grilla vuelve a ser la única vista (?vista=perchero ya no cambia nada). Los recortes de
+assets/img/perchero/ se mantienen porque los usa la Home.
+| Prueba | Resultado |
+|---|---|
+| Shop: sin botón de vista, grilla con productos, filtros y orden funcionan, sin errores en consola | PASSED |
+| Home: perchero sigue funcionando | PASSED |
+| Tests WhatsApp 139/0 | PASSED |

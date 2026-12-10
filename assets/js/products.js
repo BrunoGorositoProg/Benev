@@ -1,7 +1,5 @@
 let productos = [];
 let productosFiltrados = [];
-/* F4-T4: vista de la tienda ("grilla" o "perchero"), compartible por URL (?vista=perchero) */
-let vistaShop = new URLSearchParams(window.location.search).get("vista") === "perchero" ? "perchero" : "grilla";
 
 /*==================================
 CARGAR TODOS LOS PRODUCTOS
@@ -18,7 +16,6 @@ async function cargarProductos() {
         renderShopProducts();
         iniciarFiltros();
         iniciarOrdenamiento();
-        iniciarVistaShop();
     } catch (error) {
         console.error("Error cargando productos:", error);
         ["featured-products", "shop-products"].forEach(idContenedor => {
@@ -211,65 +208,9 @@ function renderShopProducts() {
         return;
     }
 
-    const perchero = vistaShop === "perchero";
-    container.classList.toggle("shop-grid", !perchero);
-    container.classList.toggle("perchero", perchero);
-    container.innerHTML = perchero
-        ? renderPerchero(productosFiltrados)
-        : productosFiltrados.map(p => new Card(p).render()).join("");
+    container.innerHTML = productosFiltrados.map(p => new Card(p).render()).join("");
 
     if (typeof Animation !== "undefined") Animation.fadeElements();
-}
-
-/*==================================
-F4-T4 — PERCHERO
-Cada prenda cuelga de una percha sobre una barra. Fotos
-reales del producto; nombre y precio siempre visibles
-(no dependen del hover). En el celular la barra se
-desliza con el dedo.
-==================================*/
-const PERCHA_SVG = `<svg class="perchero-percha" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
-    <path d="M51 13a9 9 0 1 1 11 8.8V28" />
-    <path d="M62 28L5 55h114z" />
-</svg>`;
-
-function renderPerchero(lista) {
-    const e = escapeHTML;
-    const items = lista.map((p, i) => `
-        <li class="perchero-item" style="--i:${i}">
-            <a class="perchero-link" href="product.html?id=${encodeURIComponent(p.id)}">
-                ${PERCHA_SVG}
-                <span class="perchero-prenda">
-                    <img src="${e(p.imagen_principal)}" alt="${e(p.nombre)}" loading="lazy">
-                </span>
-                <span class="perchero-etiqueta">
-                    <span class="perchero-nombre">${e(p.nombre)}</span>
-                    <span class="perchero-precio">$${Number(p.precio).toLocaleString("es-AR")}</span>
-                </span>
-            </a>
-        </li>`).join("");
-    return `<ul class="perchero-lista" aria-label="Colección en el perchero">${items}</ul>`;
-}
-
-function iniciarVistaShop() {
-    const btns = document.querySelectorAll(".vista-btn");
-    if (!btns.length) return;
-    const marcar = () => btns.forEach(b => {
-        const activo = b.dataset.vista === vistaShop;
-        b.classList.toggle("active", activo);
-        b.setAttribute("aria-pressed", String(activo));
-    });
-    marcar();
-    btns.forEach(btn => btn.addEventListener("click", () => {
-        if (btn.dataset.vista === vistaShop) return;
-        vistaShop = btn.dataset.vista;
-        marcar();
-        renderShopProducts();
-        const url = new URL(window.location.href);
-        if (vistaShop === "perchero") url.searchParams.set("vista", "perchero");
-        else url.searchParams.delete("vista");
-        history.replaceState(null, "", url);
-    }));
 }
 
 /*==================================
