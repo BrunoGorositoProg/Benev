@@ -580,5 +580,11 @@ class Cart {
 const cart = new Cart();
 window.cart = cart;
 
+/* cart.html: la página muestra el carrito lateral abierto y un botón para reabrirlo. */
+if (document.body?.dataset?.page === "cart") {
+    document.getElementById("cart-page-open")?.addEventListener("click", () => cart.open());
+    window.addEventListener("load", () => cart.open());
+}
+
 /* Sincronizar entre tabs */
 window.addEventListener("storage", () => { cart.load(); cart.render(); });

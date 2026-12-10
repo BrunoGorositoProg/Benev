@@ -767,3 +767,10 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Pedido del usuario: ocultarlo hasta implementarlo mejor (con IA) más adelante.
 - Se quitaron el enlace "Probador" del menú (desktop y mobile), el botón "Probátelo" de la ficha y la entrada del sitemap; probador.html queda con noindex. El código, el modelo y la regla de seguridad (CSP) se conservan para retomarlo.
 - Pruebas: menú solo Home/Shop PASSED; ficha sin enlaces al probador y "¿Qué talle soy?" funcionando PASSED; consola sin errores PASSED; pedido 139/0 PASSED.
+
+### F6-T7 — Titular en legales, cart.html y datos para Google — ESPERANDO REVISIÓN
+- legales.html: titular y responsable de datos "Bruno Gorosito (Benev)" (pedido del usuario).
+- cart.html estaba vacía desde siempre (hallazgo de la auditoría): ahora muestra título, "Ver carrito" y "Seguir comprando", y abre el carrito lateral al cargar (cart.js, cart.css).
+- Datos estructurados: el Product (F2-T2) suma vendedor y política de devolución real (10 días, sin costo); index.html suma Organization + WebSite (Rafaela, Instagram, logo).
+- Pruebas: cart.html abre el carrito y sin errores PASSED; JSON-LD del producto con precio, stock y devolución PASSED; JSON-LD de la Home válido PASSED; nombre en legales PASSED; pedido 139/0 PASSED (falló 13 veces por el DOM simulado y se corrigió). Validación en Rich Results Test de Google: NOT TESTED (requiere publicar).
+- Pendiente del usuario para SEO: alta en Google Search Console, Merchant Center y Perfil de Empresa.

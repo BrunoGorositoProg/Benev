@@ -494,7 +494,16 @@ function agregarDatosEstructurados(producto, variantes, imagenes) {
             priceCurrency: "ARS",
             price: precio,
             availability: hayStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-            itemCondition: "https://schema.org/NewCondition"
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@type": "Organization", name: "Benev" },
+            /* Política real de legales.html: 10 días corridos, devolución sin costo. */
+            hasMerchantReturnPolicy: {
+                "@type": "MerchantReturnPolicy",
+                applicableCountry: "AR",
+                returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+                merchantReturnDays: 10,
+                returnFees: "https://schema.org/FreeReturn"
+            }
         };
     }
 
