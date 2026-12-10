@@ -117,7 +117,7 @@ const Cuenta = {
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
         <label>Contraseña<input name="password" type="password" autocomplete="${registro ? "new-password" : "current-password"}" minlength="8" required></label>
         <button type="submit" class="btn-primary">${registro ? "Crear cuenta" : "Ingresar"}</button>
-        ${registro ? "" : `<button type="button" class="cuenta-link" id="olvide">Olvidé mi contraseña</button>`}
+        ${registro ? `<p class="cuenta-legal">Al crear tu cuenta aceptás los <a href="legales.html#terminos">términos</a> y la <a href="legales.html#privacidad">política de privacidad</a>.</p>` : `<button type="button" class="cuenta-link" id="olvide">Olvidé mi contraseña</button>`}
         <p class="cuenta-msg" role="status" aria-live="polite"></p>
     </form>
     ${registroHabilitado() ? "" : `<p class="cuenta-nota">Las cuentas abren muy pronto. Si ya compraste, te avisamos por WhatsApp.</p>`}

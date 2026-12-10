@@ -720,3 +720,22 @@ assets/img/perchero/ se mantienen porque los usa la Home.
 | Shop: sin botón de vista, grilla con productos, filtros y orden funcionan, sin errores en consola | PASSED |
 | Home: perchero sigue funcionando | PASSED |
 | Tests WhatsApp 139/0 | PASSED |
+
+### F6-T3 — Página legal (legales.html) y botón de arrepentimiento — PUBLICADA
+Decisiones del usuario: publicar el CUIT; cambios 10 días corridos; fuera de Rafaela envío "a coordinar"; envío de
+cambios fuera de Rafaela: cliente si es talle/modelo, Benev si es falla.
+- legales.html: quiénes somos (titular, CUIT, email oficial, WhatsApp), cómo comprar (pago por transferencia o
+  efectivo, sin cobro en la web), preventa, envíos, cambios, arrepentimiento (art. 34 Ley 24.240, art. 1110 CCyC,
+  Res. 424/2020), fallas y garantía (remite a la Ley 24.240, sin inventar plazos), cupones, privacidad (Ley 25.326,
+  leyenda de la AAIP) y términos, con el enlace oficial de Defensa del Consumidor.
+- Botón de arrepentimiento: formulario sin cuenta → código ARR-AAMMDD-XXXXXX en el momento → mensaje ya escrito
+  para WhatsApp o email. No se guarda en ningún servidor (la solicitud llega cuando el cliente la envía).
+- Footer: columna "Ayuda" (envíos y cambios, legales, botón de arrepentimiento, defensa del consumidor) en todas
+  las páginas. Registro: aviso con enlaces a términos y privacidad. sitemap.xml: legales.html.
+| Prueba | Resultado |
+|---|---|
+| Página en desktop 1280 y mobile 375 (sin desborde), enlaces del índice | PASSED |
+| Arrepentimiento: valida vacío, genera código, arma WhatsApp y email | PASSED |
+| Footer con "Ayuda"; aviso legal en el registro; consola sin errores; tests 139/0 | PASSED |
+| Envío real del arrepentimiento por WhatsApp/email | NOT TESTED — lo envía el cliente |
+| Revisión por un profesional (abogado/contador) | NOT TESTED — recomendado |

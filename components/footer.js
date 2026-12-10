@@ -35,6 +35,13 @@ class Footer {
         <a href="https://instagram.com/benev.oficial" target="_blank" rel="noopener">Instagram</a>
         <a href="${BENEV_WHATSAPP_URL}" target="_blank" rel="noopener">WhatsApp</a>
       </div>
+      <div>
+        <h4>Ayuda</h4>
+        <a href="legales.html#envios">Envíos y cambios</a>
+        <a href="legales.html">Legales y privacidad</a>
+        <a href="legales.html#arrepentimiento">Botón de arrepentimiento</a>
+        <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del consumidor</a>
+      </div>
     </div>
 
   </div> 

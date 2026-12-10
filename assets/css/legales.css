@@ -1,0 +1,82 @@
+/* ============================================================
+   LEGALES (F6-T3)
+   ============================================================ */
+.legales-page{ padding:150px 0 var(--space-lg); }
+.legales-layout{ max-width:760px; }
+.legales-cabecera{ margin-bottom:28px; }
+.legales-cabecera h1{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(2.6rem,6vw,4.2rem);
+  line-height:1;
+  margin:12px 0 16px;
+}
+.legales-cabecera p{ color:var(--color-text-light); }
+/* índice arriba (el sticky no funciona con el overflow del body) */
+.legales-indice{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  margin-bottom:16px;
+  font-size:var(--fs-sm);
+}
+.legales-indice a{ color:var(--color-text-light); }
+.legales-indice a:hover{ color:var(--color-text); }
+.legales-contenido section{
+  padding:40px 0;
+  border-top:1px solid var(--color-border);
+  scroll-margin-top:110px;
+}
+.legales-contenido h2{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(1.9rem,4vw,2.4rem);
+  margin-bottom:16px;
+}
+.legales-contenido h3{
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  margin:24px 0 10px;
+}
+.legales-contenido p,
+.legales-contenido li{ line-height:1.75; color:var(--color-text); }
+.legales-contenido p + p{ margin-top:12px; }
+.legales-contenido ul,
+.legales-contenido ol{ margin:12px 0 0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
+.legales-contenido ul{ list-style:disc; }
+.legales-contenido ol{ list-style:decimal; }
+.legales-contenido a{ text-decoration:underline; }
+.legales-datos{ list-style:none !important; padding:0 !important; }
+.legales-datos span{
+  display:inline-block;
+  min-width:110px;
+  font-size:var(--fs-xs);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--color-text-light);
+}
+.legales-nota{ font-size:var(--fs-sm); color:var(--color-text-light) !important; }
+
+.legales-form{ margin-top:28px; max-width:480px; }
+.legales-form[hidden]{ display:none; }
+.legales-ok{
+  margin-top:28px;
+  max-width:520px;
+  padding:28px;
+  background:var(--color-gray-light);
+}
+.legales-ok strong{
+  display:block;
+  margin:6px 0 14px;
+  font-size:clamp(1.15rem,5vw,1.6rem);
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.legales-ok-acciones{ display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+.legales-ok-acciones a{ text-decoration:none !important; }
+
+@media(max-width:900px){
+  .legales-page{ padding-top:120px; }
+}

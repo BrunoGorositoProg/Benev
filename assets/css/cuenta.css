@@ -67,6 +67,8 @@
 .cuenta-msg{ min-height:1.4em; font-size:var(--fs-sm); color:var(--color-text-light); text-align:center; }
 .cuenta-msg.is-error{ color:#9b2c2c; }
 .cuenta-msg.is-ok{ color:#2f5d3a; }
+.cuenta-legal{ font-size:var(--fs-xs); color:var(--color-text-light); text-align:center; line-height:1.6; }
+.cuenta-legal a{ text-decoration:underline; }
 .cuenta-nota{ margin-top:24px; font-size:var(--fs-sm); color:var(--color-text-light); }
 
 /* ── perfil ── */
