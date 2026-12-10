@@ -74,6 +74,8 @@
   letter-spacing:.08em;
   white-space:nowrap;
 }
+.legales-aviso{ color:#9b2c2c; font-size:var(--fs-sm); }
+.legales-aviso[hidden]{ display:none; }
 .legales-ok-acciones{ display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
 .legales-ok-acciones a{ text-decoration:none !important; }
 

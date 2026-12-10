@@ -2,7 +2,10 @@
 BENEV — BOTÓN DE ARREPENTIMIENTO (F6-T3, Res. 424/2020)
 Sin cuenta: el cliente completa sus datos, recibe en el
 momento un código de solicitud y envía el pedido ya
-escrito por WhatsApp o email. No se guarda nada en la web.
+escrito por WhatsApp o email.
+F6-T5: la solicitud además queda registrada en Supabase
+(el código lo genera el servidor). Si el guardado falla,
+el código se genera acá y WhatsApp/email siguen igual.
 ==================================================*/
 (function () {
     const form = document.getElementById("form-arrepentimiento");
@@ -18,8 +21,22 @@ escrito por WhatsApp o email. No se guarda nada en la web.
         return `ARR-${fecha}-${azar}`;
     }
 
-    form.addEventListener("submit", ev => {
+    async function registrar(datos) {
+        try {
+            if (typeof DB === "undefined" || !DB.registrarArrepentimiento) throw new Error("Sin conexión a la base");
+            const codigo = await DB.registrarArrepentimiento(datos);
+            if (!/^ARR-\d{6}-[0-9A-F]{6}$/.test(codigo || "")) throw new Error("Respuesta inesperada");
+            return { codigo, guardado: true };
+        } catch (e) {
+            console.error("No se pudo registrar el arrepentimiento:", e);
+            return { codigo: codigoSolicitud(), guardado: false };
+        }
+    }
+
+    let enviando = false;
+    form.addEventListener("submit", async ev => {
         ev.preventDefault();
+        if (enviando) return;
         const d = Object.fromEntries(new FormData(form));
         const nombre = String(d.nombre || "").trim();
         const contacto = String(d.contacto || "").trim();
@@ -29,7 +46,15 @@ escrito por WhatsApp o email. No se guarda nada en la web.
             msg.className = "cuenta-msg is-error";
             return;
         }
-        const codigo = codigoSolicitud();
+        const boton = form.querySelector('button[type="submit"]');
+        enviando = true;
+        boton.disabled = true;
+        msg.textContent = "Registrando tu solicitud…";
+        msg.className = "cuenta-msg";
+        const { codigo, guardado } = await registrar({ nombre, contacto, pedido });
+        enviando = false;
+        boton.disabled = false;
+        document.getElementById("arrepentimiento-aviso").hidden = guardado;
         const texto = [
             "Hola Benev, quiero ejercer mi derecho de arrepentimiento (art. 34, Ley 24.240).",
             "",

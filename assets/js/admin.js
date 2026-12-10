@@ -69,6 +69,9 @@ const Panel = {
 
     <h2 class="cuenta-subtitulo">Últimos cartoncitos</h2>
     <div class="panel-tabla-wrap"><table class="panel-tabla" id="panel-recientes"></table></div>
+
+    <h2 class="cuenta-subtitulo">Solicitudes de arrepentimiento</h2>
+    <div class="panel-tabla-wrap"><table class="panel-tabla" id="panel-arrepentimientos"></table></div>
 </section>`;
 
         const buscar = this.raiz.querySelector("#panel-buscar");
@@ -80,6 +83,7 @@ const Panel = {
         dar.addEventListener("submit", ev => { ev.preventDefault(); this.dar(); });
         this.preview();
         this.recientes();
+        this.arrepentimientos();
     },
 
     datos() {
@@ -170,6 +174,37 @@ const Panel = {
                     <td>${escapeHTML(f.codigo || "—")}</td>
                     <td>${f.usado ? "Usado" : f.visto ? "Visto" : "Sin abrir"}</td></tr>`).join("")
                   : `<tr><td colspan="5">Todavía no diste cartoncitos.</td></tr>`) + `</tbody>`;
+        } catch (e) {
+            console.error(e);
+            tabla.innerHTML = `<tbody><tr><td>No se pudo cargar la lista.</td></tr></tbody>`;
+        }
+    },
+
+    /* F6-T5: solicitudes del botón de arrepentimiento (legales.html). */
+    async arrepentimientos() {
+        const tabla = this.raiz.querySelector("#panel-arrepentimientos");
+        try {
+            const filas = await DB.adminArrepentimientosRecientes();
+            tabla.innerHTML = `<thead><tr><th>Fecha</th><th>Código</th><th>Cliente</th><th>Compra</th><th>Atendida</th></tr></thead><tbody>` +
+                (filas.length ? filas.map(f => `<tr>
+                    <td>${new Date(f.creado_en).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</td>
+                    <td class="panel-nowrap">${escapeHTML(f.codigo)}</td>
+                    <td>${escapeHTML(f.nombre)}<br><small>${escapeHTML(f.contacto)}</small></td>
+                    <td>${escapeHTML(f.pedido)}${f.motivo ? `<br><small>${escapeHTML(f.motivo)}</small>` : ""}</td>
+                    <td><label class="panel-check"><input type="checkbox" data-codigo="${escapeHTML(f.codigo)}" ${f.atendido ? "checked" : ""}
+                        aria-label="Marcar ${escapeHTML(f.codigo)} como atendida"></label></td></tr>`).join("")
+                  : `<tr><td colspan="5">No hay solicitudes de arrepentimiento.</td></tr>`) + `</tbody>`;
+            tabla.querySelectorAll("input[data-codigo]").forEach(c => c.addEventListener("change", async () => {
+                c.disabled = true;
+                try {
+                    await DB.adminMarcarArrepentimiento(c.dataset.codigo, c.checked);
+                } catch (e) {
+                    console.error(e);
+                    c.checked = !c.checked;
+                    alert("No se pudo guardar el cambio. Probá de nuevo.");
+                }
+                c.disabled = false;
+            }));
         } catch (e) {
             console.error(e);
             tabla.innerHTML = `<tbody><tr><td>No se pudo cargar la lista.</td></tr></tbody>`;

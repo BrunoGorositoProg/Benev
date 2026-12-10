@@ -187,6 +187,33 @@ const DB = {
     },
 
     /*==================================
+    ARREPENTIMIENTO (F6-T5)
+    Se guarda por una función del servidor: nadie
+    puede leer la tabla salvo el panel admin.
+    ==================================*/
+
+    async registrarArrepentimiento({ nombre, contacto, pedido }) {
+        const { data, error } = await supabaseClient.rpc("registrar_arrepentimiento", {
+            p_nombre: nombre, p_contacto: contacto, p_pedido: pedido
+        });
+        if (error) throw error;
+        return data;
+    },
+
+    async adminArrepentimientosRecientes() {
+        const { data, error } = await supabaseClient.rpc("admin_arrepentimientos_recientes");
+        if (error) throw error;
+        return data || [];
+    },
+
+    async adminMarcarArrepentimiento(codigo, atendido) {
+        const { error } = await supabaseClient.rpc("admin_marcar_arrepentimiento", {
+            p_codigo: codigo, p_atendido: atendido
+        });
+        if (error) throw error;
+    },
+
+    /*==================================
     GUÍA DE TALLES
     ==================================*/
  
