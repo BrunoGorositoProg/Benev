@@ -634,7 +634,10 @@ async function cargarProducto() {
         <div class="size-selector" id="size-selector" role="group" aria-labelledby="size-label"></div>
         <p class="size-error" id="size-error" role="alert" hidden>Elegí un talle para continuar.</p>
 
+        <div class="fit-acciones">
         <button type="button" class="fit-finder-toggle" id="fit-finder-toggle" aria-expanded="false" aria-controls="fit-finder">¿Qué talle soy?</button>
+        ${PERCHERO_RECORTES[producto.id] ? `<a class="fit-finder-toggle" href="probador.html?id=${encodeURIComponent(producto.id)}">Probátelo</a>` : ""}
+        </div>
         <div class="fit-finder" id="fit-finder" hidden>
             <p class="fit-finder-title">Encontrá tu talle Benev</p>
             <form class="fit-finder-form" id="fit-finder-form" novalidate>

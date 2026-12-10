@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Probador | Benev</title>
+  <meta name="description" content="Probate los buzos Benev con la cámara o una foto y compará cada talle a tu escala.">
+  <meta name="theme-color" content="#0e0e0e">
+  <link rel="icon" href="assets/img/icons/favicon.png">
+  <!-- F4-T1: instalable en el celular (acceso directo) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Benev">
+
+  <!-- Fuentes (F5-T3): conexión anticipada y carga directa, sin @import -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Outfit:wght@300;400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/cart.css">
+  <link rel="stylesheet" href="assets/css/cuenta.css">
+  <link rel="stylesheet" href="assets/css/probador.css">
+  <link rel="stylesheet" href="assets/css/animation.css">
+
+  <link rel="stylesheet" href="assets/css/icons.css">
+</head>
+
+<body data-page="probador">
+
+  <div id="navbar"></div>
+
+  <!-- F6-T4: probador (espejo con cámara/foto + silueta a escala). Nada se sube ni se guarda. -->
+  <main class="probador-page">
+    <div class="container" id="probador">
+
+      <header class="probador-cabecera">
+        <span class="label">Benev</span>
+        <h1>Probador</h1>
+        <p>Mirá cómo te queda un buzo Benev con tu cámara o una foto, y compará cada talle a tu escala.</p>
+      </header>
+
+      <div class="probador-elegir">
+        <div>
+          <span class="probador-paso">Prenda</span>
+          <div class="probador-productos" id="probador-productos"></div>
+        </div>
+        <div>
+          <span class="probador-paso" id="probador-talles-label">Talle</span>
+          <div class="probador-talles" id="probador-talles" role="group" aria-labelledby="probador-talles-label"></div>
+          <p class="probador-medidas" id="probador-medidas"></p>
+        </div>
+      </div>
+
+      <div class="probador-tabs" role="tablist" aria-label="Modo del probador">
+        <button type="button" class="probador-tab active" role="tab" aria-selected="true" aria-controls="modo-espejo" data-modo="espejo">Espejo</button>
+        <button type="button" class="probador-tab" role="tab" aria-selected="false" aria-controls="modo-silueta" data-modo="silueta">Silueta</button>
+      </div>
+
+      <div class="probador-panel">
+        <section id="modo-espejo" role="tabpanel" aria-label="Espejo" class="probador-modo">
+          <div class="espejo-acciones">
+            <button type="button" class="btn-primary" id="espejo-camara">Usar cámara</button>
+            <label class="btn-outline espejo-subir">Subir foto<input type="file" id="espejo-foto" accept="image/*"></label>
+          </div>
+          <div class="espejo-escenario">
+            <canvas id="espejo-canvas" aria-label="Vista del probador: vos con el buzo elegido" role="img"></canvas>
+            <video id="espejo-video" playsinline muted></video>
+            <p class="espejo-estado" id="espejo-estado" role="status" aria-live="polite">Tocá "Usar cámara" o subí una foto de frente, de la cintura para arriba.</p>
+          </div>
+          <div class="espejo-herramientas">
+            <button type="button" class="btn-outline" id="espejo-captura">Guardar foto</button>
+            <button type="button" class="cuenta-link" id="espejo-reajustar">Volver a centrar</button>
+          </div>
+          <p class="probador-nota">El buzo se ubica solo sobre tus hombros; si no queda bien, movelo con el dedo y agrandalo o achicalo con dos dedos (o la rueda del mouse). Todo pasa en tu teléfono: la imagen no se sube ni se guarda. Es una simulación para ver color y estilo: el calce real depende de tu cuerpo. Para el tamaño, cargá tu altura en Silueta.</p>
+        </section>
+
+        <section id="modo-silueta" role="tabpanel" aria-label="Silueta" class="probador-modo" hidden>
+          <div class="silueta-grid">
+            <form id="silueta-form" class="cuenta-form silueta-form" novalidate>
+              <label>Altura (cm)<input name="altura" id="silueta-altura" type="number" inputmode="numeric" min="150" max="205" placeholder="175"></label>
+              <label>Peso (kg)<input name="peso" type="number" inputmode="numeric" min="45" max="130" placeholder="70"></label>
+              <label>¿Cómo te gusta que quede?
+                <select name="calce">
+                  <option value="ajustado">Ajustado</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="holgado">Holgado u oversize</option>
+                </select>
+              </label>
+              <div id="silueta-texto" class="silueta-texto" aria-live="polite"></div>
+            </form>
+            <figure class="silueta-figura">
+              <svg id="silueta-svg" role="img" aria-label="Silueta a escala con el buzo en el talle elegido"></svg>
+              <figcaption>Medidas del buzo: reales. Silueta: estimada a partir de tu altura y peso. Las mangas son ilustrativas.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+
+      <p class="probador-pie"><a id="probador-ver" class="btn-primary" href="shop.html">Ver la prenda y pedir</a></p>
+      <p class="probador-msg" id="probador-msg" role="status"></p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="components/navbar.js"></script>
+  <script src="components/footer.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/drop-config.js"></script>
+  <script src="assets/js/probador.js"></script>
+</body>
+
+</html>

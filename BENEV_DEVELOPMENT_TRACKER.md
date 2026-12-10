@@ -739,3 +739,25 @@ cambios fuera de Rafaela: cliente si es talle/modelo, Benev si es falla.
 | Footer con "Ayuda"; aviso legal en el registro; consola sin errores; tests 139/0 | PASSED |
 | Envío real del arrepentimiento por WhatsApp/email | NOT TESTED — lo envía el cliente |
 | Revisión por un profesional (abogado/contador) | NOT TESTED — recomendado |
+
+### F6-T4 — Probador (probador.html): espejo automático + silueta a escala — ESPERANDO REVISIÓN
+Decisiones del usuario: página propia; espejo AUTOMÁTICO tipo filtro (sin IA generativa).
+- Espejo: cámara frontal o foto → detector de postura MediaPipe Pose (Google, @mediapipe/tasks-vision 1.2.3 fijado,
+  desde jsDelivr; modelo pose_landmarker_lite propio en assets/models, 5,8 MB). Corre en el dispositivo: la imagen no
+  se sube ni se guarda. Ubica el recorte REAL del buzo sobre los hombros (escala por medidas reales del talle y altura
+  si se cargó; sin altura asume 38 cm entre hombros), suavizado; la capucha parada se recorta para no tapar la cara.
+  Ajuste manual: arrastrar, pellizcar/rueda, "Volver a centrar". "Guardar foto" comparte o descarga la captura.
+- Silueta: altura/peso/calce → recomendación con calcularTallePorHolgura (la misma de la ficha), SVG a escala con
+  largo y ancho reales; silueta y mangas marcadas como estimadas/ilustrativas.
+- Menú: "Probador". Ficha: botón "Probátelo" junto a "¿Qué talle soy?" (solo prendas con recorte).
+- CSP (aprobado al elegir automático): script-src + wasm-unsafe-eval; connect-src + https://cdn.jsdelivr.net.
+| Prueba | Resultado |
+|---|---|
+| Foto real (2 personas y selfie): detecta hombros y ubica el buzo; con la CSP nueva aplicada | PASSED |
+| Arrastre manual; cambio de prenda y talle; medidas reales en pantalla | PASSED |
+| Silueta: 183/70→M, 188/95→XL, 174/60→S (igual que las referencias); mobile 375 sin desborde | PASSED |
+| Ficha: "Probátelo" → probador.html?id=1; "¿Qué talle soy?" sigue funcionando; consola sin errores; tests 139/0 | PASSED |
+| Cámara en vivo en un celular real | NOT TESTED — el navegador de prueba no tiene cámara |
+| Rendimiento en celulares de gama baja | NOT TESTED |
+Advertencias: la consola muestra mensajes informativos internos de MediaPipe (no son errores). Primera carga
+del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se aclara en pantalla.

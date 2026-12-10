@@ -654,3 +654,5 @@
 @media(max-width:420px){
   .related-grid{ grid-template-columns:1fr; }
 } 
+/* F6-T4: "¿Qué talle soy?" y "Probátelo" uno al lado del otro */
+.fit-acciones{ display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
