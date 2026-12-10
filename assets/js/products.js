@@ -10,7 +10,8 @@ async function cargarProductos() {
     try {
         const resultado = await DB.getProductos();
         if (resultado === null) throw new Error("No se pudo leer el catálogo");
-        productos = resultado;
+        /* F6-T6: sin acceso, la preventa que todavía no abrió no se lista */
+        productos = typeof quitarPreventaOculta === "function" ? await quitarPreventaOculta(resultado) : resultado;
         productosFiltrados = [...productos];
         renderHomeProducts();
         renderShopProducts();
@@ -731,6 +732,13 @@ async function cargarProducto() {
         window.cart.add(producto, variante);
     });
 
+    /* F6-T6: preventa que todavía no abrió para este visitante → no se puede agregar */
+    if (addBtn && typeof esProductoPreventa === "function" && esProductoPreventa(producto.id) && !(await preventaVisible())) {
+        const apertura = textoFechaPreventa(BENEV_DROP.fecha);
+        addBtn.disabled = true;
+        addBtn.textContent = apertura ? `Preventa: abre el ${apertura}` : "Preventa: todavía no abrió";
+    }
+
     /* ── GUÍA DE TALLES ── */
     if (producto.size_guide_id) {
         const guideBtn = document.getElementById("size-guide-btn");
@@ -780,7 +788,8 @@ async function cargarRelacionados(categoria, idActual) {
     if (!container) return;
 
     /* B16: pide solo hasta 4 productos de la misma categoría. */
-    const relacionados = await DB.getRelacionados(categoria, idActual, 4);
+    let relacionados = await DB.getRelacionados(categoria, idActual, 4);
+    if (typeof quitarPreventaOculta === "function") relacionados = await quitarPreventaOculta(relacionados);
 
     if (!relacionados.length) {
         document.querySelector(".related-products")?.remove();

@@ -82,6 +82,16 @@
   opacity:.9;
 }
 .drop-disponible{ font-size:var(--fs-sm); letter-spacing:.2em; text-transform:uppercase; }
+/* F6-T6: aviso de acceso anticipado (btn-primary y shop-products pisan [hidden]) */
+.drop-cta[hidden], .drop-productos[hidden]{ display:none; }
+.drop-acceso{
+  max-width:440px;
+  margin:0 0 28px;
+  padding-left:14px;
+  border-left:2px solid currentColor;
+  font-size:var(--fs-sm);
+  line-height:1.7;
+}
 
 .drop-manifiesto{
   padding:var(--space-lg) 0;
