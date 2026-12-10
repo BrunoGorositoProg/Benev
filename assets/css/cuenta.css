@@ -240,6 +240,7 @@
 .panel-tabla td{ padding:12px 10px; border-bottom:1px solid var(--color-border); text-align:left; vertical-align:top; }
 .panel-tabla th{ font-size:var(--fs-xs); letter-spacing:.14em; text-transform:uppercase; color:var(--color-text-light); }
 .panel-tabla small{ color:var(--color-text-light); }
+.panel-tabla .panel-nowrap{ white-space:nowrap; }
 
 @media(max-width:900px){
   .cuenta-page{ padding-top:120px; }
