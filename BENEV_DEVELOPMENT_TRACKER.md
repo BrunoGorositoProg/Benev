@@ -790,3 +790,16 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 ### F1-T10 — SKU de variantes corregidos en Supabase (hallazgo de la auditoría) — HECHO (solo datos)
 - Con autorización del usuario se reescribieron 5 SKU que no coincidían con su talle/color (variantes 2, 3, 4, 5 y 6). Stock, precios y talles sin cambios (el usuario confirmó que el stock mostrado es el real). El SKU no se usa en el código.
 - Verificación por SQL: 10 variantes, 10 SKU distintos, 0 incoherentes PASSED. Restricción de SKU único aplicada con autorización (migración `variantes_sku_unico`): un SKU repetido se rechaza PASSED (probado sin dejar cambios).
+
+### F1-T11 — Catálogo legible con sesión iniciada (RLS) — HECHO (solo Supabase)
+- Problema previo: las políticas de lectura de productos, variantes, imagenes_producto y size_guides solo valían para anon; con sesión (admin o clientes) el catálogo quedaba vacío y la ficha decía "Producto no encontrado".
+- Con autorización, migración `catalogo_lectura_authenticated`: mismas reglas para authenticated (productos solo activo = true; el resto true). Solo lectura, sin datos cambiados.
+
+### F6-T6 — Acceso anticipado a la preventa con cartoncito acceso_preventa — JUNTADA EN MAIN, SIN PUBLICAR
+- Rama de la sesión paralela unida (9843656 + merge 907d548). En producción la config sigue sin preventa activa: el público ve todo igual.
+- Pruebas locales con preventa simulada (config temporal, ya revertida) y dos usuarios de prueba (ya borrados junto con su cartoncito):
+  - Visitante: producto oculto en tienda, botón bloqueado con la fecha, pedido bloqueado con aviso PASSED.
+  - Con sesión sin cartoncito: ficha visible pero bloqueada, oculto en tienda, pedido bloqueado PASSED.
+  - Con cartoncito: aparece en la tienda, se puede agregar, el pedido abre WhatsApp con la marca "Acceso anticipado — cuenta" PASSED.
+  - Pedido 139/0 PASSED. Consola sin errores nuevos PASSED. Mobile: NOT TESTED en esta prueba (sin cambios de maquetación).
+- Advertencia: el acceso se controla en el navegador; alguien técnico podría saltarlo. Sirve como beneficio, no como seguridad.
