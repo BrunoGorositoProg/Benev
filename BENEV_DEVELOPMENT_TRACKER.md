@@ -834,7 +834,14 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Accesibilidad sigue en 98 por el h4 del footer (fuera de esta tarea).
 - Lighthouse en producción después de F5-T6 (rendimiento mobile / desktop): inicio 86 / 97, tienda 91 / 98 (antes 78 / 96), ficha 86 / 97 (antes 65 / 73). CLS 0 en las 3 páginas (tienda desktop 0,006). Accesibilidad 98, buenas prácticas 100, SEO 100.
 
-### F5-T7 — Fotos del inicio a la medida de mobile — HECHA, SIN PUBLICAR
+### F5-T7 — Fotos del inicio a la medida de mobile — PUBLICADA (628f6d1)
 - 13 versiones nuevas de 400 px: 10 del lookbook (opt/*-400.webp), la foto principal (opt/BrunoIzq-400.webp) y los 2 recortes del perchero (perchero/*-400.webp, con transparencia).
 - index.html: lookbook con srcset 400/720 y sizes 200/240/360 px según pantalla; foto principal suma 400w al srcset. products.js: perchero con srcset 400/900.
 - Pruebas locales: mobile 375 carga solo versiones 400, imágenes 368 KB, nítidas, sin desborde PASSED; desktop 1280 (pantalla normal) usa 400 para lookbook y perchero y 800 para la principal PASSED; 0 rotas, consola limpia PASSED; Lighthouse mobile peso total 1.386 -> 709 KiB, ahorro pendiente por tamaños 911 -> 23 KiB PASSED; pedido 139/0 PASSED. El puntaje mobile casi no cambia en local: lo frena la fuente de Google (F5-T8).
+- Producción después de F5-T7: 13 versiones nuevas responden 200 PASSED. Lighthouse inicio mobile 96 (antes 86), LCP 3,8 -> 2,4 s, peso 1.386 -> 571 KiB; desktop 99 (antes 97). CLS 0 / 0,009.
+
+### F5-T8 — Fuentes de Google sin bloquear el primer pintado — HECHA, SIN PUBLICAR
+- 9 páginas HTML: la hoja de Google Fonts carga con media="print" + onload (pasa a "all" al llegar) y un <noscript> de respaldo. Preconnect y familias sin cambios. Mientras llega, el texto usa Helvetica/Georgia (como ya pasaba con display=swap).
+- Pruebas locales: Outfit e Instrument Serif cargan y se aplican PASSED; Google Fonts ya no figura como recurso bloqueante en Lighthouse PASSED; ficha mobile se ve bien sin desborde PASSED; pedido 139/0 PASSED; CLS 0 en inicio y ficha, 0,055 tienda PASSED.
+- NOT TESTED en local: el onload con el CSP real (el servidor local no aplica CSP). El CSP permite unsafe-inline en script-src, así que debería funcionar; se verifica en producción.
+- Hallazgo para una tarea futura opcional: en tienda y ficha Lighthouse marca como bloqueantes los scripts del final del body, sobre todo supabase-js desde el CDN (~1,6 s en la simulación mobile). Los productos dependen de esos scripts, así que la mejora posible es chica y requiere cuidar el orden.
