@@ -14,8 +14,8 @@ class Card {
     <a class="product-card-link" href="product.html?id=${encodeURIComponent(p.id)}">
 
         <div class="product-image">
-            <img class="img-front" src="${e(p.imagen_principal)}" alt="${e(p.nombre)}" loading="lazy">
-            <img class="img-back"  src="${e(img2)}"               alt="" loading="lazy">
+            <img class="img-front" src="${e(fotoLiviana(p.imagen_principal, 600))}" srcset="${e(srcsetLiviano(p.imagen_principal))}" sizes="(max-width: 768px) 50vw, 33vw" alt="${e(p.nombre)}" loading="lazy" decoding="async">
+            <img class="img-back"  src="${e(fotoLiviana(img2, 600))}" srcset="${e(srcsetLiviano(img2))}" sizes="(max-width: 768px) 50vw, 33vw" alt="" loading="lazy" decoding="async">
             ${p.nuevo ? `<span class="product-tag">Nuevo</span>` : ""}
             ${p.destacado && !p.nuevo ? `<span class="product-tag">Destacado</span>` : ""}
         </div>

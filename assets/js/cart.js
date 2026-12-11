@@ -419,7 +419,7 @@ class Cart {
 <div class="cart-item${item.noDisponible ? " is-unavailable" : ""}">
 
     <div class="cart-item-img">
-        <img src="${e(item.imagen)}" alt="${e(item.nombre)}" loading="lazy">
+        <img src="${e(typeof fotoLiviana === "function" ? fotoLiviana(item.imagen, 200) : item.imagen)}" alt="${e(item.nombre)}" loading="lazy">
     </div>
 
     <div class="cart-item-info">

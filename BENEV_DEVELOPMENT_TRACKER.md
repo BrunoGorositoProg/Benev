@@ -803,3 +803,10 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
   - Con cartoncito: aparece en la tienda, se puede agregar, el pedido abre WhatsApp con la marca "Acceso anticipado — cuenta" PASSED.
   - Pedido 139/0 PASSED. Consola sin errores nuevos PASSED. Mobile: NOT TESTED en esta prueba (sin cambios de maquetación).
 - Advertencia: el acceso se controla en el navegador; alguien técnico podría saltarlo. Sirve como beneficio, no como seguridad.
+
+### F5-T4 — Fotos livianas en fichas, tienda y carrito — HECHA, SIN PUBLICAR
+- 16 fotos de los 2 productos pasadas a WebP en assets/img/opt/fichas (anchos 200, 600 y 1200; 48 archivos). Originales y rutas de Supabase sin cambios.
+- supabase.js: `fotoLiviana(url, ancho)` y `srcsetLiviano(url)` con la lista de fotos convertidas; una foto nueva sin versión liviana usa la original.
+- Ficha: foto principal 1200 (fetchpriority high), miniaturas 200; el visor ampliado sigue con la original para el zoom. Tarjetas: 600/1200 con srcset. Carrito: 200 (si no existe la función, usa la original).
+- Pruebas: ficha 2.000 KB -> 214 KB de imágenes PASSED; 0 rotas PASSED; tienda en mobile 375 y ficha desktop se ven bien PASSED; miniatura del carrito PASSED; pedido 139/0 PASSED; consola sin errores propios del cambio PASSED (un 400 vino de un ítem de prueba armado a mano sin variante).
+- Pendiente: si se cargan fotos nuevas, hay que generar sus versiones y sumarlas a la lista FOTOS_LIVIANAS.

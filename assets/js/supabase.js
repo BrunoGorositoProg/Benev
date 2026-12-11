@@ -6,6 +6,41 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+/*==================================
+F5-T4 — FOTOS LIVIANAS DEL CATÁLOGO
+Supabase guarda la ruta de la foto original (.jpeg). Si la foto tiene
+versión WebP generada en assets/img/opt/fichas (anchos 200, 600 y 1200),
+se usa esa; si no (una foto nueva cargada después), se usa la original.
+==================================*/
+const FOTOS_LIVIANAS = new Set([
+    "BuzoSolo/FrenteNegro",
+    "BuzoSolo/MadeInArgentinaNegro",
+    "BuzoSolo/EtiquetaMangaNegro",
+    "BuzoSolo/EtiquetaCapuchaNegro",
+    "buzoNegro/Nico",
+    "BuzosProductos/EspindolaAbajo",
+    "buzoNegro/Bauti",
+    "buzoNegro/BrunoIzqCapucha",
+    "BuzoSolo/FrenteMelange2",
+    "BuzoSolo/MadeInArgentinaMelange",
+    "BuzoSolo/EtiquetaMangaMelange",
+    "BuzoSolo/EtiquetaCapuchaMelange",
+    "BuzosProductos/BautiCamara",
+    "BuzosProductos/FrancoIzq",
+    "buzoMelange/BautiFrente",
+    "buzoMelange/FrancoEspalda"
+]);
+
+function fotoLiviana(url, ancho) {
+    const m = /^assets\/img\/([^/]+\/([^/]+))\.jpe?g$/i.exec(url || "");
+    return m && FOTOS_LIVIANAS.has(m[1]) ? `assets/img/opt/fichas/${m[2]}-${ancho}.webp` : url;
+}
+
+function srcsetLiviano(url) {
+    const chica = fotoLiviana(url, 600);
+    return chica === url ? "" : `${chica} 600w, ${fotoLiviana(url, 1200)} 1200w`;
+}
+
 const DB = {
 
     /*==================================

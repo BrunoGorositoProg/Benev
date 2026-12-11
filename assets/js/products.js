@@ -585,7 +585,8 @@ async function cargarProducto() {
              role="region" aria-roledescription="galería" aria-label="Imágenes de ${e(producto.nombre)}" tabindex="0">
             <img
                 id="main-product-image"
-                src="${e(imagenes[0]?.imagen)}"
+                src="${e(fotoLiviana(imagenes[0]?.imagen, 1200))}"
+                fetchpriority="high"
                 alt="${e(producto.nombre)}${imagenes.length > 1 ? `, imagen 1 de ${imagenes.length}` : ""}">
             ${imagenes.length > 1 ? `
             <button type="button" class="gallery-nav gallery-prev" aria-label="Imagen anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
@@ -836,7 +837,7 @@ function iniciarGaleria(urls, nombre) {
         btn.className = "gallery-thumb" + (i === 0 ? " active" : "");
         btn.setAttribute("aria-label", `Ver imagen ${i + 1} de ${total}`);
         btn.setAttribute("aria-pressed", String(i === 0));
-        btn.innerHTML = `<img src="${e(url)}" alt="">`;
+        btn.innerHTML = `<img src="${e(fotoLiviana(url, 200))}" alt="" decoding="async">`;
         btn.addEventListener("click", () => mostrar(i));
         thumbs?.appendChild(btn);
     });
@@ -853,7 +854,7 @@ function iniciarGaleria(urls, nombre) {
                 thumbs.scrollLeft += d - (thumbs.clientWidth - t.clientWidth) / 2;
             }
         });
-        changeImage(urls[actual]);
+        changeImage(fotoLiviana(urls[actual], 1200));
         img.alt = altDe(actual);
         const contador = main.querySelector(".gallery-counter");
         if (contador) contador.textContent = `${actual + 1} / ${total}`;
