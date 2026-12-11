@@ -826,9 +826,15 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Causas principales: (1) saltos de diseño: en la ficha la sección "También te puede interesar" baja cuando aparece el producto (CLS 1,0); en la tienda el footer baja cuando aparecen las tarjetas (CLS 0,21). (2) La primera tarjeta de la tienda carga diferida y demora la imagen principal. (3) La hoja de Google Fonts bloquea el primer pintado (~0,9 s en mobile). (4) En el inicio, las fotos del lookbook de 720 px se ven a menor tamaño en mobile (~0,9 MB evitables). (5) Logo del navbar sin ancho/alto y un h4 del footer fuera de orden (accesibilidad 98).
 - Propuesta: F5-T6 saltos de diseño + primera tarjeta; F5-T7 tamaños mobile del lookbook; F5-T8 fuentes sin bloqueo.
 
-### F5-T6 — Sin saltos al cargar ficha y tienda; primera tarjeta inmediata — HECHA, SIN PUBLICAR
+### F5-T6 — Sin saltos al cargar ficha y tienda; primera tarjeta inmediata — PUBLICADA (224f104)
 - product.css / shop.css: `#product-page:empty` y `#shop-products:empty` reservan alto de pantalla mientras cargan.
 - card.js: `render(primera)`; en la tienda la primera tarjeta carga con eager + fetchpriority high, el resto sigue diferido. products.js pasa `i === 0`.
 - navbar.js: logo con width/height (521x120); global.css agrega width:auto para conservar el tamaño.
 - Lighthouse local (servidor simple sin compresión, comparable solo en saltos): ficha mobile 81 (antes 65 en producción), desktop 98 (antes 73), CLS 1,0 -> 0; tienda mobile CLS 0,21 -> 0,055, desktop 100 PASSED. Primera tarjeta eager y segunda lazy PASSED. Logo 261x60 desktop y 130x30 mobile, sin desborde PASSED. Pedido 139/0 PASSED. Consola sin errores PASSED.
 - Accesibilidad sigue en 98 por el h4 del footer (fuera de esta tarea).
+- Lighthouse en producción después de F5-T6 (rendimiento mobile / desktop): inicio 86 / 97, tienda 91 / 98 (antes 78 / 96), ficha 86 / 97 (antes 65 / 73). CLS 0 en las 3 páginas (tienda desktop 0,006). Accesibilidad 98, buenas prácticas 100, SEO 100.
+
+### F5-T7 — Fotos del inicio a la medida de mobile — HECHA, SIN PUBLICAR
+- 13 versiones nuevas de 400 px: 10 del lookbook (opt/*-400.webp), la foto principal (opt/BrunoIzq-400.webp) y los 2 recortes del perchero (perchero/*-400.webp, con transparencia).
+- index.html: lookbook con srcset 400/720 y sizes 200/240/360 px según pantalla; foto principal suma 400w al srcset. products.js: perchero con srcset 400/900.
+- Pruebas locales: mobile 375 carga solo versiones 400, imágenes 368 KB, nítidas, sin desborde PASSED; desktop 1280 (pantalla normal) usa 400 para lookbook y perchero y 800 para la principal PASSED; 0 rotas, consola limpia PASSED; Lighthouse mobile peso total 1.386 -> 709 KiB, ahorro pendiente por tamaños 911 -> 23 KiB PASSED; pedido 139/0 PASSED. El puntaje mobile casi no cambia en local: lo frena la fuente de Google (F5-T8).

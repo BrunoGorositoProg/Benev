@@ -89,7 +89,7 @@ function renderPercheroHome() {
         <li class="perchero-colgada" data-i="${i}">
             <button type="button" class="perchero-prenda-btn" aria-label="${e(p.nombre)}, $${Number(p.precio).toLocaleString("es-AR")}">
                 ${GANCHO_SVG}
-                <img src="${e(PERCHERO_RECORTES[p.id])}" alt="" width="900" height="900" loading="lazy" draggable="false">
+                <img src="${e(PERCHERO_RECORTES[p.id])}" srcset="${e(PERCHERO_RECORTES[p.id].replace(".webp", "-400.webp"))} 400w, ${e(PERCHERO_RECORTES[p.id])} 900w" sizes="(max-width: 600px) 190px, 360px" alt="" width="900" height="900" loading="lazy" draggable="false">
             </button>
         </li>`).join("");
 
