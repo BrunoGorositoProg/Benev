@@ -656,3 +656,7 @@
 } 
 /* F6-T4: "¿Qué talle soy?" y "Probátelo" uno al lado del otro */
 .fit-acciones{ display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+
+/* F5-T6: mientras carga la ficha, reservar su lugar para que
+   "También te puede interesar" no salte hacia abajo */
+#product-page:empty{ min-height:100vh; }

@@ -209,7 +209,7 @@ function renderShopProducts() {
         return;
     }
 
-    container.innerHTML = productosFiltrados.map(p => new Card(p).render()).join("");
+    container.innerHTML = productosFiltrados.map((p, i) => new Card(p).render(i === 0)).join("");
 
     if (typeof Animation !== "undefined") Animation.fadeElements();
 }

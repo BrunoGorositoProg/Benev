@@ -219,3 +219,6 @@
   .toolbar-left{ gap:8px; }
   .filter-btn{ height:40px; padding:0 16px; }
 }
+
+/* F5-T6: mientras cargan las tarjetas, reservar lugar para que el footer no salte */
+#shop-products:empty{ min-height:100vh; }

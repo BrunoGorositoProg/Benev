@@ -804,15 +804,31 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
   - Pedido 139/0 PASSED. Consola sin errores nuevos PASSED. Mobile: NOT TESTED en esta prueba (sin cambios de maquetación).
 - Advertencia: el acceso se controla en el navegador; alguien técnico podría saltarlo. Sirve como beneficio, no como seguridad.
 
-### F5-T4 — Fotos livianas en fichas, tienda y carrito — HECHA, SIN PUBLICAR
+### F5-T4 — Fotos livianas en fichas, tienda y carrito — PUBLICADA (1a59771), ficha en producción 165 KB de imágenes
 - 16 fotos de los 2 productos pasadas a WebP en assets/img/opt/fichas (anchos 200, 600 y 1200; 48 archivos). Originales y rutas de Supabase sin cambios.
 - supabase.js: `fotoLiviana(url, ancho)` y `srcsetLiviano(url)` con la lista de fotos convertidas; una foto nueva sin versión liviana usa la original.
 - Ficha: foto principal 1200 (fetchpriority high), miniaturas 200; el visor ampliado sigue con la original para el zoom. Tarjetas: 600/1200 con srcset. Carrito: 200 (si no existe la función, usa la original).
 - Pruebas: ficha 2.000 KB -> 214 KB de imágenes PASSED; 0 rotas PASSED; tienda en mobile 375 y ficha desktop se ven bien PASSED; miniatura del carrito PASSED; pedido 139/0 PASSED; consola sin errores propios del cambio PASSED (un 400 vino de un ítem de prueba armado a mano sin variante).
 - Pendiente: si se cargan fotos nuevas, hay que generar sus versiones y sumarlas a la lista FOTOS_LIVIANAS.
 
-### F5-T5 — Caché del navegador para imágenes — HECHA, SIN PUBLICAR
+### F5-T5 — Caché del navegador para imágenes — PUBLICADA (6180924), encabezados verificados en producción
 - vercel.json: Cache-Control `public, max-age=604800, stale-while-revalidate=86400` (7 días) para /assets/img/ y /assets/models/. CSP sin cambios.
 - CSS, JS y HTML siguen como antes (se revalidan en cada visita): el sitio usa variables globales repartidas entre archivos y un JS viejo en caché mezclado con uno nuevo podría romper la tienda tras un despliegue.
 - Riesgo: si se reemplaza una imagen manteniendo el mismo nombre, quien ya la vio puede ver la vieja hasta 7 días. Para cambiar una foto, usar un nombre nuevo.
-- Pruebas: JSON válido PASSED. Encabezados reales: NOT TESTED hasta publicar (solo Vercel los aplica).
+- Pruebas: JSON válido PASSED. Encabezados en producción: imágenes y modelos con 7 días; JS, CSS y HTML sin cambios; CSP intacto PASSED. Tienda sin errores de consola PASSED.
+
+### F5 — Medición con Lighthouse 12 en producción (después de F5-T4 y F5-T5)
+| Página | Rendimiento mobile / desktop | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| Inicio | 86 / 98 | 98 | 100 | 100 |
+| Tienda | 78 / 96 | 98 | 100 | 100 |
+| Ficha | 65 / 73 | 98 | 100 | 100 |
+- Causas principales: (1) saltos de diseño: en la ficha la sección "También te puede interesar" baja cuando aparece el producto (CLS 1,0); en la tienda el footer baja cuando aparecen las tarjetas (CLS 0,21). (2) La primera tarjeta de la tienda carga diferida y demora la imagen principal. (3) La hoja de Google Fonts bloquea el primer pintado (~0,9 s en mobile). (4) En el inicio, las fotos del lookbook de 720 px se ven a menor tamaño en mobile (~0,9 MB evitables). (5) Logo del navbar sin ancho/alto y un h4 del footer fuera de orden (accesibilidad 98).
+- Propuesta: F5-T6 saltos de diseño + primera tarjeta; F5-T7 tamaños mobile del lookbook; F5-T8 fuentes sin bloqueo.
+
+### F5-T6 — Sin saltos al cargar ficha y tienda; primera tarjeta inmediata — HECHA, SIN PUBLICAR
+- product.css / shop.css: `#product-page:empty` y `#shop-products:empty` reservan alto de pantalla mientras cargan.
+- card.js: `render(primera)`; en la tienda la primera tarjeta carga con eager + fetchpriority high, el resto sigue diferido. products.js pasa `i === 0`.
+- navbar.js: logo con width/height (521x120); global.css agrega width:auto para conservar el tamaño.
+- Lighthouse local (servidor simple sin compresión, comparable solo en saltos): ficha mobile 81 (antes 65 en producción), desktop 98 (antes 73), CLS 1,0 -> 0; tienda mobile CLS 0,21 -> 0,055, desktop 100 PASSED. Primera tarjeta eager y segunda lazy PASSED. Logo 261x60 desktop y 130x30 mobile, sin desborde PASSED. Pedido 139/0 PASSED. Consola sin errores PASSED.
+- Accesibilidad sigue en 98 por el h4 del footer (fuera de esta tarea).
