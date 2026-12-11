@@ -810,3 +810,9 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Ficha: foto principal 1200 (fetchpriority high), miniaturas 200; el visor ampliado sigue con la original para el zoom. Tarjetas: 600/1200 con srcset. Carrito: 200 (si no existe la función, usa la original).
 - Pruebas: ficha 2.000 KB -> 214 KB de imágenes PASSED; 0 rotas PASSED; tienda en mobile 375 y ficha desktop se ven bien PASSED; miniatura del carrito PASSED; pedido 139/0 PASSED; consola sin errores propios del cambio PASSED (un 400 vino de un ítem de prueba armado a mano sin variante).
 - Pendiente: si se cargan fotos nuevas, hay que generar sus versiones y sumarlas a la lista FOTOS_LIVIANAS.
+
+### F5-T5 — Caché del navegador para imágenes — HECHA, SIN PUBLICAR
+- vercel.json: Cache-Control `public, max-age=604800, stale-while-revalidate=86400` (7 días) para /assets/img/ y /assets/models/. CSP sin cambios.
+- CSS, JS y HTML siguen como antes (se revalidan en cada visita): el sitio usa variables globales repartidas entre archivos y un JS viejo en caché mezclado con uno nuevo podría romper la tienda tras un despliegue.
+- Riesgo: si se reemplaza una imagen manteniendo el mismo nombre, quien ya la vio puede ver la vieja hasta 7 días. Para cambiar una foto, usar un nombre nuevo.
+- Pruebas: JSON válido PASSED. Encabezados reales: NOT TESTED hasta publicar (solo Vercel los aplica).
