@@ -2,10 +2,10 @@
 BENEV — VISTA PREVIA AL COMPARTIR UNA FICHA (F6-T11)
 Función de Vercel. Solo la reciben los robots que arman
 vistas previas (WhatsApp, Instagram/Facebook, X, Telegram…):
-vercel.json los desvía hasta acá cuando piden product.html.
+middleware.js los desvía hasta acá cuando piden product.html.
 Las personas siguen recibiendo product.html como siempre.
 Si una persona llegara acá por error, el refresh la lleva a la ficha
-con ?vista=1, que la regla de vercel.json no vuelve a desviar.
+con ?vista=1, que middleware.js no vuelve a desviar.
 
 Lee la prenda en Supabase en el momento (nombre, precio,
 descripción y foto principal) y devuelve un HTML mínimo con
