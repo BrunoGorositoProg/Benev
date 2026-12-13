@@ -506,6 +506,28 @@ class Cart {
         if (this.cupon && descuento > 0) return this.checkoutConCupon(descuento, marca);
 
         window.open(`${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje(null, 0, marca))}`, "_blank");
+        this.medirPedido(0, null);
+    }
+
+    /* F6-T10: cuenta en Google Analytics cada pedido enviado por WhatsApp
+       (evento generate_lead). Solo prendas, talles y montos: ningún dato personal.
+       Si Analytics no está cargado (pruebas, bloqueadores), no hace nada. */
+    medirPedido(descuento = 0, cupon = null) {
+        if (typeof window.gtag !== "function") return;
+        try {
+            window.gtag("event", "generate_lead", {
+                currency: "ARS",
+                value: Math.max(0, this.getSubtotal() - descuento),
+                coupon: cupon ? "si" : undefined,
+                items: this.items.map(i => ({
+                    item_id: String(i.id),
+                    item_name: i.nombre,
+                    item_variant: [i.color, i.talle].filter(Boolean).join(" / "),
+                    price: Number(i.precio) || 0,
+                    quantity: Number(i.cantidad) || 1
+                }))
+            });
+        } catch (e) { console.error(e); }
     }
 
     /* F6-T6: con productos de una preventa que todavía no abrió al público, solo se envía
@@ -556,6 +578,7 @@ class Cart {
         const url = `${BENEV_WHATSAPP_URL}?text=${encodeURIComponent(this.armarMensaje(cupon, descuento, marca))}`;
         if (ventana) ventana.location.href = url;
         else window.location.href = url;
+        this.medirPedido(descuento, cupon);
         this.quitarCupon("Cupón usado en tu pedido.");
     }
 

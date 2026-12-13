@@ -877,3 +877,7 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - legales.html (privacidad): reemplaza "no usamos herramientas de seguimiento" por la explicación de Google Analytics (cookies, señales y anuncios desactivados, cómo bloquearlo, datos procesados por Google fuera de Argentina).
 - No se usa Google Tag Manager (el usuario había creado el contenedor GTM-NTVT6GNN; no está en la web).
 - Pruebas locales: sin ID no carga nada, consola limpia, texto de privacidad visible, pedido 139/0 PASSED.
+
+### F6-T10 — Medir pedidos por WhatsApp en Analytics — PUBLICADA
+- cart.js: medirPedido() manda el evento generate_lead (moneda ARS, valor del pedido con descuento, prendas con talle/color, precio y cantidad; si hubo cupón, coupon "si"). Se llama al abrir WhatsApp, con y sin cupón. Sin datos personales. Si Analytics no está cargado, no hace nada.
+- Pruebas locales: con Analytics simulado, el pedido abre WhatsApp y manda un solo evento con valor 90.000 para 2 buzos PASSED; consola limpia PASSED; pedido 139/0 PASSED.
