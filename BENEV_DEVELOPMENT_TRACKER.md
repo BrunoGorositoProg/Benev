@@ -861,3 +861,8 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - cuenta.js: BENEV_REGISTRO_ABIERTO = true. Si alguien se registra con un correo que ya tiene cuenta (Supabase no manda mail y devuelve el usuario sin identidades), ahora ve "Ese email ya tiene cuenta. Ingresá o usá Olvidé mi contraseña" en lugar de "Te mandamos un email".
 - Pruebas locales: pestañas Ingresar/Crear cuenta sin ?registro y sin la nota de "abren muy pronto" PASSED; registro con correo existente muestra el mensaje nuevo sin crear nada ni mandar mail PASSED; mobile 375 PASSED; consola limpia PASSED; pedido 139/0 PASSED.
 - Pendiente: probar "Olvidé mi contraseña" desde que funciona Gmail (Supabase todavía no registra ningún envío de recuperación). Mails de Supabase todavía en inglés (plantillas a traducir).
+- Actualización: el usuario pegó en Supabase las plantillas en español (confirmar cuenta y recuperar contraseña) y recibió el mail. Mails de Supabase en español PASSED.
+
+### F1-T12 — Orden de títulos del footer (accesibilidad 100) — HECHA, SIN PUBLICAR
+- footer.js: los 3 títulos (Navigate, Contact, Ayuda) pasan de h4 a h2; global.css: el selector .footer-links h4 pasa a h2 con el mismo estilo.
+- Pruebas locales: Lighthouse accesibilidad 100 en inicio, tienda, ficha, cuenta y legales (antes 98) PASSED; estilo calculado igual (11,52 px, 600, espaciado .32em, blanco 55%, margen 24 px) y footer visualmente igual PASSED; pedido 139/0 PASSED.

@@ -26,17 +26,17 @@ class Footer {
 
     <div class="footer-links">
       <div>
-        <h4>Navigate</h4>
+        <h2>Navigate</h2>
         <a href="index.html">Home</a>
         <a href="shop.html">Shop</a>
       </div>
       <div>
-        <h4>Contact</h4>
+        <h2>Contact</h2>
         <a href="https://instagram.com/benev.oficial" target="_blank" rel="noopener">Instagram</a>
         <a href="${BENEV_WHATSAPP_URL}" target="_blank" rel="noopener">WhatsApp</a>
       </div>
       <div>
-        <h4>Ayuda</h4>
+        <h2>Ayuda</h2>
         <a href="legales.html#envios">Envíos y cambios</a>
         <a href="legales.html">Legales y privacidad</a>
         <a href="legales.html#arrepentimiento">Botón de arrepentimiento</a>

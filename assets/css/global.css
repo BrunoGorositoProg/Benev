@@ -270,7 +270,8 @@ main{ overflow-x:hidden; }
   text-transform:uppercase;
 }
 .footer-links{ display:flex; gap:80px; }
-.footer-links h4{
+/* F1-T12: h2 (antes h4) para respetar el orden de títulos */
+.footer-links h2{
   font-size:var(--fs-xs);
   font-weight:var(--fw-semibold);
   letter-spacing:.32em;
