@@ -870,3 +870,10 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 ### Search Console — archivo de verificación de Google publicado
 - google47f78d9db7433c6b.html en la raíz (copia exacta del archivo que dio Google). No borrarlo: Google lo revisa para mantener la verificación.
 - Además, etiqueta meta google-site-verification en el <head> de index.html (segundo método de verificación).
+
+### F6-T9 — Estadísticas de visitas con Google Analytics 4 — PUBLICADA
+- assets/js/analytics.js con el ID G-1SC4K93ZW1, cargado con async en el <head> de index, shop, product, cart, cuenta, legales y drop (no en admin ni probador). Orden de scripts del body sin cambios. Solo corre en benevoficial.vercel.app. Señales de Google y personalización de anuncios desactivadas.
+- vercel.json (CSP): script-src suma www.googletagmanager.com; connect-src suma *.google-analytics.com, *.analytics.google.com y www.googletagmanager.com. Aprobado por el usuario.
+- legales.html (privacidad): reemplaza "no usamos herramientas de seguimiento" por la explicación de Google Analytics (cookies, señales y anuncios desactivados, cómo bloquearlo, datos procesados por Google fuera de Argentina).
+- No se usa Google Tag Manager (el usuario había creado el contenedor GTM-NTVT6GNN; no está en la web).
+- Pruebas locales: sin ID no carga nada, consola limpia, texto de privacidad visible, pedido 139/0 PASSED.
