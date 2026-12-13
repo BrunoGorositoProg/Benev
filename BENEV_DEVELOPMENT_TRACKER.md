@@ -863,6 +863,9 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Pendiente: probar "Olvidé mi contraseña" desde que funciona Gmail (Supabase todavía no registra ningún envío de recuperación). Mails de Supabase todavía en inglés (plantillas a traducir).
 - Actualización: el usuario pegó en Supabase las plantillas en español (confirmar cuenta y recuperar contraseña) y recibió el mail. Mails de Supabase en español PASSED.
 
-### F1-T12 — Orden de títulos del footer (accesibilidad 100) — HECHA, SIN PUBLICAR
+### F1-T12 — Orden de títulos del footer (accesibilidad 100) — PUBLICADA (aec9567), accesibilidad 100 en producción (inicio, tienda, ficha)
 - footer.js: los 3 títulos (Navigate, Contact, Ayuda) pasan de h4 a h2; global.css: el selector .footer-links h4 pasa a h2 con el mismo estilo.
 - Pruebas locales: Lighthouse accesibilidad 100 en inicio, tienda, ficha, cuenta y legales (antes 98) PASSED; estilo calculado igual (11,52 px, 600, espaciado .32em, blanco 55%, margen 24 px) y footer visualmente igual PASSED; pedido 139/0 PASSED.
+
+### Search Console — archivo de verificación de Google publicado
+- google47f78d9db7433c6b.html en la raíz (copia exacta del archivo que dio Google). No borrarlo: Google lo revisa para mantener la verificación.
