@@ -840,8 +840,24 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Pruebas locales: mobile 375 carga solo versiones 400, imágenes 368 KB, nítidas, sin desborde PASSED; desktop 1280 (pantalla normal) usa 400 para lookbook y perchero y 800 para la principal PASSED; 0 rotas, consola limpia PASSED; Lighthouse mobile peso total 1.386 -> 709 KiB, ahorro pendiente por tamaños 911 -> 23 KiB PASSED; pedido 139/0 PASSED. El puntaje mobile casi no cambia en local: lo frena la fuente de Google (F5-T8).
 - Producción después de F5-T7: 13 versiones nuevas responden 200 PASSED. Lighthouse inicio mobile 96 (antes 86), LCP 3,8 -> 2,4 s, peso 1.386 -> 571 KiB; desktop 99 (antes 97). CLS 0 / 0,009.
 
-### F5-T8 — Fuentes de Google sin bloquear el primer pintado — HECHA, SIN PUBLICAR
+### F5-T8 — Fuentes de Google sin bloquear el primer pintado — PUBLICADA (883648a)
 - 9 páginas HTML: la hoja de Google Fonts carga con media="print" + onload (pasa a "all" al llegar) y un <noscript> de respaldo. Preconnect y familias sin cambios. Mientras llega, el texto usa Helvetica/Georgia (como ya pasaba con display=swap).
 - Pruebas locales: Outfit e Instrument Serif cargan y se aplican PASSED; Google Fonts ya no figura como recurso bloqueante en Lighthouse PASSED; ficha mobile se ve bien sin desborde PASSED; pedido 139/0 PASSED; CLS 0 en inicio y ficha, 0,055 tienda PASSED.
 - NOT TESTED en local: el onload con el CSP real (el servidor local no aplica CSP). El CSP permite unsafe-inline en script-src, así que debería funcionar; se verifica en producción.
 - Hallazgo para una tarea futura opcional: en tienda y ficha Lighthouse marca como bloqueantes los scripts del final del body, sobre todo supabase-js desde el CDN (~1,6 s en la simulación mobile). Los productos dependen de esos scripts, así que la mejora posible es chica y requiere cuidar el orden.
+- Producción: con el CSP real las fuentes cargan (media all, 4 fuentes) y consola limpia PASSED.
+
+### FASE 5 — CERRADA. Medición final con Lighthouse en producción (rendimiento mobile / desktop)
+| Página | Inicio de Fase 5 | Final |
+|---|---|---|
+| Inicio | 86 / 98 | 98 / 99 (primer pintado mobile 2,8 -> 1,2 s) |
+| Tienda | 78 / 96 | 91 / 99 |
+| Ficha | 65 / 73 | 86 / 97 |
+- CLS 0 en las 3 (tienda desktop 0,006). Accesibilidad 98 (h4 del footer fuera de orden), buenas prácticas 100, SEO 100.
+- Opcionales a futuro: orden de títulos del footer (accesibilidad 100); scripts del catálogo (supabase-js desde CDN) en tienda y ficha mobile.
+
+### F6-T8 — Registro abierto al público — HECHA, SIN PUBLICAR
+- Supabase envía con el Gmail de la marca (SMTP propio, configurado por el usuario; límite 30 mails/hora). URL del sitio y redirección a cuenta.html configuradas. El usuario probó: registro con otro correo, confirmación por mail y cartoncito OK.
+- cuenta.js: BENEV_REGISTRO_ABIERTO = true. Si alguien se registra con un correo que ya tiene cuenta (Supabase no manda mail y devuelve el usuario sin identidades), ahora ve "Ese email ya tiene cuenta. Ingresá o usá Olvidé mi contraseña" en lugar de "Te mandamos un email".
+- Pruebas locales: pestañas Ingresar/Crear cuenta sin ?registro y sin la nota de "abren muy pronto" PASSED; registro con correo existente muestra el mensaje nuevo sin crear nada ni mandar mail PASSED; mobile 375 PASSED; consola limpia PASSED; pedido 139/0 PASSED.
+- Pendiente: probar "Olvidé mi contraseña" desde que funciona Gmail (Supabase todavía no registra ningún envío de recuperación). Mails de Supabase todavía en inglés (plantillas a traducir).

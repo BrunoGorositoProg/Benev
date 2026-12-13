@@ -4,11 +4,11 @@ Ingreso con email y contraseña, registro, recuperar la
 contraseña y los "cartoncitos" (beneficios) del cliente.
 Los cartoncitos nuevos llegan dados vuelta y se abren
 con una animación; recién ahí se marcan como vistos.
-El registro queda CERRADO al público hasta tener email
-propio de envío y la política de privacidad publicada
-(se puede abrir para pruebas con cuenta.html?registro).
+El registro está ABIERTO desde que Supabase envía con el
+Gmail de la marca (SMTP propio). Para cerrarlo, poner false:
+queda solo para pruebas con cuenta.html?registro.
 ==================================================*/
-const BENEV_REGISTRO_ABIERTO = false;
+const BENEV_REGISTRO_ABIERTO = true;
 
 const registroHabilitado = () =>
     BENEV_REGISTRO_ABIERTO || new URLSearchParams(location.search).has("registro");
@@ -143,6 +143,12 @@ const Cuenta = {
                 if (registro) {
                     const r = await DB.registrar(email, password, nombre);
                     if (r.session) return this.vistaPerfil(r.session);
+                    /* email ya registrado: Supabase no avisa ni manda mail, devuelve el usuario sin identidades */
+                    if (r.user && Array.isArray(r.user.identities) && r.user.identities.length === 0) {
+                        this.mensaje("Ese email ya tiene cuenta. Ingresá o usá \"Olvidé mi contraseña\".", "error");
+                        boton.disabled = false;
+                        return;
+                    }
                     this.mensaje("Te mandamos un email para confirmar tu cuenta. Abrí el link y volvé a ingresar.", "ok");
                 } else {
                     const s = await DB.ingresar(email, password);
