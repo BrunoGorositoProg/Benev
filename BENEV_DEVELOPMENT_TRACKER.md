@@ -869,3 +869,4 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 
 ### Search Console — archivo de verificación de Google publicado
 - google47f78d9db7433c6b.html en la raíz (copia exacta del archivo que dio Google). No borrarlo: Google lo revisa para mantener la verificación.
+- Además, etiqueta meta google-site-verification en el <head> de index.html (segundo método de verificación).
