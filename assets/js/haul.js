@@ -106,7 +106,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
           top: { base: "#6b4a35", sombra: "#4f3526", alt: null },
           lineas: [
               "¡Hola! Vengo seguido a tomar un café acá. Es mi rincón favorito de la tienda.",
-              "¿Ya pasaste por el probador? Está al fondo, detrás de la cortina.",
+              "¿Ya pasaste por el probador? Está pasando las perchas, detrás de la cortina.",
               "Si dudás de talle, en la ficha completa de cada prenda está «¿Qué talle soy?».",
               "Sentate un rato si querés, el sillón de al lado está libre."
           ] },
@@ -1030,7 +1030,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (!p) return;
         if (!enBolsa(p)) enProbador.push(p);
         dlgPrenda.close();
-        avisarFijo(`Guardaste «${p.nombre}» en la bolsa (${enProbador.length}). El probador está al fondo de la tienda.`);
+        avisarFijo(`Guardaste «${p.nombre}» en la bolsa (${enProbador.length}). El probador está pasando las perchas.`);
     });
 
     /* ── Probador ── */
