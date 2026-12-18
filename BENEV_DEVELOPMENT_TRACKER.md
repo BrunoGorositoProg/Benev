@@ -904,3 +904,12 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - haul.html: sin noindex, con canonical, metas OG (imagen OG general) y analytics.js como el resto de las páginas; agregado a sitemap.xml. .claude/launch.json queda solo local (no se sube).
 - Pruebas locales: aviso en la Tienda, enlace en ambos menús, menú mobile → Haul carga, consola sin errores, pedido 139/0 PASSED.
 - Producción (commit 84baaf5): haul.html 200, sin noindex; menú con "Haul" y aviso en la Tienda; sitemap con haul.html; sala con vendedora y perchas cargando el catálogo real; ficha del Buzo Negro con foto real y stock correcto (XL y S; L, M y XS sin stock) con el CSP real; consola sin errores PASSED. NOT TESTED: prefers-reduced-motion real y cruceta mantenida en un celular real (lo prueba el usuario).
+
+### F7-T3 — Haul: joystick, rincón de café, NPC y probador más cerca — PUBLICADA (2026-12-18, publicación autorizada por el usuario)
+- Mobile: la cruceta de 4 flechas se reemplazó por un joystick (perilla que se arrastra en cualquier dirección, con zona muerta; velocidad según cuánto se inclina).
+- Rincón de café al fondo: cartel "CAFE", lámpara, cafetera, alfombra, mesita y dos sillones. NPC Dami (hombre) sentado tomando café; el sillón libre permite sentarse (E/tocar; moverse para pararse).
+- NPC Bruno recorre las perchas con ropa, se detiene y mira al jugador cuando se acerca. Diálogos en rotación (E/"Hablar"); no inventan datos de producto (solo remiten a la ficha, el probador y el pedido por WhatsApp).
+- Orden nuevo (pedido del usuario: el probador quedaba lejos): entrada → mostrador → perchas con ropa → probador → "Próximamente" → café.
+- Pruebas locales: joystick mueve al personaje (mobile 375 px), hablar con Dami, sentarse y pararse, Bruno camina, orden del recorrido, consola sin errores, pedido 139/0 PASSED. NOT TESTED: joystick con el dedo en un celular real.
+- Consulta del usuario (ver a otras personas recorriendo el Haul, con opción de ocultarlas): viable con Supabase Realtime (Presence/Broadcast, sin tablas ni datos guardados). Requiere OK del usuario porque amplía el uso de Supabase y exige sumar wss://*.supabase.co al connect-src del CSP. Pendiente de decisión.
+- Nombres pedidos por el usuario: Tomás → Bruno; Lucía → Dami (personaje masculino). Prueba local: Bruno y Dami hablan con su nombre, Dami sentado en el café, consola sin errores PASSED.

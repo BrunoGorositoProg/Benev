@@ -91,6 +91,30 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     let sexo = "masculino";                 // personaje elegido: "femenino" | "masculino"
     const mostrador = { x: 64, w: 62 };     // mostrador con vendedora, apenas se entra
     const PASO_PERCHA = 30;
+    let cafe = null;                        // rincón de café: { x, w, sillonNpc, sillonLibre, mesa }
+    let sentado = false;                    // el jugador está en el sillón libre
+
+    /* NPC: personajes con diálogos propios. No dan datos de producto inventados. */
+    const npcs = [
+        { id: "dami", nombre: "Dami", sexo: "masculino", sentada: true, linea: 0,
+          top: { base: "#6b4a35", sombra: "#4f3526", alt: null },
+          lineas: [
+              "¡Hola! Vengo seguido a tomar un café acá. Es mi rincón favorito de la tienda.",
+              "¿Ya pasaste por el probador? Está al fondo, detrás de la cortina.",
+              "Si dudás de talle, en la ficha completa de cada prenda está «¿Qué talle soy?».",
+              "Sentate un rato si querés, el sillón de al lado está libre."
+          ] },
+        { id: "bruno", nombre: "Bruno", sexo: "masculino", sentada: false, linea: 0,
+          x: 0, y: 134, dir: 1, mueve: false, paso: 0, t: 0, pausa: 1.5, objetivo: 0,
+          top: { base: "#d8c3a5", sombra: "#bba584", alt: null },
+          lineas: [
+              "Estoy entre el negro y el melange… ¿vos cuál elegirías?",
+              "Yo siempre miro la ficha antes de decidir: ahí se ve qué talles quedan.",
+              "Esa percha de «Próximamente» me tiene intrigado.",
+              "Cuando elijo, lo agrego a la bolsa y el pedido sale por WhatsApp. Re fácil."
+          ] }
+    ];
+    const npc = id => npcs.find(n => n.id === id);
 
     function enBolsa(p) { return !!p && enProbador.some(x => x.id === p.id); }
 
@@ -109,11 +133,20 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             estantes.push({ x, w, titulo: cat, slots: prods.map((p, i) => ({ x: Math.round(desde + i * PASO_PERCHA), producto: p })) });
             x += w + 30;
         });
+        /* Bruno camina solo entre las perchas con ropa */
+        const bruno = npc("bruno");
+        bruno.min = estantes[0].x + 6; bruno.max = x - 36;
+        bruno.x = bruno.objetivo = Math.round((bruno.min + bruno.max) / 2);
+        /* Probador apenas terminan las perchas con ropa */
+        probador = { x: x - 6, w: 72 };
+        x += 72 + 24;
         /* Percha vacía: lo que viene. No muestra prendas inventadas. */
         estantes.push({ x, w: 3 * PASO_PERCHA + 12, titulo: "Proximamente", slots: [], vacio: 3 });
-        x += 3 * PASO_PERCHA + 12 + 36;
-        probador = { x, w: 72 };
-        W = x + 72 + 34;
+        x += 3 * PASO_PERCHA + 12 + 30;
+        /* Rincón de café al fondo: sillón con Dami, mesita y sillón libre */
+        cafe = { x, w: 116, sillonNpc: x + 26, mesa: x + 58, sillonLibre: x + 90 };
+        x += 116;
+        W = x + 34;
     }
 
     /* ── Dibujo del escenario ── */
@@ -162,9 +195,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         }
     }
 
-    function flecha(x) {
+    function flecha(x, y = 33) {
         const b = sinMovimiento ? 0 : Math.round(Math.sin(reloj * 6));
-        r(x - 2, 33 + b, 5, 1, C.oscuro); r(x - 1, 34 + b, 3, 1, C.oscuro); r(x, 35 + b, 1, 1, C.oscuro);
+        r(x - 2, y + b, 5, 1, C.oscuro); r(x - 1, y + 1 + b, 3, 1, C.oscuro); r(x, y + 2 + b, 1, 1, C.oscuro);
     }
 
     function dibujarPercha(cx) {
@@ -296,14 +329,90 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
 
     function dibujarJugador() {
         const conTop = !!outfit.arriba;
+        const top = conTop ? colorDe(outfit.arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null };
+        const pant = outfit.abajo ? colorDe(outfit.abajo) : null;
+        if (sentado) {
+            dibujarSentado({ x: cafe.sillonLibre, s: ASIENTO, dir: -1, sexo, top, pant, taza: true });
+            return;
+        }
         dibujarPersona({
             x: jugador.x, y: jugador.y, dir: jugador.dir, sexo, anda: jugador.mueve, paso: jugador.paso,
-            top: conTop ? colorDe(outfit.arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null },
-            tipoTop: conTop ? tipoDe(outfit.arriba) : "remera",
-            pant: outfit.abajo ? colorDe(outfit.abajo) : null,
-            logo: conTop,
+            top, tipoTop: conTop ? tipoDe(outfit.arriba) : "remera", pant, logo: conTop,
             bolsa: enProbador.length > 0
         });
+    }
+
+    /* ── Rincón de café ── */
+    const ASIENTO = 104;   // altura del almohadón de los sillones
+    function espejo(x, dir) {
+        return {
+            r: (off, yy, w, h, c) => r(dir > 0 ? x + off : x - off - w, yy, w, h, c),
+            t: (off, yy, w, h, col) => tela(dir > 0 ? x + off : x - off - w, yy, w, h, col)
+        };
+    }
+    function dibujarSillon(x, dir) {
+        const R = espejo(x, dir).r, s = ASIENTO;
+        R(-13, s - 17, 8, 2, "#4a3224");
+        R(-12, s - 15, 6, 21, "#5d3f2d");
+        R(-12, s, 25, 7, "#5d3f2d");
+        R(-6, s - 1, 19, 3, "#7a5440");
+        R(11, s - 4, 3, 10, "#4a3224");
+        R(-10, s + 7, 2, 4, C.madera); R(9, s + 7, 2, 4, C.madera);
+    }
+    /* Persona sentada mirando hacia dir; o: { x, s, dir, sexo, top, pant, taza } */
+    function dibujarSentado(o) {
+        const { r: R, t: T } = espejo(o.x, o.dir), s = o.s, t = s - 12;
+        const pant = o.pant || { base: "#2b2b30", sombra: "#1d1d21", alt: null };
+        const fem = o.sexo === "femenino";
+        if (fem) R(-5, t - 10, 11, 13, C.pelo);
+        T(-6, t, 12, 11, o.top);
+        T(-2, s - 3, 12, 4, pant);
+        T(8, s + 1, 4, 8, pant);
+        R(8, s + 9, 6, 2, C.oscuro);
+        T(3, t + 1, 2, 6, o.top);
+        R(3, t + 6, 6, 2, o.top.base);
+        R(9, t + 6, 2, 2, C.piel);
+        if (o.taza) { R(9, t + 3, 3, 3, C.crema); R(9, t + 3, 3, 1, "#6b4a35"); }
+        R(-1, t - 1, 2, 1, C.piel);
+        R(-4, t - 7, 8, 6, C.piel);
+        if (fem) { R(-4, t - 9, 8, 2, C.pelo); R(-4, t - 7, 1, 2, C.pelo); R(1, t - 2, 3, 1, "#c98f78"); }
+        else { R(-4, t - 9, 8, 3, C.pelo); R(-4, t - 7, 1, 3, C.pelo); }
+        R(0, t - 5, 1, 1, C.oscuro); R(3, t - 5, 1, 1, C.oscuro);
+    }
+    function burbuja(x, y) {
+        r(x, y, 13, 7, "#fff"); r(x + 2, y + 7, 2, 2, "#fff");
+        r(x + 3, y + 3, 1, 1, C.oscuro); r(x + 6, y + 3, 1, 1, C.oscuro); r(x + 9, y + 3, 1, 1, C.oscuro);
+    }
+    function dibujarCafe() {
+        const c = cafe;
+        const tw = anchoTexto("Cafe");
+        r(c.x + c.w / 2 - tw / 2 - 4, 18, tw + 8, 9, C.oscuro);
+        texto("Cafe", Math.round(c.x + c.w / 2 - tw / 2), 20, C.crema);
+        /* Lámpara, estante y cafetera */
+        r(c.x + 58, 6, 1, 26, C.oscuro); r(c.x + 53, 32, 11, 4, C.beige); r(c.x + 55, 36, 7, 1, "#fff6d8");
+        r(c.x + 14, 58, 30, 2, C.madera);
+        r(c.x + 18, 42, 13, 16, C.oscuro); r(c.x + 20, 45, 9, 3, C.beige); r(c.x + 23, 52, 3, 4, C.crema);
+        r(c.x + 35, 54, 3, 4, C.crema); r(c.x + 39, 54, 3, 4, C.crema);
+        r(c.x + 80, 44, 20, 26, C.madera); r(c.x + 82, 46, 16, 22, "#c9b28f"); r(c.x + 85, 52, 10, 10, "#8a6a4a");
+        /* Alfombra */
+        r(c.x + 4, PISO, c.w - 8, 6, "#b89c78"); r(c.x + 6, PISO + 1, c.w - 12, 4, "#c9b28f");
+        /* Sillón con Dami, mesita y sillón libre */
+        dibujarSillon(c.sillonNpc, 1);
+        const dami = npc("dami");
+        dibujarSentado({ x: c.sillonNpc, s: ASIENTO, dir: 1, sexo: dami.sexo, top: dami.top, taza: true });
+        if (cerca && cerca.npc === dami) burbuja(c.sillonNpc + 2, ASIENTO - 34);
+        const m = c.mesa;
+        r(m - 9, 97, 19, 3, C.madera); r(m - 8, 97, 17, 1, C.maderaClara);
+        r(m - 1, 100, 3, 12, C.madera); r(m - 5, 111, 11, 2, C.madera);
+        r(m - 6, 94, 3, 3, C.crema); r(m + 4, 94, 3, 3, C.crema); r(m - 1, 93, 3, 4, "#6f7e58");
+        dibujarSillon(c.sillonLibre, -1);
+        if (cerca && cerca.tipo === "sillon") flecha(c.sillonLibre - 2, 80);
+    }
+    function dibujarBruno() {
+        const n = npc("bruno");
+        dibujarPersona({ x: n.x, y: n.y, dir: n.dir, sexo: n.sexo, anda: n.mueve, paso: n.paso,
+                         top: n.top, tipoTop: "remera", logo: false });
+        if (cerca && cerca.npc === n) burbuja(n.x + 3, n.y - 45);
     }
 
     /* ── Cámara y tamaño ── */
@@ -320,8 +429,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         dibujarSala();
         dibujarMostrador();
         estantes.forEach(dibujarEstante);
+        dibujarCafe();
         dibujarProbador(!!cambio);
-        dibujarJugador();
+        /* Personas de pie: la que está más adelante se dibuja encima */
+        const bruno = npc("bruno");
+        if (sentado || bruno.y <= jugador.y) { dibujarBruno(); dibujarJugador(); }
+        else { dibujarJugador(); dibujarBruno(); }
         if (cambio) {
             const p = probador, ancho = p.w - 8;
             let k = 1;
@@ -335,7 +448,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     /* ── Entrada ── */
     const teclas = new Set();
     const soltadas = new Set();   // se quitan después del próximo cuadro: un toque corto igual da un paso
-    const pad = { left: false, right: false, up: false, down: false };
+    const joy = { x: 0, y: 0 };   // joystick táctil: -1..1 en cada eje
     const MAPA = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right",
                    ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down" };
     function dialogoAbierto() { return document.querySelector(".haul-dialogo[open]"); }
@@ -348,12 +461,39 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     canvas.addEventListener("keyup", ev => { if (MAPA[ev.key]) soltadas.add(MAPA[ev.key]); });
     canvas.addEventListener("blur", () => { teclas.clear(); soltadas.clear(); });
 
-    document.querySelectorAll(".haul-pad-btn").forEach(btn => {
-        const dir = btn.dataset.dir;
-        const soltar = () => { pad[dir] = false; btn.classList.remove("activo"); };
-        btn.addEventListener("pointerdown", ev => { ev.preventDefault(); pad[dir] = true; destino = null; btn.classList.add("activo"); });
-        ["pointerup", "pointerleave", "pointercancel"].forEach(t => btn.addEventListener(t, soltar));
+    /* Joystick táctil */
+    const joyBase = document.getElementById("haul-joystick");
+    const joyPerilla = document.getElementById("haul-joystick-perilla");
+    let joyPuntero = null;
+    function soltarJoystick() {
+        joyPuntero = null; joy.x = 0; joy.y = 0;
+        joyPerilla.style.transform = "";
+        joyBase.classList.remove("activo");
+    }
+    function moverJoystick(ev) {
+        const rect = joyBase.getBoundingClientRect();
+        const radio = rect.width / 2 - 14;
+        let dx = ev.clientX - (rect.left + rect.width / 2);
+        let dy = ev.clientY - (rect.top + rect.height / 2);
+        const d = Math.hypot(dx, dy);
+        if (d > radio) { dx = dx / d * radio; dy = dy / d * radio; }
+        joyPerilla.style.transform = `translate(${dx}px, ${dy}px)`;
+        const k = Math.hypot(dx, dy) / radio;
+        /* zona muerta chica para que no camine solo */
+        joy.x = k < 0.2 ? 0 : dx / radio;
+        joy.y = k < 0.2 ? 0 : dy / radio;
+    }
+    joyBase.addEventListener("pointerdown", ev => {
+        ev.preventDefault();
+        joyPuntero = ev.pointerId;
+        try { joyBase.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura igual funciona */ }
+        joyBase.classList.add("activo");
+        destino = null;
+        moverJoystick(ev);
     });
+    joyBase.addEventListener("pointermove", ev => { if (ev.pointerId === joyPuntero) moverJoystick(ev); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(t =>
+        joyBase.addEventListener(t, ev => { if (ev.pointerId === joyPuntero) soltarJoystick(); }));
     document.getElementById("haul-accion").addEventListener("click", accionar);
 
     /* Tocar o hacer clic: caminar hasta ahí (y abrir si era una prenda o el probador) */
@@ -373,20 +513,36 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (!accion && wx >= mostrador.x && wx <= mostrador.x + mostrador.w && wy < PISO + 4) {
             accion = { tipo: "mostrador" }; tx = mostrador.x + 31; ty = 130;
         }
+        const bruno = npc("bruno");
+        if (!accion && Math.abs(wx - bruno.x) <= 9 && wy >= bruno.y - 36 && wy <= bruno.y + 2) {
+            accion = { tipo: "npc" }; tx = bruno.x + (jugador.x < bruno.x ? -14 : 14); ty = bruno.y;
+        }
+        if (!accion && Math.abs(wx - cafe.sillonNpc) <= 14 && wy >= 80 && wy < PISO + 6) {
+            accion = { tipo: "npc" }; tx = cafe.sillonNpc + 16; ty = 126;
+        }
+        if (!accion && Math.abs(wx - cafe.sillonLibre) <= 14 && wy >= 80 && wy < PISO + 6) {
+            accion = { tipo: "sillon" }; tx = cafe.sillonLibre; ty = 126;
+        }
         destino = { x: tx, y: ty, accion };
     });
 
     /* ── Lógica ── */
     function actualizar(dt) {
         reloj += dt;
+        actualizarBruno(dt);
         if (cambio) { avanzarCambio(dt); return; }
         let dx = 0, dy = 0;
-        if (teclas.has("left") || pad.left) dx -= 1;
-        if (teclas.has("right") || pad.right) dx += 1;
-        if (teclas.has("up") || pad.up) dy -= 1;
-        if (teclas.has("down") || pad.down) dy += 1;
+        if (teclas.has("left")) dx -= 1;
+        if (teclas.has("right")) dx += 1;
+        if (teclas.has("up")) dy -= 1;
+        if (teclas.has("down")) dy += 1;
+        dx += joy.x; dy += joy.y;
         soltadas.forEach(k => teclas.delete(k));
         soltadas.clear();
+        if (sentado) {
+            if (!dx && !dy && !destino) { calcularCerca(); return; }
+            levantarse();
+        }
         if (!dx && !dy && destino) {
             const ddx = destino.x - jugador.x, ddy = destino.y - jugador.y;
             const d = Math.hypot(ddx, ddy);
@@ -398,7 +554,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         const vel = 72;
         jugador.mueve = !!(dx || dy);
         if (jugador.mueve) {
-            const n = Math.hypot(dx, dy) || 1;
+            const n = Math.max(1, Math.hypot(dx, dy));   // el joystick permite caminar despacio
             jugador.x = Math.max(8, Math.min(W - 8, jugador.x + dx / n * vel * dt));
             jugador.y = Math.max(Y_MIN, Math.min(Y_MAX, jugador.y + dy / n * vel * 0.7 * dt));
             if (dx) jugador.dir = dx > 0 ? 1 : -1;
@@ -423,7 +579,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     }
     function calcularCerca() {
         cerca = null;
-        if (jugador.y <= 146) {
+        if (sentado) cerca = { tipo: "levantarse" };
+        const bruno = npc("bruno");
+        if (!cerca && Math.abs(jugador.x - bruno.x) < 18 && Math.abs(jugador.y - bruno.y) < 12) cerca = { tipo: "npc", npc: bruno };
+        if (!cerca && jugador.y <= 140 && Math.abs(jugador.x - (cafe.sillonNpc + 10)) < 14) cerca = { tipo: "npc", npc: npc("dami") };
+        if (!cerca && jugador.y <= 140 && Math.abs(jugador.x - cafe.sillonLibre) < 12) cerca = { tipo: "sillon" };
+        if (!cerca && jugador.y <= 146) {
             let mejor = 13;
             estantes.forEach(e => e.slots.forEach(s => {
                 const d = Math.abs(jugador.x - s.x);
@@ -434,7 +595,8 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         }
         if (!cerca && jugador.x > probador.x + 8 && jugador.x < probador.x + probador.w - 8) cerca = { tipo: "probador" };
         const btn = document.getElementById("haul-accion");
-        const ACCION = { prenda: "Ver", devolver: "Devolver", probador: "Probar", mostrador: "Hablar" };
+        const ACCION = { prenda: "Ver", devolver: "Devolver", probador: "Probar", mostrador: "Hablar",
+                         npc: "Hablar", sillon: "Sentarse", levantarse: "Pararse" };
         const tecla = t => esTactil ? `tocá «${t}»` : "presioná E";
         if (!cerca) {
             btn.disabled = true; btn.textContent = "Ver";
@@ -449,6 +611,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             avisar(`Percha de «${cerca.slot.producto.nombre}» — ${tecla("Devolver")} para colgarla de nuevo.`);
         } else if (cerca.tipo === "mostrador") {
             avisar(`Vendedora — ${tecla("Hablar")} para hablar.`);
+        } else if (cerca.tipo === "npc") {
+            avisar(`${cerca.npc.nombre} — ${tecla("Hablar")} para hablar.`);
+        } else if (cerca.tipo === "sillon") {
+            avisar(`Sillón libre — ${tecla("Sentarse")} para tomar un café.`);
+        } else if (cerca.tipo === "levantarse") {
+            avisar(`Estás tomando un café. Movete o ${esTactil ? "tocá «Pararse»" : "presioná E"} para levantarte.`);
         } else {
             avisar(`Probador — ${tecla("Probar")} para entrar.`);
         }
@@ -457,11 +625,49 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     function accionar() {
         if (!cerca || cambio || dialogoAbierto()) return;
         teclas.clear();
-        Object.keys(pad).forEach(k => { pad[k] = false; });
+        soltarJoystick();
         if (cerca.tipo === "prenda") abrirPrenda(cerca.slot.producto);
         else if (cerca.tipo === "devolver") devolver(cerca.slot.producto);
+        else if (cerca.tipo === "npc") hablar(cerca.npc);
+        else if (cerca.tipo === "sillon") sentarse();
+        else if (cerca.tipo === "levantarse") levantarse();
         else if (cerca.tipo === "mostrador") avisarFijo("Vendedora: ¡Hola! Te damos la bienvenida a Benev. Mirá las perchas, llevá lo que quieras al probador y, cuando elijas tu talle, el pedido se hace por WhatsApp desde la bolsa.");
         else abrirProbador();
+    }
+
+    function hablar(n) {
+        avisarFijo(`${n.nombre}: ${n.lineas[n.linea]}`);
+        n.linea = (n.linea + 1) % n.lineas.length;
+    }
+    function sentarse() {
+        sentado = true; destino = null;
+        jugador.mueve = false;
+        avisarFijo("Te sentaste a tomar un café. Movete para levantarte.");
+    }
+    function levantarse() {
+        sentado = false;
+        jugador.x = cafe.sillonLibre - 4; jugador.y = 126; jugador.dir = -1;
+        avisoFijoHasta = 0;
+    }
+
+    /* Bruno recorre las perchas: camina, se detiene a mirar y sigue. Si te acercás, se frena y te mira. */
+    function actualizarBruno(dt) {
+        const n = npc("bruno");
+        if (!cargado) return;
+        if (cerca && cerca.npc === n) { n.mueve = false; n.dir = jugador.x < n.x ? -1 : 1; return; }
+        if (n.pausa > 0) { n.pausa -= dt; n.mueve = false; return; }
+        const d = n.objetivo - n.x;
+        if (Math.abs(d) < 1) {
+            n.pausa = 1.5 + Math.random() * 3;
+            n.objetivo = Math.round(n.min + Math.random() * (n.max - n.min));
+            n.mueve = false;
+            return;
+        }
+        n.mueve = true;
+        n.dir = d > 0 ? 1 : -1;
+        n.x += n.dir * Math.min(Math.abs(d), 22 * dt);
+        n.t += dt;
+        if (n.t > 0.2) { n.t = 0; n.paso = 1 - n.paso; }
     }
 
     /* Colgar de nuevo una prenda que estaba en la bolsa (si la tenía puesta, se la saca) */

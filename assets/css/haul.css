@@ -52,17 +52,22 @@
   .haul-ayuda-tactil{ display:inline; }
   .haul-ayuda-teclado{ display:none; }
 }
-.haul-pad{ display:grid; grid-template:repeat(3,44px)/repeat(3,44px); gap:2px; }
-.haul-pad-btn{
-  border:0; border-radius:6px;
-  background:#f3ece2; color:#1b1712;
-  font-size:.9rem; line-height:1;
+/* Joystick: se arrastra la perilla en cualquier dirección */
+.haul-joystick{
+  position:relative;
+  width:124px; height:124px; border-radius:50%;
+  background:rgba(243,236,226,.12);
+  border:2px solid rgba(243,236,226,.35);
+  touch-action:none;
 }
-.haul-pad-btn.activo{ background:#d8c3a5; }
-.haul-pad-up{ grid-area:1/2; }
-.haul-pad-left{ grid-area:2/1; }
-.haul-pad-right{ grid-area:2/3; }
-.haul-pad-down{ grid-area:3/2; }
+.haul-joystick-perilla{
+  position:absolute; left:50%; top:50%;
+  width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%;
+  background:#f3ece2;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+.haul-joystick.activo .haul-joystick-perilla{ background:#d8c3a5; }
 .haul-accion{
   width:76px; height:76px; border-radius:50%;
   border:0; background:#d8c3a5; color:#1b1712;
