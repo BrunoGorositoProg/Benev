@@ -57,11 +57,23 @@
         <button type="button" class="haul-sexo" data-sexo="masculino" aria-pressed="true">Masculino</button>
       </div>
 
+      <!-- F7-T4: tienda compartida (otras personas en vivo, sin nombre ni chat; no se guarda nada) -->
+      <div class="haul-compartida">
+        <label class="haul-compartida-check">
+          <input type="checkbox" id="haul-compartida" checked>
+          Ver a otras personas en la tienda
+        </label>
+        <span class="haul-compartida-estado" id="haul-compartida-estado" aria-live="polite"></span>
+        <p class="haul-compartida-nota">Si está activado, las demás personas también te ven a vos, sin nombre. No se guarda nada.</p>
+      </div>
+
       <div class="haul-juego" id="haul-juego">
         <canvas id="haul-canvas" class="haul-canvas" tabindex="0"
           aria-label="Tienda Benev en pixel art. Movete con las flechas o WASD y presioná E para ver una prenda o entrar al probador."></canvas>
 
         <div class="haul-cargando" id="haul-cargando" role="status">Abriendo la tienda…</div>
+        <!-- Globo de diálogo arriba de quien habla (texto real, no pixelado) -->
+        <div class="haul-globo" id="haul-globo" role="status" aria-live="polite" hidden></div>
 
       </div>
 

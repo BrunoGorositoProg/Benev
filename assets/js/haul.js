@@ -118,7 +118,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
 
     function enBolsa(p) { return !!p && enProbador.some(x => x.id === p.id); }
 
+    let todosProductos = [];
     function armarMundo(lista) {
+        todosProductos = lista;
         const porCategoria = new Map();
         lista.forEach(p => {
             const cat = p.categoria || "Prendas";
@@ -187,7 +189,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         r(m.x + 6, 89, m.w - 12, 1, C.maderaClara);
         const tw = anchoTexto("Benev");
         texto("Benev", Math.round(m.x + m.w / 2 - tw / 2), 95, C.crema);
-        if (cerca && cerca.tipo === "mostrador") {
+        if (cerca && cerca.tipo === "mostrador" && !(globo && globo.quien === "vendedora")) {
             const bx = vx + 6;
             r(bx, 48, anchoTexto("Hola") + 5, 9, "#fff");
             r(bx + 2, 57, 2, 2, "#fff");
@@ -400,19 +402,26 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         dibujarSillon(c.sillonNpc, 1);
         const dami = npc("dami");
         dibujarSentado({ x: c.sillonNpc, s: ASIENTO, dir: 1, sexo: dami.sexo, top: dami.top, taza: true });
-        if (cerca && cerca.npc === dami) burbuja(c.sillonNpc + 2, ASIENTO - 34);
+        if (cerca && cerca.npc === dami && !(globo && globo.quien === dami)) burbuja(c.sillonNpc + 2, ASIENTO - 34);
         const m = c.mesa;
         r(m - 9, 97, 19, 3, C.madera); r(m - 8, 97, 17, 1, C.maderaClara);
         r(m - 1, 100, 3, 12, C.madera); r(m - 5, 111, 11, 2, C.madera);
         r(m - 6, 94, 3, 3, C.crema); r(m + 4, 94, 3, 3, C.crema); r(m - 1, 93, 3, 4, "#6f7e58");
         dibujarSillon(c.sillonLibre, -1);
+        const visitaSentada = Compartida.sentada();
+        if (visitaSentada && !sentado) {
+            ctx.globalAlpha = 0.85;
+            dibujarSentado({ x: c.sillonLibre, s: ASIENTO, dir: -1, sexo: visitaSentada.sexo,
+                             top: visitaSentada.top, pant: visitaSentada.pant, taza: true });
+            ctx.globalAlpha = 1;
+        }
         if (cerca && cerca.tipo === "sillon") flecha(c.sillonLibre - 2, 80);
     }
     function dibujarBruno() {
         const n = npc("bruno");
         dibujarPersona({ x: n.x, y: n.y, dir: n.dir, sexo: n.sexo, anda: n.mueve, paso: n.paso,
                          top: n.top, tipoTop: "remera", logo: false });
-        if (cerca && cerca.npc === n) burbuja(n.x + 3, n.y - 45);
+        if (cerca && cerca.npc === n && !(globo && globo.quien === n)) burbuja(n.x + 3, n.y - 45);
     }
 
     /* ── Cámara y tamaño ── */
@@ -433,8 +442,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         dibujarProbador(!!cambio);
         /* Personas de pie: la que está más adelante se dibuja encima */
         const bruno = npc("bruno");
-        if (sentado || bruno.y <= jugador.y) { dibujarBruno(); dibujarJugador(); }
-        else { dibujarJugador(); dibujarBruno(); }
+        const parados = [{ y: bruno.y, f: dibujarBruno }, { y: sentado ? 0 : jugador.y + 0.01, f: dibujarJugador }];
+        Compartida.visibles().forEach(o => { if (!o.sentado) parados.push({ y: o.y, f: () => dibujarVisita(o) }); });
+        parados.sort((a, b) => a.y - b.y).forEach(p => p.f());
         if (cambio) {
             const p = probador, ancho = p.w - 8;
             let k = 1;
@@ -443,6 +453,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             dibujarCortina(Math.max(14, Math.round(14 + (ancho - 14) * k)), PISO + 16);
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ubicarGlobo();
     }
 
     /* ── Entrada ── */
@@ -631,15 +642,45 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         else if (cerca.tipo === "npc") hablar(cerca.npc);
         else if (cerca.tipo === "sillon") sentarse();
         else if (cerca.tipo === "levantarse") levantarse();
-        else if (cerca.tipo === "mostrador") avisarFijo("Vendedora: ¡Hola! Te damos la bienvenida a Benev. Mirá las perchas, llevá lo que quieras al probador y, cuando elijas tu talle, el pedido se hace por WhatsApp desde la bolsa.");
+        else if (cerca.tipo === "mostrador") decir("vendedora", "Vendedora", () => ({ x: mostrador.x + 31, y: 58 }), "¡Hola! Te damos la bienvenida a Benev. Mirá las perchas, llevá lo que quieras al probador y, cuando elijas tu talle, el pedido se hace por WhatsApp desde la bolsa.");
         else abrirProbador();
     }
 
+    /* Globo de diálogo: una sola conversación a la vez, arriba de quien habla */
+    const globoEl = document.getElementById("haul-globo");
+    let globo = null;   // { quien, ancla(), hasta }
+    function decir(quien, nombre, ancla, texto) {
+        globo = { quien, ancla, hasta: reloj + Math.max(4, texto.length / 14) };
+        globoEl.textContent = "";
+        const n = document.createElement("strong");
+        n.textContent = nombre;
+        globoEl.append(n, document.createTextNode(texto));
+        globoEl.hidden = false;
+        avisarFijo(`Hablando con ${nombre}.`);
+        ubicarGlobo();
+    }
+    function ubicarGlobo() {
+        if (!globo) return;
+        const a = globo.ancla();
+        if (reloj > globo.hasta || Math.abs(jugador.x - a.x) > 70 || cambio) {
+            globo = null; globoEl.hidden = true; return;
+        }
+        const w = canvas.clientWidth, h = canvas.clientHeight, bw = globoEl.offsetWidth;
+        const x = (a.x - camX) / VW * w;
+        const left = Math.max(bw / 2 + 4, Math.min(w - bw / 2 - 4, x));
+        globoEl.style.left = left + "px";
+        globoEl.style.top = Math.max(globoEl.offsetHeight + 4, a.y / VH * h) + "px";
+        /* la colita sigue apuntando a quien habla aunque el globo se corra para no salirse */
+        globoEl.style.setProperty("--cola", Math.max(12, Math.min(bw - 12, bw / 2 + (x - left))) + "px");
+    }
+
     function hablar(n) {
-        avisarFijo(`${n.nombre}: ${n.lineas[n.linea]}`);
+        const ancla = n.sentada ? () => ({ x: cafe.sillonNpc, y: ASIENTO - 26 }) : () => ({ x: n.x, y: n.y - 38 });
+        decir(n, n.nombre, ancla, n.lineas[n.linea]);
         n.linea = (n.linea + 1) % n.lineas.length;
     }
     function sentarse() {
+        if (Compartida.sentada()) { avisarFijo("El sillón está ocupado por otra persona. Probá en un ratito."); return; }
         sentado = true; destino = null;
         jugador.mueve = false;
         avisarFijo("Te sentaste a tomar un café. Movete para levantarte.");
@@ -654,7 +695,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     function actualizarBruno(dt) {
         const n = npc("bruno");
         if (!cargado) return;
-        if (cerca && cerca.npc === n) { n.mueve = false; n.dir = jugador.x < n.x ? -1 : 1; return; }
+        if ((cerca && cerca.npc === n) || (globo && globo.quien === n)) { n.mueve = false; n.dir = jugador.x < n.x ? -1 : 1; return; }
         if (n.pausa > 0) { n.pausa -= dt; n.mueve = false; return; }
         const d = n.objetivo - n.x;
         if (Math.abs(d) < 1) {
@@ -821,6 +862,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
         ultimo = t;
         actualizar(dt);
+        Compartida.tick(dt);
         render();
         requestAnimationFrame(bucle);
     }
@@ -843,7 +885,146 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         cargando.hidden = true;
         cargado = true;
         calcularCerca();
+        Compartida.iniciar();
         requestAnimationFrame(bucle);
+    }
+
+    /*==================================
+    TIENDA COMPARTIDA (F7-T4)
+    Canal en vivo de Supabase Realtime (broadcast + presence): cada visita
+    comparte solo posición, personaje, prendas puestas (por id del catálogo)
+    y si lleva bolsa. Sin nombres, sin chat y sin guardar nada en la base.
+    Lo recibido se valida: las prendas se buscan en el catálogo local.
+    ==================================*/
+    const Compartida = (function () {
+        const PREF = "benev-haul-compartida";
+        const MAX_VISIBLES = 20;
+        const miId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2);
+        const remotos = new Map();          // id → estado
+        let canal = null, conectado = false, acumulado = 0, desdeEnvio = 99, ultimoEnviado = "";
+        const check = document.getElementById("haul-compartida");
+        const estadoEl = document.getElementById("haul-compartida-estado");
+
+        function estado(t) { if (estadoEl.textContent !== t) estadoEl.textContent = t; }
+        function contar() {
+            if (!conectado) return;
+            const n = remotos.size;
+            estado(n === 0 ? "Por ahora no hay nadie más en la tienda." :
+                   n === 1 ? "Hay 1 persona más recorriendo la tienda." :
+                             `Hay ${n} personas más recorriendo la tienda.`);
+        }
+        function producto(id) { return todosProductos.find(p => p.id === id) || null; }
+        function numero(v, min, max) { return typeof v === "number" && isFinite(v) ? Math.max(min, Math.min(max, v)) : null; }
+
+        function recibir(p) {
+            if (!p || typeof p.id !== "string" || p.id.length > 64 || p.id === miId) return;
+            const x = numero(p.x, 0, W), y = numero(p.y, Y_MIN, Y_MAX);
+            if (x === null || y === null) return;
+            const arriba = producto(p.a), abajo = producto(p.b);
+            let o = remotos.get(p.id);
+            if (!o) { o = { x, y, paso: 0, t: 0 }; remotos.set(p.id, o); contar(); }
+            o.tx = x; o.ty = y;
+            o.dir = p.dir === -1 ? -1 : 1;
+            o.sexo = p.s === "femenino" ? "femenino" : "masculino";
+            o.sentado = p.sentado === true;
+            o.bolsa = p.bolsa === true;
+            o.top = arriba ? colorDe(arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null };
+            o.tipoTop = arriba ? tipoDe(arriba) : "remera";
+            o.logo = !!arriba;
+            o.pant = abajo ? colorDe(abajo) : null;
+            o.ultimo = performance.now();
+        }
+
+        function datosLocales() {
+            return {
+                id: miId, x: Math.round(jugador.x), y: Math.round(jugador.y), dir: jugador.dir,
+                s: sexo, sentado,
+                a: outfit.arriba ? outfit.arriba.id : null, b: outfit.abajo ? outfit.abajo.id : null,
+                bolsa: enProbador.length > 0
+            };
+        }
+        function enviar(forzar) {
+            if (!conectado || (document.hidden && !forzar)) return;   // en segundo plano solo responde a quien entra
+            const d = datosLocales(), json = JSON.stringify(d);
+            if (!forzar && json === ultimoEnviado && desdeEnvio < 4) return;
+            ultimoEnviado = json; desdeEnvio = 0;
+            canal.send({ type: "broadcast", event: "pos", payload: d });
+        }
+
+        function conectar() {
+            if (canal || typeof supabaseClient === "undefined") return;
+            estado("Conectando…");
+            canal = supabaseClient.channel("haul-benev", {
+                config: { broadcast: { self: false, ack: false }, presence: { key: miId } }
+            });
+            canal
+                .on("broadcast", { event: "pos" }, ({ payload }) => recibir(payload))
+                .on("presence", { event: "join" }, ({ key }) => { if (key !== miId) enviar(true); })
+                .on("presence", { event: "leave" }, ({ key }) => { remotos.delete(key); contar(); })
+                .subscribe(async status => {
+                    if (status === "SUBSCRIBED") {
+                        conectado = true;
+                        try { await canal.track({ en: Date.now() }); } catch (e) { /* sin presencia igual se ven por posición */ }
+                        contar();
+                        enviar(true);
+                    } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                        conectado = false;
+                        estado("No pudimos conectar la tienda compartida. Reintentando…");
+                    } else if (status === "CLOSED") {
+                        conectado = false;
+                    }
+                });
+        }
+        function desconectar() {
+            if (canal) supabaseClient.removeChannel(canal);
+            canal = null; conectado = false; remotos.clear();
+            estado("Tienda compartida apagada.");
+        }
+
+        let activa = true;
+        try { activa = localStorage.getItem(PREF) !== "0"; } catch (e) { /* sin almacenamiento: queda activada */ }
+        check.checked = activa;
+        check.addEventListener("change", () => {
+            activa = check.checked;
+            try { localStorage.setItem(PREF, activa ? "1" : "0"); } catch (e) { /* nada */ }
+            if (activa) conectar(); else desconectar();
+        });
+        window.addEventListener("pagehide", () => { if (canal) supabaseClient.removeChannel(canal); });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) enviar(true); });
+
+        return {
+            iniciar() { if (activa) conectar(); else estado("Tienda compartida apagada."); },
+            tick(dt) {
+                if (!conectado) return;
+                acumulado += dt; desdeEnvio += dt;
+                if (acumulado >= 0.25) { acumulado = 0; enviar(false); }   // hasta 4 envíos por segundo, solo si cambió algo
+                const ahora = performance.now();
+                remotos.forEach((o, id) => {
+                    if (ahora - o.ultimo > 15000) { remotos.delete(id); contar(); return; }
+                    const dx = o.tx - o.x, dy = o.ty - o.y;
+                    const k = Math.min(1, dt * 10);
+                    o.x += dx * k; o.y += dy * k;
+                    o.mueve = Math.hypot(dx, dy) > 0.6;
+                    o.t += dt;
+                    if (o.mueve && o.t > 0.16) { o.t = 0; o.paso = 1 - o.paso; }
+                });
+            },
+            visibles() {
+                if (!conectado) return [];
+                return [...remotos.values()]
+                    .sort((a, b) => Math.abs(a.x - jugador.x) - Math.abs(b.x - jugador.x))
+                    .slice(0, MAX_VISIBLES);
+            },
+            sentada() { return this.visibles().find(o => o.sentado) || null; }
+        };
+    })();
+
+    /* Otra persona: un poco translúcida, para distinguirla de tu personaje */
+    function dibujarVisita(o) {
+        ctx.globalAlpha = 0.8;
+        dibujarPersona({ x: o.x, y: o.y, dir: o.dir, sexo: o.sexo, anda: o.mueve, paso: o.paso,
+                         top: o.top, tipoTop: o.tipoTop, pant: o.pant, logo: o.logo, bolsa: o.bolsa });
+        ctx.globalAlpha = 1;
     }
 
     /* Selector de personaje */
