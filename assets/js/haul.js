@@ -703,6 +703,8 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     /* Tocar o hacer clic: caminar hasta ahí (y abrir si era una prenda o el probador) */
     canvas.addEventListener("pointerdown", ev => {
         if (!cargado || cambio) return;
+        /* En celular y tablet se camina solo con el joystick: tocar la sala movía al personaje sin querer */
+        if (ev.pointerType !== "mouse") return;
         canvas.focus({ preventScroll: true });
         const rect = canvas.getBoundingClientRect();
         const wx = (ev.clientX - rect.left) / rect.width * VW + camX;
