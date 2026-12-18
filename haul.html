@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haul | Benev</title>
+  <link rel="canonical" href="https://benevoficial.vercel.app/haul.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Benev">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Haul | Benev">
+  <meta property="og:description" content="Recorré la tienda Benev en pixel art, mirá cada prenda y probátela en el probador.">
+  <meta property="og:url" content="https://benevoficial.vercel.app/haul.html">
+  <meta property="og:image" content="https://benevoficial.vercel.app/assets/img/og/benev-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="description" content="Recorré la tienda Benev en pixel art, mirá cada prenda y probátela en el probador.">
+  <meta name="theme-color" content="#0e0e0e">
+  <link rel="icon" href="assets/img/icons/favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Outfit:wght@300;400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Outfit:wght@300;400;500;600;700&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/cart.css">
+  <link rel="stylesheet" href="assets/css/haul.css">
+  <link rel="stylesheet" href="assets/css/animation.css">
+  <link rel="stylesheet" href="assets/css/icons.css">
+  <!-- Estadísticas de visitas (no altera el orden de scripts del body) -->
+  <script src="assets/js/analytics.js" async></script>
+</head>
+
+<body data-page="haul">
+
+  <div id="navbar"></div>
+
+  <!-- Haul (F7-T1): tienda en pixel art. Las prendas salen del catálogo real;
+       el pixel art es solo ambientación: cada prenda se muestra con su foto real. -->
+  <main class="haul-page">
+    <div class="container">
+
+      <header class="haul-cabecera">
+        <span class="label">Benev</span>
+        <h1>Haul</h1>
+        <p>Recorré la tienda, acercate a una prenda para verla y llevala al probador.</p>
+      </header>
+
+      <div class="haul-personaje" role="group" aria-labelledby="haul-personaje-label">
+        <span class="haul-paso" id="haul-personaje-label">Personaje</span>
+        <button type="button" class="haul-sexo" data-sexo="femenino" aria-pressed="false">Femenino</button>
+        <button type="button" class="haul-sexo" data-sexo="masculino" aria-pressed="true">Masculino</button>
+      </div>
+
+      <div class="haul-juego" id="haul-juego">
+        <canvas id="haul-canvas" class="haul-canvas" tabindex="0"
+          aria-label="Tienda Benev en pixel art. Movete con las flechas o WASD y presioná E para ver una prenda o entrar al probador."></canvas>
+
+        <div class="haul-cargando" id="haul-cargando" role="status">Abriendo la tienda…</div>
+
+      </div>
+
+      <!-- Controles táctiles (solo en pantallas táctiles), debajo de la sala -->
+      <div class="haul-controles">
+        <div class="haul-pad" aria-hidden="true">
+          <button type="button" class="haul-pad-btn haul-pad-up" data-dir="up" tabindex="-1">▲</button>
+          <button type="button" class="haul-pad-btn haul-pad-left" data-dir="left" tabindex="-1">◀</button>
+          <button type="button" class="haul-pad-btn haul-pad-right" data-dir="right" tabindex="-1">▶</button>
+          <button type="button" class="haul-pad-btn haul-pad-down" data-dir="down" tabindex="-1">▼</button>
+        </div>
+        <button type="button" class="haul-accion" id="haul-accion" disabled>Ver</button>
+      </div>
+
+      <p class="haul-aviso" id="haul-aviso" aria-live="polite">Acercate a una percha.</p>
+
+      <p class="haul-ayuda">
+        <span class="haul-ayuda-teclado"><span class="haul-tecla">←↑→↓</span> o <span class="haul-tecla">WASD</span> para caminar ·
+        <span class="haul-tecla">E</span> para ver o probar · También podés hacer clic donde quieras ir ·</span>
+        <span class="haul-ayuda-tactil">Tocá donde quieras ir o usá las flechas · «Ver» para mirar una prenda ·</span>
+        <a href="shop.html">Ver como lista</a>
+      </p>
+    </div>
+  </main>
+
+  <!-- Ficha rápida de la prenda (foto real + datos de Supabase) -->
+  <dialog class="haul-dialogo" id="haul-prenda" aria-labelledby="haul-prenda-nombre">
+    <button type="button" class="haul-cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <div class="haul-prenda">
+      <img id="haul-prenda-foto" class="haul-prenda-foto" alt="" width="600" height="750">
+      <div class="haul-prenda-info">
+        <h2 id="haul-prenda-nombre"></h2>
+        <p class="haul-prenda-precio" id="haul-prenda-precio"></p>
+        <p class="haul-prenda-color" id="haul-prenda-color"></p>
+        <span class="haul-paso" id="haul-talles-label">Talle</span>
+        <div class="haul-talles" id="haul-talles" role="group" aria-labelledby="haul-talles-label"></div>
+        <p class="haul-msg" id="haul-prenda-msg" role="status"></p>
+        <div class="haul-botones">
+          <button type="button" class="btn-primary" id="haul-agregar">Agregar a la bolsa</button>
+          <button type="button" class="btn-outline" id="haul-llevar">Llevar al probador</button>
+          <a class="haul-link" id="haul-ficha" href="shop.html">Ver ficha completa</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Probador -->
+  <dialog class="haul-dialogo" id="haul-probador" aria-labelledby="haul-probador-titulo">
+    <button type="button" class="haul-cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <h2 id="haul-probador-titulo">Probador</h2>
+    <p class="haul-probador-texto" id="haul-probador-texto"></p>
+    <div class="haul-probador-lista" id="haul-probador-lista"></div>
+  </dialog>
+
+  <div id="footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="components/navbar.js"></script>
+  <script src="components/footer.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/haul.js"></script>
+</body>
+
+</html>

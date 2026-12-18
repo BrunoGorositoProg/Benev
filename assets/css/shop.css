@@ -222,3 +222,7 @@
 
 /* F5-T6: mientras cargan las tarjetas, reservar lugar para que el footer no salte */
 #shop-products:empty{ min-height:100vh; }
+
+/* F7-T1: acceso al Haul */
+.shop-haul{ margin-top:14px; font-size:var(--fs-sm); color:var(--color-text-light); }
+.shop-haul a{ color:var(--color-text); font-weight:var(--fw-medium); text-decoration:underline; text-underline-offset:3px; }

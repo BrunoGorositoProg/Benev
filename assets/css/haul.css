@@ -1,0 +1,159 @@
+/* ============================================================
+   HAUL (prototipo): tienda en pixel art
+   ============================================================ */
+.haul-page{ padding:150px 0 var(--space-lg); }
+.haul-cabecera{ max-width:680px; margin-bottom:28px; }
+.haul-cabecera h1{
+  font-family:var(--font-serif);
+  font-weight:var(--fw-regular);
+  font-size:clamp(2.8rem,7vw,4.6rem);
+  line-height:1;
+  margin:12px 0 14px;
+}
+.haul-cabecera p{ color:var(--color-text-light); line-height:1.7; }
+
+.haul-juego{
+  position:relative;
+  background:#1b1712;
+  border:1px solid var(--color-border);
+  overflow:hidden;
+  touch-action:manipulation;   /* tocar camina; deslizar sigue moviendo la página */
+  user-select:none;
+  -webkit-user-select:none;
+}
+.haul-canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  outline:none;
+}
+.haul-canvas:focus-visible{ box-shadow:inset 0 0 0 3px #d8c3a5; }
+
+.haul-cargando{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  color:#f3ece2; font-size:var(--fs-sm); letter-spacing:.15em; text-transform:uppercase;
+  background:#1b1712;
+}
+.haul-cargando[hidden]{ display:none; }
+
+/* Controles táctiles: solo en pantallas táctiles, en una barra debajo de la sala */
+.haul-controles, .haul-ayuda-tactil{ display:none; }
+@media (hover:none) and (pointer:coarse){
+  .haul-controles{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px;
+    background:#1b1712;
+    border:1px solid var(--color-border); border-top:0;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .haul-ayuda-tactil{ display:inline; }
+  .haul-ayuda-teclado{ display:none; }
+}
+.haul-pad{ display:grid; grid-template:repeat(3,44px)/repeat(3,44px); gap:2px; }
+.haul-pad-btn{
+  border:0; border-radius:6px;
+  background:#f3ece2; color:#1b1712;
+  font-size:.9rem; line-height:1;
+}
+.haul-pad-btn.activo{ background:#d8c3a5; }
+.haul-pad-up{ grid-area:1/2; }
+.haul-pad-left{ grid-area:2/1; }
+.haul-pad-right{ grid-area:2/3; }
+.haul-pad-down{ grid-area:3/2; }
+.haul-accion{
+  width:76px; height:76px; border-radius:50%;
+  border:0; background:#d8c3a5; color:#1b1712;
+  font-weight:var(--fw-semibold); font-size:var(--fs-base);
+}
+.haul-accion:disabled{ opacity:.4; }
+
+.haul-aviso{ margin-top:14px; font-weight:var(--fw-medium); min-height:1.5em; }
+.haul-ayuda{ margin-top:6px; color:var(--color-text-light); font-size:var(--fs-sm); line-height:1.9; }
+.haul-ayuda a{ text-decoration:underline; text-underline-offset:3px; }
+.haul-tecla{
+  display:inline-block; padding:0 6px;
+  border:1px solid var(--color-border); border-radius:var(--radius-sm);
+  font-size:var(--fs-xs); font-weight:var(--fw-semibold);
+}
+
+/* Diálogos */
+.haul-dialogo{
+  width:min(760px, calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  margin:auto;
+  overflow:auto;
+  padding:28px;
+  border:0;
+  background:#fff; color:var(--color-text);
+  box-shadow:var(--shadow-lg);
+}
+.haul-dialogo::backdrop{ background:rgba(14,12,10,.6); }
+.haul-cerrar{
+  position:absolute; top:8px; right:12px;
+  border:0; background:none; font-size:1.8rem; line-height:1; cursor:pointer;
+}
+.haul-prenda{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:28px; }
+.haul-prenda-foto{
+  width:100%; height:auto; aspect-ratio:4/5; object-fit:cover;
+  background:var(--color-gray-light);
+}
+.haul-prenda-info h2{
+  font-family:var(--font-serif); font-weight:var(--fw-regular);
+  font-size:clamp(1.8rem,4vw,2.4rem); line-height:1.05; margin:6px 0 10px;
+}
+.haul-prenda-precio{ font-size:var(--fs-lg); font-weight:var(--fw-medium); }
+.haul-prenda-color{ color:var(--color-text-light); margin:4px 0 20px; }
+.haul-paso{
+  display:block; margin-bottom:10px;
+  font-size:var(--fs-xs); font-weight:var(--fw-semibold);
+  letter-spacing:.2em; text-transform:uppercase;
+}
+.haul-talles{ display:flex; gap:8px; flex-wrap:wrap; }
+.haul-talle{
+  min-width:46px; padding:9px 10px;
+  border:1px solid var(--color-border); background:#fff;
+  font-size:var(--fs-sm); cursor:pointer;
+}
+.haul-talle[aria-pressed="true"]{ background:var(--color-navy); color:#fff; border-color:var(--color-navy); }
+.haul-talle:disabled{ color:#aaa; text-decoration:line-through; cursor:not-allowed; }
+.haul-msg{ min-height:1.4em; margin:12px 0; font-size:var(--fs-sm); color:var(--color-text-light); }
+.haul-botones{ display:flex; flex-direction:column; gap:10px; align-items:stretch; }
+.haul-botones .btn-primary, .haul-botones .btn-outline{ width:100%; justify-content:center; }
+.haul-link{ text-align:center; font-size:var(--fs-sm); text-decoration:underline; text-underline-offset:3px; }
+
+.haul-dialogo h2#haul-probador-titulo{
+  font-family:var(--font-serif); font-weight:var(--fw-regular); font-size:2.2rem; margin-bottom:6px;
+}
+.haul-probador-texto{ color:var(--color-text-light); margin-bottom:18px; line-height:1.6; }
+.haul-probador-lista{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.haul-probar{
+  display:flex; flex-direction:column; gap:8px; align-items:stretch;
+  padding:10px; border:1px solid var(--color-border); background:#fff;
+  font-size:var(--fs-sm); text-align:center;
+}
+.haul-probar img{ width:100%; aspect-ratio:4/5; object-fit:cover; background:var(--color-gray-light); }
+.haul-probar.puesta{ border-color:var(--color-navy); box-shadow:inset 0 0 0 1px var(--color-navy); }
+.haul-probar .btn-primary{ width:100%; justify-content:center; padding-left:8px; padding-right:8px; }
+.haul-probar .btn-primary:disabled{ opacity:.55; cursor:default; }
+.haul-probar .haul-link{ border:0; background:none; cursor:pointer; padding:2px; }
+
+/* Selector de personaje */
+.haul-personaje{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.haul-personaje .haul-paso{ margin:0 6px 0 0; }
+.haul-sexo{
+  padding:8px 16px;
+  border:1px solid var(--color-border); background:#fff;
+  font-size:var(--fs-sm); cursor:pointer;
+}
+.haul-sexo[aria-pressed="true"]{ background:var(--color-navy); color:#fff; border-color:var(--color-navy); }
+.haul-botones button:disabled{ opacity:.55; cursor:default; }
+
+@media (max-width:640px){
+  .haul-page{ padding-top:120px; }
+  .haul-dialogo{ padding:22px 16px; }
+  .haul-prenda{ grid-template-columns:1fr; gap:16px; }
+  .haul-prenda-foto{ aspect-ratio:1/1; }
+}
