@@ -493,6 +493,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     }
     /* Ventanita a la entrada (entre el mostrador y las perchas): por ella se ve el taller */
     const VENTANA = { x: 136, w: 30, centro: 151 };
+    let secretoContado = false;   // se vuelve true cuando Pedro cuenta lo de la ventanita
     function dibujarVentana() {
         const x = VENTANA.x;
         r(x, 36, 30, 40, C.madera);
@@ -520,7 +521,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
 
     /* ── Cabina del B2B, contra la pared: Pedro Gorosito x Gian Chiarelli ── */
     const DJS = [
-        { nombre: "Pedro", dx: -30, dir: 1, linea: 0, top: { base: "#1f1f22", sombra: "#0e0e10", alt: null },
+        { nombre: "Pedro", dx: -30, dir: 1, linea: 0, secreto: 0, top: { base: "#1f1f22", sombra: "#0e0e10", alt: null },
           lineas: [
               "Te cuento un secreto: asomate a la ventanita que está entre el mostrador y las perchas, a la entrada, y mirá lo que se viene.",
               "Con Gian nos vamos turnando los temas: eso es un B2B.",
@@ -860,7 +861,15 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         else if (cerca.tipo === "devolver") devolver(cerca.slot.producto);
         else if (cerca.tipo === "npc") hablar(cerca.npc);
         else if (cerca.tipo === "sillon") sentarse(cerca.asiento);
-        else if (cerca.tipo === "ventana") Ventana.abrir();
+        else if (cerca.tipo === "ventana") {
+            /* la ventanita se destraba recién cuando Pedro te cuenta el secreto */
+            if (secretoContado) Ventana.abrir();
+            else {
+                const t = "Para asomarte a la ventanita, primero hablá con Pedro, el DJ.";
+                decir("ventana", "Ventanita", () => ({ x: VENTANA.centro, y: 36 }), t);
+                avisarFijo(t);
+            }
+        }
         else if (cerca.tipo === "barista") {
             const cx = cafe.barra + BARRA_W / 2;
             decir(barista, "Barista", () => ({ x: cx, y: 58 }), barista.lineas[barista.linea]);
@@ -902,6 +911,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     function hablar(n) {
         const ancla = n.sentada ? () => ({ x: n.x, y: n.yb - 37 }) : () => ({ x: n.x, y: n.y - 38 });
         decir(n, n.nombre, ancla, n.lineas[n.linea]);
+        if (n.secreto === n.linea) secretoContado = true;
         n.linea = (n.linea + 1) % n.lineas.length;
     }
     function sentarse(i) {
