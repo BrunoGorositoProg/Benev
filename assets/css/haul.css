@@ -129,7 +129,8 @@
 .haul-botones .btn-primary, .haul-botones .btn-outline{ width:100%; justify-content:center; }
 .haul-link{ text-align:center; font-size:var(--fs-sm); text-decoration:underline; text-underline-offset:3px; }
 
-.haul-dialogo h2#haul-probador-titulo{
+.haul-dialogo h2#haul-probador-titulo,
+.haul-dialogo h2#haul-ventana-titulo{
   font-family:var(--font-serif); font-weight:var(--fw-regular); font-size:2.2rem; margin-bottom:6px;
 }
 .haul-probador-texto{ color:var(--color-text-light); margin-bottom:18px; line-height:1.6; }
@@ -171,6 +172,20 @@
 .haul-compartida-check input{ width:18px; height:18px; accent-color:var(--color-navy); }
 .haul-compartida-estado{ font-size:var(--fs-sm); color:var(--color-text-light); }
 .haul-compartida-nota{ flex-basis:100%; font-size:var(--fs-xs); color:var(--color-text-light); }
+
+/* Ventanita al taller */
+.haul-ventana{ width:min(820px, calc(100% - 24px)); }
+.haul-ventana-canvas{
+  display:block; width:100%; height:auto; aspect-ratio:240/150;
+  image-rendering:pixelated; background:#1b1712; touch-action:none; cursor:grab;
+}
+.haul-ventana-controles{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+.haul-ventana-controles p{ font-size:var(--fs-sm); color:var(--color-text-light); text-align:center; }
+.haul-ventana-girar{
+  flex:none; width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--color-border); background:#fff; font-size:1.4rem; line-height:1; cursor:pointer;
+  touch-action:none;
+}
 
 /* Música del B2B */
 .haul-musica{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; }

@@ -154,6 +154,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         x += 3 * PASO_PERCHA + 12 + 2;
         /* Cabina del B2B contra la pared, donde antes estaba el café */
         dj = { x, w: 176, centro: x + 88 };
+        DJS.forEach(d => { d.x = dj.centro + d.dx; d.y = 104; });
         /* Mesitas y sillones repartidos en el piso, frente a la cabina */
         mesas = [
             { x: x + 36, yb: 148, sillones: true, npc: "dami" },   // Dami en el sillón de la izquierda
@@ -214,6 +215,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         r(m.x, 82, m.w, 3, C.madera);
         r(m.x + 2, 85, m.w - 4, PISO + 2 - 85, C.zocalo);
         r(m.x + 6, 89, m.w - 12, 1, C.maderaClara);
+        nube(vx, 52, "vendedora");
         const tw = anchoTexto("Benev");
         texto("Benev", Math.round(m.x + m.w / 2 - tw / 2), 95, C.crema);
         if (cerca && cerca.tipo === "mostrador" && !(globo && globo.quien === "vendedora")) {
@@ -405,6 +407,10 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         else { R(-4, t - 9, 8, 3, C.pelo); R(-4, t - 7, 1, 3, C.pelo); }
         R(0, t - 5, 1, 1, C.oscuro); R(3, t - 5, 1, 1, C.oscuro);
     }
+    /* Nubecita "…" arriba de quien tiene algo para decir, al pasar cerca (sin el texto) */
+    function nube(x, y, quien) {
+        if (Math.abs(jugador.x - x) < 52 && !(globo && globo.quien === quien)) burbuja(x + 2, y);
+    }
     function burbuja(x, y) {
         r(x, y, 13, 7, "#fff"); r(x + 2, y + 7, 2, 2, "#fff");
         r(x + 3, y + 3, 1, 1, C.oscuro); r(x + 6, y + 3, 1, 1, C.oscuro); r(x + 9, y + 3, 1, 1, C.oscuro);
@@ -432,7 +438,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         r(bx, 82, BARRA_W, 3, C.madera);
         r(bx + 2, 85, BARRA_W - 4, PISO + 2 - 85, C.zocalo);
         r(bx + 6, 90, BARRA_W - 12, 1, "#4a3224"); r(bx + 6, 100, BARRA_W - 12, 1, "#4a3224");
-        if (cerca && cerca.tipo === "barista" && !(globo && globo.quien === b)) burbuja(cx + 6, 58);
+        nube(cx + 4, 52, b);
     }
     const barista = { nombre: "Barista", linea: 0, lineas: [
         "¡Hola! ¿Un cafecito? Sentate donde quieras y disfrutá el set.",
@@ -470,7 +476,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             const d = npc(m.npc);
             dibujarSillon(d.x, 1, m.yb - 11);
             dibujarSentado({ x: d.x, s: m.yb - 11, dir: 1, sexo: d.sexo, top: d.top, taza: true });
-            if (cerca && cerca.npc === d && !(globo && globo.quien === d)) burbuja(d.x + 2, m.yb - 45);
+            nube(d.x, m.yb - 45, d);
         }
         asientos.forEach((a, i) => {
             if (a.mesa !== m) return;
@@ -485,6 +491,24 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             if (a.mesa === m && cerca && cerca.tipo === "sillon" && cerca.asiento === i) flecha(a.x, a.s - 30);
         });
     }
+    /* Ventanita a la entrada (entre el mostrador y las perchas): por ella se ve el taller */
+    const VENTANA = { x: 136, w: 30, centro: 151 };
+    function dibujarVentana() {
+        const x = VENTANA.x;
+        r(x, 36, 30, 40, C.madera);
+        r(x + 3, 39, 24, 34, "#f1e4c6");                          // luz cálida de adentro
+        r(x + 3, 39, 24, 13, "#e6d8bd");                          // pared del fondo
+        r(x + 14, 39, 1, 5, C.oscuro); r(x + 12, 44, 5, 2, C.beige);
+        r(x + 5, 60, 20, 2, "#8a6a4a"); r(x + 6, 62, 1, 11, "#6a4d38"); r(x + 23, 62, 1, 11, "#6a4d38");
+        r(x + 7, 51, 3, 3, C.piel); r(x + 6, 54, 5, 6, "#1f1f22");   // alguien trabajando
+        r(x + 19, 52, 3, 3, C.piel); r(x + 18, 55, 5, 5, "#d8c3a5");
+        r(x + 13, 58, 4, 2, "#d8c3a5");
+        r(x + 14, 39, 2, 34, C.madera); r(x + 3, 55, 24, 2, C.madera);   // marco en cruz
+        r(x + 5, 41, 1, 6, "rgba(255,255,255,.55)"); r(x + 18, 41, 1, 4, "rgba(255,255,255,.55)");
+        r(x - 2, 76, 34, 3, C.madera); r(x - 2, 76, 34, 1, C.maderaClara);
+        if (cerca && cerca.tipo === "ventana") flecha(VENTANA.centro, 26);
+    }
+
     /* Plantita en la entrada, adelante a la izquierda */
     function dibujarPlantaEntrada() {
         r(5, 152, 6, 7, "#5d6b4a"); r(19, 150, 6, 8, "#6f7e58");
@@ -496,8 +520,18 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
 
     /* ── Cabina del B2B, contra la pared: Pedro Gorosito x Gian Chiarelli ── */
     const DJS = [
-        { dx: -30, dir: 1, top: { base: "#1f1f22", sombra: "#0e0e10", alt: null } },
-        { dx: 30, dir: -1, top: { base: "#f1ede6", sombra: "#d6d0c6", alt: null } }
+        { nombre: "Pedro", dx: -30, dir: 1, linea: 0, top: { base: "#1f1f22", sombra: "#0e0e10", alt: null },
+          lineas: [
+              "Te cuento un secreto: asomate a la ventanita que está entre el mostrador y las perchas, a la entrada, y mirá lo que se viene.",
+              "Con Gian nos vamos turnando los temas: eso es un B2B.",
+              "Si la música te queda fuerte, bajala con el control de volumen de arriba."
+          ] },
+        { nombre: "Gian", dx: 30, dir: -1, linea: 0, top: { base: "#f1ede6", sombra: "#d6d0c6", alt: null },
+          lineas: [
+              "¡Bienvenido al B2B! Quedate a escuchar un rato.",
+              "Pedro tiene un secreto… preguntale a él.",
+              "Si te gusta el set, sentate en una mesita frente a la cabina."
+          ] }
     ];
     function pulso() {
         /* pulso de la música: más rápido cuando suena; quieto con movimiento reducido */
@@ -551,6 +585,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             const arriba = suena && !sinMovimiento && ((b >> 1) + k * 3) % 6 === 0;
             const scratch = sinMovimiento ? 0 : ((b + k) % 2 ? 1 : 0);
             dibujarDJ(cx + d.dx, y, d.dir, d.top, arriba, scratch);
+            nube(cx + d.dx, 55, d);
         });
         /* bandejas y mixer */
         [cx - 50, cx + 24].forEach((dx, k) => {
@@ -574,7 +609,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         const n = npc("bruno");
         dibujarPersona({ x: n.x, y: n.y, dir: n.dir, sexo: n.sexo, anda: n.mueve, paso: n.paso,
                          top: n.top, tipoTop: "remera", logo: false });
-        if (cerca && cerca.npc === n && !(globo && globo.quien === n)) burbuja(n.x + 3, n.y - 45);
+        nube(n.x + 1, n.y - 45, n);
     }
 
     /* ── Cámara y tamaño ── */
@@ -590,6 +625,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         ctx.setTransform(1, 0, 0, 1, -Math.round(camX), 0);
         dibujarSala();
         dibujarMostrador();
+        dibujarVentana();
         estantes.forEach(dibujarEstante);
         dibujarCabina();
         dibujarBarra();
@@ -693,6 +729,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
                 accion = { tipo: "sillon" }; tx = a.x - a.dir * 6; ty = Math.min(Y_MAX, a.yb + 3);
             }
         });
+        if (!accion && wx >= VENTANA.x && wx <= VENTANA.x + VENTANA.w && wy >= 30 && wy < 82) {
+            accion = { tipo: "ventana" }; tx = VENTANA.centro; ty = 128;
+        }
+        DJS.forEach(d => {
+            if (!accion && Math.abs(wx - d.x) <= 9 && wy >= 62 && wy <= 104) { accion = { tipo: "npc" }; tx = d.x; ty = 126; }
+        });
         if (!accion && wx >= cafe.barra && wx <= cafe.barra + BARRA_W && wy < PISO + 6) {
             accion = { tipo: "barista" }; tx = cafe.barra + BARRA_W / 2; ty = 126;
         }
@@ -766,6 +808,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             });
         }
         if (!cerca && jugador.y <= 136 && Math.abs(jugador.x - (cafe.barra + BARRA_W / 2)) < 22) cerca = { tipo: "barista" };
+        if (!cerca && jugador.y <= 136) DJS.forEach(d => { if (!cerca && Math.abs(jugador.x - d.x) < 14) cerca = { tipo: "npc", npc: d }; });
         if (!cerca && jugador.y <= 146) {
             let mejor = 13;
             estantes.forEach(e => e.slots.forEach(s => {
@@ -774,11 +817,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
                 if (d < mejor) { mejor = d; cerca = { tipo: enBolsa(s.producto) ? "devolver" : "prenda", slot: s }; }
             }));
             if (!cerca && Math.abs(jugador.x - (mostrador.x + 31)) < 26) cerca = { tipo: "mostrador" };
+            if (!cerca && Math.abs(jugador.x - VENTANA.centro) < 14) cerca = { tipo: "ventana" };
         }
         if (!cerca && jugador.x > probador.x + 8 && jugador.x < probador.x + probador.w - 8) cerca = { tipo: "probador" };
         const btn = document.getElementById("haul-accion");
         const ACCION = { prenda: "Ver", devolver: "Devolver", probador: "Probar", mostrador: "Hablar",
-                         npc: "Hablar", sillon: "Sentarse", levantarse: "Pararse", barista: "Hablar" };
+                         npc: "Hablar", sillon: "Sentarse", levantarse: "Pararse", barista: "Hablar", ventana: "Mirar" };
         const tecla = t => esTactil ? `tocá «${t}»` : "presioná E";
         if (!cerca) {
             btn.disabled = true; btn.textContent = "Ver";
@@ -799,6 +843,8 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             avisar(`${asientos[cerca.asiento].sillon ? "Sillón libre" : "Silla libre"} — ${tecla("Sentarse")} para tomar un café.`);
         } else if (cerca.tipo === "barista") {
             avisar(`Barista — ${tecla("Hablar")} para hablar.`);
+        } else if (cerca.tipo === "ventana") {
+            avisar(`Ventanita — ${tecla("Mirar")} para asomarte.`);
         } else if (cerca.tipo === "levantarse") {
             avisar(`Estás tomando un café. Movete o ${esTactil ? "tocá «Pararse»" : "presioná E"} para levantarte.`);
         } else {
@@ -814,6 +860,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         else if (cerca.tipo === "devolver") devolver(cerca.slot.producto);
         else if (cerca.tipo === "npc") hablar(cerca.npc);
         else if (cerca.tipo === "sillon") sentarse(cerca.asiento);
+        else if (cerca.tipo === "ventana") Ventana.abrir();
         else if (cerca.tipo === "barista") {
             const cx = cafe.barra + BARRA_W / 2;
             decir(barista, "Barista", () => ({ x: cx, y: 58 }), barista.lineas[barista.linea]);
@@ -909,7 +956,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     let prendaAbierta = null, varianteElegida = null;
 
     document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
-    [dlgPrenda, dlgProbador].forEach(d => {
+    [dlgPrenda, dlgProbador, document.getElementById("haul-ventana")].forEach(d => {
         d.addEventListener("close", () => canvas.focus({ preventScroll: true }));
         d.addEventListener("click", ev => { if (ev.target === d) d.close(); });
     });
@@ -1046,6 +1093,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         ultimo = t;
         actualizar(dt);
         Compartida.tick(dt);
+        Ventana.tick(dt);
         Musica.tick();
         render();
         requestAnimationFrame(bucle);
@@ -1217,7 +1265,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     const Musica = (function () {
         const SRC = "assets/audio/b2b-pedro-gorosito-gian-chiarelli.m4a";
         const PREF = "benev-haul-volumen", PREF_ON = "benev-haul-musica";
-        const GESTOS = ["pointerdown", "keydown", "touchstart"];
+        /* Gestos que los navegadores aceptan para habilitar el sonido (en celular touchstart y
+           pointerdown no alcanzan: hace falta el final del toque o el clic) */
+        const GESTOS = ["click", "touchend", "pointerup", "keydown"];
         const btn = document.getElementById("haul-musica-btn");
         const vol = document.getElementById("haul-musica-vol");
         const estadoEl = document.getElementById("haul-musica-estado");
@@ -1303,6 +1353,230 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
                 const prox = 0.04 + 0.96 * Math.pow(Math.max(0, 1 - d / 420), 2);
                 const objetivo = Math.pow(nivel, 1.6) * prox;
                 aplicar(actual + (objetivo - actual) * 0.06);
+            }
+        };
+    })();
+
+    /*==================================
+    VENTANA AL TALLER (F7-T6)
+    Al asomarse a la ventanita se ve en primera persona un taller (ilustración): dos mesas
+    largas, cuatro máquinas de coser (dos con gente cosiendo y dos libres), alguien cortando
+    tela sobre la mesa y alguien planchando. Solo se mira, no se camina: con las flechas, los
+    botones o arrastrando se gira la cabeza a los costados. Las telas usan los colores reales
+    del catálogo. Sin animación con prefers-reduced-motion.
+    ==================================*/
+    const Ventana = (function () {
+        const dlg = document.getElementById("haul-ventana");
+        const cv = document.getElementById("haul-ventana-canvas");
+        const g = cv.getContext("2d");
+        const VW2 = 240, VH2 = 150, ANCHO = 360, F = 90, HOR = 62, OJO = 1.6, CX = ANCHO / 2;
+        let cam = 60, giro = 0, telas = [], arrastre = null, t = 0;
+
+        function R(x, y, w, h, c) {
+            g.fillStyle = c;
+            g.fillRect(Math.round(x - cam), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+        }
+        function P(X, Y, Z) { return { x: CX + X * F / Z, y: HOR - (Y - OJO) * F / Z }; }
+        /* trapecio de filas horizontales (piso, techo, tapas de mesa) */
+        function trap(yt, yb, xlt, xrt, xlb, xrb, c) {
+            for (let y = Math.round(yt); y < Math.round(yb); y++) {
+                const k = (y - yt) / Math.max(1, yb - yt);
+                const xl = xlt + (xlb - xlt) * k, xr = xrt + (xrb - xrt) * k;
+                R(xl, y, xr - xl, 1, c);
+            }
+        }
+        /* trapecio de columnas (paredes y costados que se van al fondo) */
+        function vtrap(x1, y1t, y1b, x2, y2t, y2b, c) {
+            if (x2 < x1) { [x1, x2] = [x2, x1]; [y1t, y2t] = [y2t, y1t]; [y1b, y2b] = [y2b, y1b]; }
+            for (let x = Math.round(x1); x < Math.round(x2); x++) {
+                const k = (x - x1) / Math.max(1, x2 - x1);
+                const yt = y1t + (y2t - y1t) * k, yb = y1b + (y2b - y1b) * k;
+                R(x, yt, 1, yb - yt, c);
+            }
+        }
+        function plano(a, b, z1, z2, Y, c) {
+            const n1 = P(a, Y, z1), n2 = P(b, Y, z1), f1 = P(a, Y, z2), f2 = P(b, Y, z2);
+            if (n1.y > f1.y) trap(f1.y, n1.y, f1.x, f2.x, n1.x, n2.x, c);
+            else trap(n1.y, f1.y, n1.x, n2.x, f1.x, f2.x, c);
+        }
+        function frente(a, b, y0, y1, z, c) {
+            const p = P(a, y1, z), q = P(b, y0, z);
+            R(p.x, p.y, q.x - p.x, q.y - p.y, c);
+        }
+        function lado(X, y0, y1, z1, z2, c) {
+            const n0 = P(X, y0, z1), n1 = P(X, y1, z1), f0 = P(X, y0, z2), f1 = P(X, y1, z2);
+            vtrap(n1.x, n1.y, n0.y, f1.x, f1.y, f0.y, c);
+        }
+        function caja(a, b, y0, y1, z1, z2, cTop, cFrente, cLado) {
+            if (b < 0) lado(b, y0, y1, z1, z2, cLado);
+            else if (a > 0) lado(a, y0, y1, z1, z2, cLado);
+            frente(a, b, y0, y1, z1, cFrente);
+            if (y1 < OJO) plano(a, b, z1, z2, y1, cTop);
+        }
+        /* sprites en unidades: 20 = 1 metro; dy hacia arriba desde el punto base */
+        function spr(X, Y, Z) {
+            const p = P(X, Y, Z), u = F / Z / 20;
+            return (dx, dy, w, h, c) => R(p.x + dx * u, p.y - (dy + h) * u, w * u, h * u, c);
+        }
+        const PIEL = "#e2b48f", PELO = "#3b2a20", OSC = "#1b1712", PANT = "#2b2b30";
+        function banquito(S) {
+            S(-4, -1, 8, 1, "#6a4d38"); S(-3, -9, 1, 8, OSC); S(2, -9, 1, 8, OSC);
+        }
+        /* sentada de espaldas, cosiendo contra la pared del fondo */
+        function costureraEspalda(X, Z, top, m) {
+            const S = spr(X, 0.45, Z);
+            banquito(S);
+            S(-4, 0, 8, 11, top.base); S(-4, 10, 8, 1, top.sombra);
+            S(-6 - m, 4, 2, 5, top.base); S(4 + m, 4, 2, 5, top.base);
+            S(-1, 11, 2, 1, PIEL); S(-3, 12, 6, 6, PELO); S(-3, 8, 6, 4, PELO);
+        }
+        /* sentado de perfil mirando a la izquierda, cosiendo contra la pared izquierda */
+        function costureroPerfil(X, Z, top, m) {
+            const S = spr(X, 0.45, Z);
+            banquito(S);
+            S(-6, -1, 6, 3, PANT); S(-7, -9, 2, 8, PANT); S(-8, -9, 3, 1, OSC);
+            S(-3, 0, 7, 11, top.base);
+            S(-7 - m, 5, 5, 2, top.base); S(-9 - m, 5, 2, 2, PIEL);
+            S(-4, 12, 7, 6, PIEL); S(0, 12, 3, 6, PELO); S(-4, 17, 7, 2, PELO); S(-3, 15, 1, 1, OSC);
+        }
+        /* mesa de máquina de coser; la máquina mira hacia donde se cose */
+        function maquina(a, b, z1, z2, tela) {
+            caja(a, b, 0, 0.75, z1, z2, "#8a6a4a", "#6a4d38", "#5a3e2c");
+            const zm = (z1 + z2) / 2, xm = (a + b) / 2;
+            plano(xm - 0.25, xm + 0.15, z1 + 0.05, zm, 0.76, tela.base);
+            frente(xm - 0.18, xm + 0.18, 0.75, 1.0, zm, "#efe9de");
+            frente(xm - 0.18, xm + 0.18, 1.0, 1.06, zm, "#cfc6b8");
+            frente(xm - 0.04, xm + 0.04, 0.82, 1.0, zm - 0.01, "#3a332d");
+        }
+        function dibujar() {
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.fillStyle = OSC; g.fillRect(0, 0, VW2, VH2);
+            const m = sinMovimiento ? 0 : Math.floor(t * 6) % 2;
+            const [t1, t2, t3] = telas;
+            const celeste = { base: "#bfe0f0", sombra: "#93bfd6" };   // celeste pastel (pedido del usuario)
+            /* techo, paredes y piso */
+            plano(-4, 4, 1.2, 7, 3, "#d9cfbf");
+            lado(-4, 0, 3, 1.2, 7, "#e2d8c8");
+            lado(4, 0, 3, 1.2, 7, "#ddd2c0");
+            frente(-4, 4, 0, 3, 7, "#ebe3d5");
+            plano(-4, 4, 1.2, 7, 0, "#8a6a4a");
+            [1.5, 1.9, 2.4, 3.0, 3.8, 4.8, 6.0].forEach(z => { const a = P(-4, 0, z), b = P(4, 0, z); R(a.x, a.y, b.x - a.x, 1, "#7a5a42"); });
+            lado(-4, 0, 0.12, 1.2, 7, "#3a2c22"); lado(4, 0, 0.12, 1.2, 7, "#3a2c22"); frente(-4, 4, 0, 0.12, 7, "#3a2c22");
+            /* estante del fondo con rollos de tela */
+            frente(-0.9, 0.9, 1.5, 1.55, 6.98, "#5a3e2c");
+            frente(-0.9, 0.9, 2.2, 2.25, 6.98, "#5a3e2c");
+            [t1, celeste, t3, t1, t2].forEach((c, i) => frente(-0.8 + i * 0.33, -0.55 + i * 0.33, 1.55, 1.85, 6.97, c.base));
+            [t3, t1, t2, t3].forEach((c, i) => frente(-0.7 + i * 0.4, -0.42 + i * 0.4, 2.25, 2.5, 6.97, c.base));
+            /* lámparas */
+            [-1.8, 1.8].forEach(X => {
+                const a = P(X, 3, 4.2), b = P(X, 2.45, 4.2);
+                R(a.x, a.y, 1, b.y - a.y, OSC);
+                frente(X - 0.25, X + 0.25, 2.35, 2.45, 4.2, "#d8c3a5");
+                frente(X - 0.15, X + 0.15, 2.33, 2.35, 4.2, "#fff6d8");
+            });
+            /* máquinas del fondo: la de la izquierda libre, la de la derecha con alguien cosiendo */
+            maquina(-2.4, -1.5, 6.3, 6.95, t2);
+            maquina(1.4, 2.3, 6.3, 6.95, t1);
+            costureraEspalda(1.85, 5.95, { base: "#6b4a35", sombra: "#4f3526" }, m);
+            /* máquina libre contra la pared izquierda, al fondo */
+            maquina(-4, -3.3, 4.8, 5.6, t3);
+            /* mesas largas; sobre la derecha, la tela que se está cortando */
+            caja(-2.3, -1.1, 0.82, 0.88, 3.2, 5.8, "#9a7a5a", "#6a4d38", "#5a3e2c");
+            [-2.25, -1.2].forEach(X => frente(X, X + 0.08, 0, 0.82, 3.2, "#5a3e2c"));
+            caja(1.1, 2.3, 0.82, 0.88, 3.2, 5.8, "#9a7a5a", "#6a4d38", "#5a3e2c");
+            [1.12, 2.17].forEach(X => frente(X, X + 0.08, 0, 0.82, 3.2, "#5a3e2c"));
+            plano(-2.1, -1.3, 4.2, 5.3, 0.89, t2.base);
+            plano(1.3, 2.2, 3.6, 5.4, 0.89, celeste.base);
+            const avance = sinMovimiento ? 0.5 : (t * 0.12) % 1;
+            const zc = 5.4 - 1.8 * avance;
+            plano(1.86, 1.9, zc, 5.4, 0.9, celeste.sombra);
+            /* alguien parado cortando tela, a la derecha de la mesa */
+            {
+                const S = spr(2.8, 0, 4.4), k = m;
+                S(-3, 0, 2, 16, PANT); S(1, 0, 2, 16, PANT); S(-4, 0, 4, 1, OSC); S(0, 0, 4, 1, OSC);
+                S(-4, 16, 8, 13, t3.base === "#1f1f22" ? "#3a3632" : "#1f1f22");
+                const top = t3.base === "#1f1f22" ? "#3a3632" : "#1f1f22";
+                S(-10 - k * 2, 19, 7, 2, top); S(-12 - k * 2, 19, 2, 2, PIEL); S(-15 - k * 2, 19, 3, 1, "#9aa3a8");
+                S(-4, 30, 7, 7, PIEL); S(0, 31, 4, 6, PELO); S(-4, 36, 7, 2, PELO); S(-3, 33, 1, 1, OSC);
+            }
+            /* máquina contra la pared izquierda, adelante, con alguien cosiendo */
+            maquina(-4, -3.3, 3.0, 3.8, t2);
+            costureroPerfil(-2.85, 3.4, { base: "#d8c3a5" }, m);
+            /* adelante a la derecha: alguien planchando */
+            {
+                const tabla = "#c9c3b8";
+                frente(2.0, 2.04, 0, 0.9, 2.3, "#5a5048"); frente(2.6, 2.64, 0, 0.9, 2.3, "#5a5048");
+                plano(1.85, 2.75, 2.05, 2.6, 0.9, tabla);
+                frente(1.85, 2.75, 0.86, 0.9, 2.05, "#a9a296");
+                plano(1.95, 2.5, 2.1, 2.5, 0.91, t2.base);
+                const ix = 2.2 + (sinMovimiento ? 0 : Math.sin(t * 3) * 0.18);
+                const I = spr(ix, 0.91, 2.25);
+                I(-4, 0, 8, 2, "#3a3a3a"); I(-2, 2, 4, 2, "#6b4a35");
+                if (!sinMovimiento) {
+                    const s = (t * 20) % 12;
+                    I(-1, 5 + s, 2, 2, "rgba(255,255,255,.55)"); I(2, 9 + (s * 1.3) % 12, 2, 2, "rgba(255,255,255,.4)");
+                }
+                const S = spr(3.15, 0, 2.45);
+                S(-3, 0, 2, 16, PANT); S(1, 0, 2, 16, PANT); S(-4, 0, 4, 1, OSC); S(0, 0, 4, 1, OSC);
+                S(-4, 16, 8, 13, "#6f7e58");
+                const dx = sinMovimiento ? 0 : Math.round(Math.sin(t * 3) * 3);
+                S(-9 + dx, 18, 6, 2, "#6f7e58"); S(-11 + dx, 18, 2, 2, PIEL);
+                S(-4, 30, 7, 7, PIEL); S(0, 31, 4, 6, PELO); S(-4, 36, 7, 2, PELO); S(-3, 33, 1, 1, OSC);
+            }
+            /* marco de la ventana y tus manos apoyadas en el borde (no se mueven con la mirada) */
+            g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, VW2, VH2);
+            g.fillStyle = "rgba(255,255,255,.12)";
+            for (let i = 0; i < 26; i++) g.fillRect(30 + i, 10 + i * 2, 2, 2);
+            g.fillStyle = "#2a211a";
+            g.fillRect(0, 0, VW2, 6); g.fillRect(0, 0, 6, VH2); g.fillRect(VW2 - 6, 0, 6, VH2);
+            g.fillRect(0, VH2 - 14, VW2, 14);
+            g.fillStyle = "#8a6a4a"; g.fillRect(0, VH2 - 14, VW2, 2);
+            const brazo = outfit.arriba ? colorDe(outfit.arriba).base : "#f1ede6";
+            [[70, 1], [160, -1]].forEach(([hx]) => {
+                g.fillStyle = brazo; g.fillRect(hx - 4, VH2 - 6, 20, 6);
+                g.fillStyle = PIEL; g.fillRect(hx, VH2 - 17, 12, 6); g.fillRect(hx + 1, VH2 - 11, 10, 5);
+            });
+        }
+        function limitar() { cam = Math.max(0, Math.min(ANCHO - VW2, cam)); }
+        function preparar() {
+            const vistos = new Set();
+            telas = [];
+            todosProductos.forEach(p => { const c = colorDe(p); if (!vistos.has(c.base)) { vistos.add(c.base); telas.push(c); } });
+            [{ base: "#d8c3a5", sombra: "#bba584" }, { base: "#1f1f22", sombra: "#0e0e10" }, { base: "#f1ede6", sombra: "#d6d0c6" }]
+                .forEach(c => { if (telas.length < 3 && !vistos.has(c.base)) { vistos.add(c.base); telas.push(c); } });
+        }
+
+        document.getElementById("haul-ventana-izq").addEventListener("pointerdown", () => { giro = -1; });
+        document.getElementById("haul-ventana-der").addEventListener("pointerdown", () => { giro = 1; });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(ev => {
+            document.getElementById("haul-ventana-izq").addEventListener(ev, () => { giro = 0; });
+            document.getElementById("haul-ventana-der").addEventListener(ev, () => { giro = 0; });
+        });
+        dlg.addEventListener("keydown", ev => {
+            if (ev.key === "ArrowLeft" || ev.key === "a" || ev.key === "A") { cam -= 10; limitar(); ev.preventDefault(); }
+            if (ev.key === "ArrowRight" || ev.key === "d" || ev.key === "D") { cam += 10; limitar(); ev.preventDefault(); }
+        });
+        cv.addEventListener("pointerdown", ev => { arrastre = { x: ev.clientX, cam }; cv.setPointerCapture(ev.pointerId); });
+        cv.addEventListener("pointermove", ev => {
+            if (!arrastre) return;
+            cam = arrastre.cam - (ev.clientX - arrastre.x) * VW2 / cv.clientWidth; limitar();
+        });
+        ["pointerup", "pointercancel"].forEach(e => cv.addEventListener(e, () => { arrastre = null; }));
+        dlg.addEventListener("close", () => { giro = 0; arrastre = null; });
+
+        return {
+            abrir() {
+                teclas.clear(); soltarJoystick();
+                preparar(); cam = 60; t = reloj;
+                dlg.showModal();
+                dibujar();
+                avisarFijo("Te asomaste a la ventanita. Cerrala para seguir recorriendo.");
+            },
+            tick(dt) {
+                if (!dlg.open) return;
+                t += dt;
+                if (giro) { cam += giro * 80 * dt; limitar(); }
+                dibujar();
             }
         };
     })();

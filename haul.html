@@ -100,8 +100,8 @@
 
       <p class="haul-ayuda">
         <span class="haul-ayuda-teclado"><span class="haul-tecla">←↑→↓</span> o <span class="haul-tecla">WASD</span> para caminar ·
-        <span class="haul-tecla">E</span> para ver, hablar o sentarte · También podés hacer clic donde quieras ir ·</span>
-        <span class="haul-ayuda-tactil">Tocá donde quieras ir o usá el joystick · el botón redondo sirve para ver, hablar o sentarte ·</span>
+        <span class="haul-tecla">E</span> para ver, hablar, sentarte o asomarte · También podés hacer clic donde quieras ir ·</span>
+        <span class="haul-ayuda-tactil">Tocá donde quieras ir o usá el joystick · el botón redondo sirve para ver, hablar, sentarte o asomarte ·</span>
         <a href="shop.html">Ver como lista</a>
       </p>
     </div>
@@ -134,6 +134,19 @@
     <h2 id="haul-probador-titulo">Probador</h2>
     <p class="haul-probador-texto" id="haul-probador-texto"></p>
     <div class="haul-probador-lista" id="haul-probador-lista"></div>
+  </dialog>
+
+  <!-- F7-T6: ventanita al taller (vista en primera persona; solo se mira) -->
+  <dialog class="haul-dialogo haul-ventana" id="haul-ventana" aria-labelledby="haul-ventana-titulo">
+    <button type="button" class="haul-cerrar" data-cerrar aria-label="Cerrar">×</button>
+    <h2 id="haul-ventana-titulo">Por la ventanita</h2>
+    <canvas id="haul-ventana-canvas" class="haul-ventana-canvas" width="240" height="150" role="img"
+      aria-label="Ilustración de un taller visto por la ventana: dos mesas largas, dos personas cosiendo en máquinas, dos máquinas libres, una persona cortando tela sobre la mesa y otra planchando."></canvas>
+    <div class="haul-ventana-controles">
+      <button type="button" class="haul-ventana-girar" id="haul-ventana-izq" aria-label="Mirar a la izquierda">‹</button>
+      <p>Mirá a los costados con las flechas, los botones o arrastrando.</p>
+      <button type="button" class="haul-ventana-girar" id="haul-ventana-der" aria-label="Mirar a la derecha">›</button>
+    </div>
   </dialog>
 
   <div id="footer"></div>
