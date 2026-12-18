@@ -67,9 +67,20 @@
         <p class="haul-compartida-nota">Si está activado, las demás personas también te ven a vos, sin nombre. No se guarda nada.</p>
       </div>
 
+      <!-- F7-T5: música del B2B (suena desde el primer toque, bajito lejos de la cabina; se puede pausar y regular) -->
+      <div class="haul-musica" role="group" aria-labelledby="haul-musica-titulo">
+        <span class="haul-paso" id="haul-musica-titulo">Música · Pedro Gorosito x Gian Chiarelli</span>
+        <button type="button" class="haul-musica-btn" id="haul-musica-btn" aria-label="Pausar la música"></button>
+        <label class="haul-musica-vol">
+          Volumen
+          <input type="range" id="haul-musica-vol" min="0" max="100" step="5" value="50">
+        </label>
+        <span class="haul-compartida-estado" id="haul-musica-estado" aria-live="polite"></span>
+      </div>
+
       <div class="haul-juego" id="haul-juego">
         <canvas id="haul-canvas" class="haul-canvas" tabindex="0"
-          aria-label="Tienda Benev en pixel art. Movete con las flechas o WASD y presioná E para ver una prenda o entrar al probador."></canvas>
+          aria-label="Tienda Benev en pixel art. Movete con las flechas o WASD y presioná E para ver una prenda, entrar al probador, sentarte en el café. Suena un set de música, más fuerte cerca de la cabina."></canvas>
 
         <div class="haul-cargando" id="haul-cargando" role="status">Abriendo la tienda…</div>
         <!-- Globo de diálogo arriba de quien habla (texto real, no pixelado) -->

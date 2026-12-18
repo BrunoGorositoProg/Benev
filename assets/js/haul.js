@@ -25,7 +25,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     function colorDe(producto) {
         const n = String((producto && producto.color) || "").toLowerCase();
         if (/negro|black/.test(n))          return { base: "#1f1f22", sombra: "#0e0e10", alt: null };
-        if (/melange|gris|grey|gray/.test(n)) return { base: "#a09f9b", sombra: "#7c7b77", alt: "#bbb9b4" };
+        /* Melange: el mismo tono que lleva Bruno, con un jaspeado suave (pedido del usuario) */
+        if (/melange/.test(n))              return { base: "#d8c3a5", sombra: "#bba584", alt: "#e4d4bd" };
+        if (/gris|grey|gray/.test(n))       return { base: "#a09f9b", sombra: "#7c7b77", alt: "#bbb9b4" };
         if (/blanc|white/.test(n))          return { base: "#efede7", sombra: "#d3cfc6", alt: null };
         if (/beige|crema|arena/.test(n))    return { base: "#d8c3a5", sombra: "#bba584", alt: null };
         if (/marr|choco|cafe|café/.test(n)) return { base: "#6b4a35", sombra: "#4f3526", alt: null };
@@ -48,7 +50,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",
         P:"110101110100100",Q:"010101101110011",R:"110101110101101",S:"011100010001110",T:"111010010010010",
         U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",Y:"101101010010010",
-        Z:"111001010100111"
+        Z:"111001010100111", 2:"111001111100111"
     };
     function normalizar(t) {
         return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
@@ -91,8 +93,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     let sexo = "masculino";                 // personaje elegido: "femenino" | "masculino"
     const mostrador = { x: 64, w: 62 };     // mostrador con vendedora, apenas se entra
     const PASO_PERCHA = 30;
-    let cafe = null;                        // rincón de café: { x, w, sillonNpc, sillonLibre, mesa }
-    let sentado = false;                    // el jugador está en el sillón libre
+    let cafe = null;                        // café al final: { x, w, barra }
+    let sentado = false;                    // el jugador está sentado (en asientos[miAsiento])
+    let miAsiento = 0;
+    let asientos = [];                      // lugares libres: { x, s, dir, sillon?, mesa?, yb? }
+    let mesas = [];                         // mesitas del medio del café: { x, yb }
+    let dj = null;                          // cabina del B2B: { x, w, centro }
 
     /* NPC: personajes con diálogos propios. No dan datos de producto inventados. */
     const npcs = [
@@ -130,7 +136,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         let x = 176;
         estantes = [];
         porCategoria.forEach((prods, cat) => {
-            const w = Math.max(prods.length, 3) * PASO_PERCHA + 12;
+            const w = Math.max(prods.length, 2) * PASO_PERCHA + 8;   // poco espacio vacío a los costados
             const desde = x + (w - prods.length * PASO_PERCHA) / 2 + PASO_PERCHA / 2;
             estantes.push({ x, w, titulo: cat, slots: prods.map((p, i) => ({ x: Math.round(desde + i * PASO_PERCHA), producto: p })) });
             x += w + 30;
@@ -141,13 +147,34 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         bruno.x = bruno.objetivo = Math.round((bruno.min + bruno.max) / 2);
         /* Probador apenas terminan las perchas con ropa */
         probador = { x: x - 6, w: 72 };
-        x += 72 + 24;
-        /* Percha vacía: lo que viene. No muestra prendas inventadas. */
+        x += 72 + 2;
+        /* Percha vacía: lo que viene. No muestra prendas inventadas. Pegada al probador y al café,
+           sin pared vacía en el medio (pedido del usuario). */
         estantes.push({ x, w: 3 * PASO_PERCHA + 12, titulo: "Proximamente", slots: [], vacio: 3 });
-        x += 3 * PASO_PERCHA + 12 + 30;
-        /* Rincón de café al fondo: sillón con Dami, mesita y sillón libre */
-        cafe = { x, w: 116, sillonNpc: x + 26, mesa: x + 58, sillonLibre: x + 90 };
-        x += 116;
+        x += 3 * PASO_PERCHA + 12 + 2;
+        /* Cabina del B2B contra la pared, donde antes estaba el café */
+        dj = { x, w: 176, centro: x + 88 };
+        /* Mesitas y sillones repartidos en el piso, frente a la cabina */
+        mesas = [
+            { x: x + 36, yb: 148, sillones: true, npc: "dami" },   // Dami en el sillón de la izquierda
+            { x: x + 126, yb: 142 },
+            { x: x + 92, yb: 170 }
+        ];
+        x += 176;
+        /* Café: solo el mostrador angosto con barista, pegado a la cabina */
+        cafe = { x, w: 58, barra: x + 6 };
+        asientos = [];
+        mesas.forEach(m => {
+            if (m.sillones) {
+                const dami = npc(m.npc);
+                dami.x = m.x - 20; dami.yb = m.yb;
+                asientos.push({ x: m.x + 20, s: m.yb - 11, dir: -1, yb: m.yb, mesa: m, sillon: true });
+            } else {
+                asientos.push({ x: m.x - 13, s: m.yb - 11, dir: 1, yb: m.yb, mesa: m });
+                asientos.push({ x: m.x + 13, s: m.yb - 11, dir: -1, yb: m.yb, mesa: m });
+            }
+        });
+        x += 58;
         W = x + 34;
     }
 
@@ -333,10 +360,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         const conTop = !!outfit.arriba;
         const top = conTop ? colorDe(outfit.arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null };
         const pant = outfit.abajo ? colorDe(outfit.abajo) : null;
-        if (sentado) {
-            dibujarSentado({ x: cafe.sillonLibre, s: ASIENTO, dir: -1, sexo, top, pant, taza: true });
-            return;
-        }
+        if (sentado) return;   // sentado: se dibuja en su asiento (dibujarOcupante)
         dibujarPersona({
             x: jugador.x, y: jugador.y, dir: jugador.dir, sexo, anda: jugador.mueve, paso: jugador.paso,
             top, tipoTop: conTop ? tipoDe(outfit.arriba) : "remera", pant, logo: conTop,
@@ -344,16 +368,16 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         });
     }
 
-    /* ── Rincón de café ── */
-    const ASIENTO = 104;   // altura del almohadón de los sillones
+    /* ── Café ── */
     function espejo(x, dir) {
         return {
             r: (off, yy, w, h, c) => r(dir > 0 ? x + off : x - off - w, yy, w, h, c),
             t: (off, yy, w, h, col) => tela(dir > 0 ? x + off : x - off - w, yy, w, h, col)
         };
     }
-    function dibujarSillon(x, dir) {
-        const R = espejo(x, dir).r, s = ASIENTO;
+    /* Sillón; s es la altura del almohadón y las patas llegan a s + 11 */
+    function dibujarSillon(x, dir, s) {
+        const R = espejo(x, dir).r;
         R(-13, s - 17, 8, 2, "#4a3224");
         R(-12, s - 15, 6, 21, "#5d3f2d");
         R(-12, s, 25, 7, "#5d3f2d");
@@ -385,37 +409,166 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         r(x, y, 13, 7, "#fff"); r(x + 2, y + 7, 2, 2, "#fff");
         r(x + 3, y + 3, 1, 1, C.oscuro); r(x + 6, y + 3, 1, 1, C.oscuro); r(x + 9, y + 3, 1, 1, C.oscuro);
     }
-    function dibujarCafe() {
-        const c = cafe;
-        const tw = anchoTexto("Cafe");
-        r(c.x + c.w / 2 - tw / 2 - 4, 18, tw + 8, 9, C.oscuro);
-        texto("Cafe", Math.round(c.x + c.w / 2 - tw / 2), 20, C.crema);
-        /* Lámpara, estante y cafetera */
-        r(c.x + 58, 6, 1, 26, C.oscuro); r(c.x + 53, 32, 11, 4, C.beige); r(c.x + 55, 36, 7, 1, "#fff6d8");
-        r(c.x + 14, 58, 30, 2, C.madera);
-        r(c.x + 18, 42, 13, 16, C.oscuro); r(c.x + 20, 45, 9, 3, C.beige); r(c.x + 23, 52, 3, 4, C.crema);
-        r(c.x + 35, 54, 3, 4, C.crema); r(c.x + 39, 54, 3, 4, C.crema);
-        r(c.x + 80, 44, 20, 26, C.madera); r(c.x + 82, 46, 16, 22, "#c9b28f"); r(c.x + 85, 52, 10, 10, "#8a6a4a");
-        /* Alfombra */
-        r(c.x + 4, PISO, c.w - 8, 6, "#b89c78"); r(c.x + 6, PISO + 1, c.w - 12, 4, "#c9b28f");
-        /* Sillón con Dami, mesita y sillón libre */
-        dibujarSillon(c.sillonNpc, 1);
-        const dami = npc("dami");
-        dibujarSentado({ x: c.sillonNpc, s: ASIENTO, dir: 1, sexo: dami.sexo, top: dami.top, taza: true });
-        if (cerca && cerca.npc === dami && !(globo && globo.quien === dami)) burbuja(c.sillonNpc + 2, ASIENTO - 34);
-        const m = c.mesa;
-        r(m - 9, 97, 19, 3, C.madera); r(m - 8, 97, 17, 1, C.maderaClara);
-        r(m - 1, 100, 3, 12, C.madera); r(m - 5, 111, 11, 2, C.madera);
-        r(m - 6, 94, 3, 3, C.crema); r(m + 4, 94, 3, 3, C.crema); r(m - 1, 93, 3, 4, "#6f7e58");
-        dibujarSillon(c.sillonLibre, -1);
-        const visitaSentada = Compartida.sentada();
-        if (visitaSentada && !sentado) {
-            ctx.globalAlpha = 0.85;
-            dibujarSentado({ x: c.sillonLibre, s: ASIENTO, dir: -1, sexo: visitaSentada.sexo,
-                             top: visitaSentada.top, pant: visitaSentada.pant, taza: true });
-            ctx.globalAlpha = 1;
+    /* Mostrador angosto del café con barista y cartel vertical CAFE */
+    const BARRA_W = 40;
+    function dibujarBarra() {
+        const bx = cafe.barra, cx = bx + BARRA_W / 2;
+        /* cartel vertical: las letras una abajo de la otra */
+        r(bx - 14, 14, 11, 33, C.oscuro);
+        [..."CAFE"].forEach((l, i) => texto(l, bx - 10, 18 + i * 7, C.crema));
+        /* lámpara */
+        r(cx, 6, 1, 24, C.oscuro); r(cx - 5, 30, 11, 4, C.beige); r(cx - 3, 34, 7, 1, "#fff6d8");
+        /* estante con tazas */
+        r(bx + 2, 52, BARRA_W - 4, 2, C.madera);
+        for (let i = 0; i < 4; i++) r(bx + 5 + i * 8, 48, 4, 4, C.crema);
+        /* barista detrás del mostrador */
+        const b = barista;
+        dibujarPersona({ x: cx + 4, y: 97, dir: -1, sexo: "femenino", anda: false, paso: 0,
+                         top: { base: "#6b4a35", sombra: "#4f3526", alt: null }, tipoTop: "remera", logo: true });
+        r(cx - 1, 80, 10, 4, C.beige);                                     // delantal
+        /* mostrador: cafetera y vasitos arriba */
+        r(bx + 3, 72, 13, 10, C.oscuro); r(bx + 5, 74, 9, 3, C.beige); r(bx + 8, 78, 3, 4, C.crema);
+        r(bx + BARRA_W - 10, 78, 4, 4, C.crema); r(bx + BARRA_W - 10, 78, 4, 1, "#6b4a35");
+        r(bx, 82, BARRA_W, 3, C.madera);
+        r(bx + 2, 85, BARRA_W - 4, PISO + 2 - 85, C.zocalo);
+        r(bx + 6, 90, BARRA_W - 12, 1, "#4a3224"); r(bx + 6, 100, BARRA_W - 12, 1, "#4a3224");
+        if (cerca && cerca.tipo === "barista" && !(globo && globo.quien === b)) burbuja(cx + 6, 58);
+    }
+    const barista = { nombre: "Barista", linea: 0, lineas: [
+        "¡Hola! ¿Un cafecito? Sentate donde quieras y disfrutá el set.",
+        "Los sillones y las mesitas son para quedarse un rato, sin apuro.",
+        "Si te gustó algo de las perchas, agregalo a la bolsa: el pedido sale por WhatsApp."
+    ] };
+    /* Quien esté sentado en el asiento i: vos o una visita (un poco translúcida) */
+    function dibujarOcupante(i) {
+        const a = asientos[i];
+        if (sentado && miAsiento === i) {
+            dibujarSentado({ x: a.x, s: a.s, dir: a.dir, sexo, taza: true,
+                             top: outfit.arriba ? colorDe(outfit.arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null },
+                             pant: outfit.abajo ? colorDe(outfit.abajo) : null });
+            return;
         }
-        if (cerca && cerca.tipo === "sillon") flecha(c.sillonLibre - 2, 80);
+        const v = Compartida.ocupante(i);
+        if (!v) return;
+        ctx.globalAlpha = 0.85;
+        dibujarSentado({ x: a.x, s: a.s, dir: a.dir, sexo: v.sexo, top: v.top, pant: v.pant, taza: true });
+        ctx.globalAlpha = 1;
+    }
+    /* Silla de madera; a.x es el centro del asiento y el respaldo queda atrás */
+    function dibujarSilla(a) {
+        const R = espejo(a.x, a.dir).r, s = a.s;
+        R(-8, s - 14, 2, 25, C.madera);
+        R(-8, s - 14, 2, 1, C.maderaClara);
+        R(-8, s, 16, 2, C.maderaClara);
+        R(-8, s + 2, 16, 1, C.madera);
+        R(6, s + 2, 2, 9, C.madera);
+    }
+    /* Mesita con sus sillas o sillones (y Dami, si es su mesa) */
+    function dibujarMesa(m) {
+        ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(m.x - 26, m.yb - 1, 52, 2);
+        if (m.npc) {
+            const d = npc(m.npc);
+            dibujarSillon(d.x, 1, m.yb - 11);
+            dibujarSentado({ x: d.x, s: m.yb - 11, dir: 1, sexo: d.sexo, top: d.top, taza: true });
+            if (cerca && cerca.npc === d && !(globo && globo.quien === d)) burbuja(d.x + 2, m.yb - 45);
+        }
+        asientos.forEach((a, i) => {
+            if (a.mesa !== m) return;
+            if (a.sillon) dibujarSillon(a.x, a.dir, a.s); else dibujarSilla(a);
+            dibujarOcupante(i);
+        });
+        const t = m.yb - 15;
+        r(m.x - 8, t, 17, 3, C.madera); r(m.x - 7, t, 15, 1, C.maderaClara);
+        r(m.x - 1, t + 3, 3, 11, C.madera); r(m.x - 5, m.yb - 2, 11, 2, C.madera);
+        r(m.x - 5, t - 3, 3, 3, C.crema); r(m.x - 5, t - 3, 3, 1, "#6b4a35"); r(m.x + 3, t - 3, 3, 3, C.crema);
+        asientos.forEach((a, i) => {
+            if (a.mesa === m && cerca && cerca.tipo === "sillon" && cerca.asiento === i) flecha(a.x, a.s - 30);
+        });
+    }
+    /* Plantita en la entrada, adelante a la izquierda */
+    function dibujarPlantaEntrada() {
+        r(5, 152, 6, 7, "#5d6b4a"); r(19, 150, 6, 8, "#6f7e58");
+        r(7, 146, 16, 18, "#5d6b4a"); r(10, 140, 10, 9, "#6f7e58"); r(13, 137, 4, 4, "#7d8c64");
+        r(7, 164, 16, 2, "#4a3224");
+        r(8, 166, 14, 10, C.zocalo); r(8, 166, 14, 1, "#5a463a");
+        ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(7, 176, 16, 2);
+    }
+
+    /* ── Cabina del B2B, contra la pared: Pedro Gorosito x Gian Chiarelli ── */
+    const DJS = [
+        { dx: -30, dir: 1, top: { base: "#1f1f22", sombra: "#0e0e10", alt: null } },
+        { dx: 30, dir: -1, top: { base: "#f1ede6", sombra: "#d6d0c6", alt: null } }
+    ];
+    function pulso() {
+        /* pulso de la música: más rápido cuando suena; quieto con movimiento reducido */
+        return sinMovimiento ? 0 : Math.floor(reloj * (Musica.sonando() ? 124 : 96) / 60);
+    }
+    function dibujarDJ(x, y, dir, top, brazoArriba, scratch) {
+        tela(x - 6, y - 24, 12, 11, top);
+        r(x - 1, y - 25, 2, 1, C.piel);
+        r(x - 4, y - 31, 8, 6, C.piel);
+        r(x - 4, y - 33, 8, 3, C.pelo);
+        r(dir > 0 ? x - 4 : x + 3, y - 31, 1, 3, C.pelo);
+        const ex = dir > 0 ? 1 : -1;
+        r(x - 2 + ex, y - 29, 1, 1, C.oscuro); r(x + 1 + ex, y - 29, 1, 1, C.oscuro);
+        /* auriculares */
+        r(x - 5, y - 34, 10, 1, C.oscuro); r(x - 5, y - 33, 1, 4, C.oscuro); r(x + 4, y - 33, 1, 4, C.oscuro);
+        /* brazos: el de adelante trabaja el plato; el otro, en el mixer o arriba */
+        const fx = dir > 0 ? x + 6 : x - 8, bx = dir > 0 ? x - 8 : x + 6;
+        tela(fx, y - 24, 2, 5, top);
+        r(fx + (dir > 0 ? 1 : -1) * (2 + scratch), y - 19, 3, 2, top.base);
+        r(fx + (dir > 0 ? 4 : -3) + (dir > 0 ? 1 : -1) * scratch, y - 19, 2, 2, C.piel);
+        if (brazoArriba) {
+            tela(bx, y - 39, 2, 15, top);
+            r(bx, y - 41, 2, 2, C.piel);
+        } else {
+            tela(bx, y - 24, 2, 5, top);
+            r(bx, y - 19, 2, 5, C.piel);
+        }
+    }
+    function dibujarCabina() {
+        const cx = dj.centro, b = pulso(), suena = Musica.sonando();
+        const t = "Pedro Gorosito x Gian Chiarelli", tw = anchoTexto(t);
+        /* dos lámparas con su luz cálida sobre los DJ */
+        DJS.forEach(d => {
+            const lx = cx + d.dx;
+            r(lx, 6, 1, 30, C.oscuro); r(lx - 5, 36, 11, 4, C.beige); r(lx - 3, 40, 7, 1, "#fff6d8");
+            ctx.fillStyle = "rgba(255,240,200,.10)";
+            for (let k = 0; k < 50; k++) ctx.fillRect(Math.round(lx - 3 - k / 4), 41 + k, Math.round(7 + k / 2), 1);
+        });
+        r(cx - tw / 2 - 4, 18, tw + 8, 9, C.oscuro);
+        texto(t, Math.round(cx - tw / 2), 20, C.crema);
+        /* parlantes contra la pared, a los costados */
+        [cx - 82, cx + 68].forEach(px => {
+            r(px, 68, 14, PISO + 2 - 68, C.oscuro); r(px + 1, 69, 12, 1, "#2e2822");
+            const g = suena && !sinMovimiento && b % 2 ? 1 : 0;
+            r(px + 4, 74, 6, 6, "#3a332d"); r(px + 6, 76, 2, 2, "#5a5048");
+            r(px + 3 - g, 88 - g, 8 + g * 2, 8 + g * 2, "#3a332d"); r(px + 6, 91, 2, 2, "#5a5048");
+        });
+        /* Pedro y Gian detrás de la mesa */
+        DJS.forEach((d, k) => {
+            const y = 104 + ((b + k) % 2 && !sinMovimiento ? 1 : 0);
+            const arriba = suena && !sinMovimiento && ((b >> 1) + k * 3) % 6 === 0;
+            const scratch = sinMovimiento ? 0 : ((b + k) % 2 ? 1 : 0);
+            dibujarDJ(cx + d.dx, y, d.dir, d.top, arriba, scratch);
+        });
+        /* bandejas y mixer */
+        [cx - 50, cx + 24].forEach((dx, k) => {
+            r(dx, 85, 26, 5, "#26221f"); r(dx + 3, 84, 20, 2, "#111");
+            const giro = suena && !sinMovimiento ? Math.floor(reloj * 10 + k * 7) % 18 : 9;
+            r(dx + 4 + giro, 84, 2, 1, C.beige);
+        });
+        r(cx - 12, 82, 24, 8, "#26221f");
+        for (let i = 0; i < 5; i++) {
+            const h = suena ? 1 + ((b * 7 + i * 3) % 4) : 1;
+            r(cx - 9 + i * 4, 88 - h, 2, h, i === 4 ? "#e0b46a" : C.beige);
+        }
+        /* mesa de la cabina, pegada a la pared, con los nombres grandes */
+        r(cx - 62, 90, 124, 4, "#2b2622"); r(cx - 62, 90, 124, 1, "#4a3f36");
+        r(cx - 62, 94, 124, PISO + 2 - 94, C.oscuro);
+        texto("Pedro", cx - 30 - Math.round(anchoTexto("Pedro", 2) / 2), 99, C.crema, 2);
+        texto("Gian", cx + 30 - Math.round(anchoTexto("Gian", 2) / 2), 99, C.crema, 2);
+        texto("B2B", cx - Math.round(anchoTexto("B2B") / 2), 102, C.beige);
     }
     function dibujarBruno() {
         const n = npc("bruno");
@@ -438,12 +591,15 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         dibujarSala();
         dibujarMostrador();
         estantes.forEach(dibujarEstante);
-        dibujarCafe();
+        dibujarCabina();
+        dibujarBarra();
         dibujarProbador(!!cambio);
         /* Personas de pie: la que está más adelante se dibuja encima */
         const bruno = npc("bruno");
         const parados = [{ y: bruno.y, f: dibujarBruno }, { y: sentado ? 0 : jugador.y + 0.01, f: dibujarJugador }];
         Compartida.visibles().forEach(o => { if (!o.sentado) parados.push({ y: o.y, f: () => dibujarVisita(o) }); });
+        mesas.forEach(m => parados.push({ y: m.yb, f: () => dibujarMesa(m) }));
+        parados.push({ y: 176, f: dibujarPlantaEntrada });
         parados.sort((a, b) => a.y - b.y).forEach(p => p.f());
         if (cambio) {
             const p = probador, ancho = p.w - 8;
@@ -528,11 +684,17 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (!accion && Math.abs(wx - bruno.x) <= 9 && wy >= bruno.y - 36 && wy <= bruno.y + 2) {
             accion = { tipo: "npc" }; tx = bruno.x + (jugador.x < bruno.x ? -14 : 14); ty = bruno.y;
         }
-        if (!accion && Math.abs(wx - cafe.sillonNpc) <= 14 && wy >= 80 && wy < PISO + 6) {
-            accion = { tipo: "npc" }; tx = cafe.sillonNpc + 16; ty = 126;
+        const dami = npc("dami");
+        if (!accion && Math.abs(wx - dami.x) <= 12 && wy >= dami.yb - 34 && wy <= dami.yb + 2) {
+            accion = { tipo: "npc" }; tx = dami.x + 14; ty = Math.min(Y_MAX, dami.yb + 3);
         }
-        if (!accion && Math.abs(wx - cafe.sillonLibre) <= 14 && wy >= 80 && wy < PISO + 6) {
-            accion = { tipo: "sillon" }; tx = cafe.sillonLibre; ty = 126;
+        asientos.forEach(a => {
+            if (!accion && Math.abs(wx - a.x) <= 10 && wy >= a.s - 22 && wy <= a.yb + 2) {
+                accion = { tipo: "sillon" }; tx = a.x - a.dir * 6; ty = Math.min(Y_MAX, a.yb + 3);
+            }
+        });
+        if (!accion && wx >= cafe.barra && wx <= cafe.barra + BARRA_W && wy < PISO + 6) {
+            accion = { tipo: "barista" }; tx = cafe.barra + BARRA_W / 2; ty = 126;
         }
         destino = { x: tx, y: ty, accion };
     });
@@ -593,8 +755,17 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (sentado) cerca = { tipo: "levantarse" };
         const bruno = npc("bruno");
         if (!cerca && Math.abs(jugador.x - bruno.x) < 18 && Math.abs(jugador.y - bruno.y) < 12) cerca = { tipo: "npc", npc: bruno };
-        if (!cerca && jugador.y <= 140 && Math.abs(jugador.x - (cafe.sillonNpc + 10)) < 14) cerca = { tipo: "npc", npc: npc("dami") };
-        if (!cerca && jugador.y <= 140 && Math.abs(jugador.x - cafe.sillonLibre) < 12) cerca = { tipo: "sillon" };
+        const dami = npc("dami");
+        if (!cerca && Math.abs(jugador.x - (dami.x + 10)) < 14 && Math.abs(jugador.y - (dami.yb + 3)) < 10) cerca = { tipo: "npc", npc: dami };
+        if (!cerca) {
+            let mejor = 10;
+            asientos.forEach((a, i) => {
+                if (Math.abs(jugador.y - (a.yb + 3)) >= 8) return;
+                const d = Math.abs(jugador.x - a.x);
+                if (d < mejor) { mejor = d; cerca = { tipo: "sillon", asiento: i }; }
+            });
+        }
+        if (!cerca && jugador.y <= 136 && Math.abs(jugador.x - (cafe.barra + BARRA_W / 2)) < 22) cerca = { tipo: "barista" };
         if (!cerca && jugador.y <= 146) {
             let mejor = 13;
             estantes.forEach(e => e.slots.forEach(s => {
@@ -607,7 +778,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (!cerca && jugador.x > probador.x + 8 && jugador.x < probador.x + probador.w - 8) cerca = { tipo: "probador" };
         const btn = document.getElementById("haul-accion");
         const ACCION = { prenda: "Ver", devolver: "Devolver", probador: "Probar", mostrador: "Hablar",
-                         npc: "Hablar", sillon: "Sentarse", levantarse: "Pararse" };
+                         npc: "Hablar", sillon: "Sentarse", levantarse: "Pararse", barista: "Hablar" };
         const tecla = t => esTactil ? `tocá «${t}»` : "presioná E";
         if (!cerca) {
             btn.disabled = true; btn.textContent = "Ver";
@@ -625,7 +796,9 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         } else if (cerca.tipo === "npc") {
             avisar(`${cerca.npc.nombre} — ${tecla("Hablar")} para hablar.`);
         } else if (cerca.tipo === "sillon") {
-            avisar(`Sillón libre — ${tecla("Sentarse")} para tomar un café.`);
+            avisar(`${asientos[cerca.asiento].sillon ? "Sillón libre" : "Silla libre"} — ${tecla("Sentarse")} para tomar un café.`);
+        } else if (cerca.tipo === "barista") {
+            avisar(`Barista — ${tecla("Hablar")} para hablar.`);
         } else if (cerca.tipo === "levantarse") {
             avisar(`Estás tomando un café. Movete o ${esTactil ? "tocá «Pararse»" : "presioná E"} para levantarte.`);
         } else {
@@ -640,7 +813,12 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         if (cerca.tipo === "prenda") abrirPrenda(cerca.slot.producto);
         else if (cerca.tipo === "devolver") devolver(cerca.slot.producto);
         else if (cerca.tipo === "npc") hablar(cerca.npc);
-        else if (cerca.tipo === "sillon") sentarse();
+        else if (cerca.tipo === "sillon") sentarse(cerca.asiento);
+        else if (cerca.tipo === "barista") {
+            const cx = cafe.barra + BARRA_W / 2;
+            decir(barista, "Barista", () => ({ x: cx, y: 58 }), barista.lineas[barista.linea]);
+            barista.linea = (barista.linea + 1) % barista.lineas.length;
+        }
         else if (cerca.tipo === "levantarse") levantarse();
         else if (cerca.tipo === "mostrador") decir("vendedora", "Vendedora", () => ({ x: mostrador.x + 31, y: 58 }), "¡Hola! Te damos la bienvenida a Benev. Mirá las perchas, llevá lo que quieras al probador y, cuando elijas tu talle, el pedido se hace por WhatsApp desde la bolsa.");
         else abrirProbador();
@@ -675,19 +853,24 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
     }
 
     function hablar(n) {
-        const ancla = n.sentada ? () => ({ x: cafe.sillonNpc, y: ASIENTO - 26 }) : () => ({ x: n.x, y: n.y - 38 });
+        const ancla = n.sentada ? () => ({ x: n.x, y: n.yb - 37 }) : () => ({ x: n.x, y: n.y - 38 });
         decir(n, n.nombre, ancla, n.lineas[n.linea]);
         n.linea = (n.linea + 1) % n.lineas.length;
     }
-    function sentarse() {
-        if (Compartida.sentada()) { avisarFijo("El sillón está ocupado por otra persona. Probá en un ratito."); return; }
-        sentado = true; destino = null;
+    function sentarse(i) {
+        const a = asientos[i];
+        if (Compartida.ocupante(i)) {
+            avisarFijo(a.sillon ? "El sillón está ocupado por otra persona. Probá en un ratito." : "Esa silla está ocupada. Probá con otra.");
+            return;
+        }
+        sentado = true; miAsiento = i; destino = null;
         jugador.mueve = false;
         avisarFijo("Te sentaste a tomar un café. Movete para levantarte.");
     }
     function levantarse() {
         sentado = false;
-        jugador.x = cafe.sillonLibre - 4; jugador.y = 126; jugador.dir = -1;
+        const a = asientos[miAsiento];
+        jugador.x = a.x - a.dir * 6; jugador.y = Math.min(Y_MAX, a.yb + 3); jugador.dir = a.dir;
         avisoFijoHasta = 0;
     }
 
@@ -863,6 +1046,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         ultimo = t;
         actualizar(dt);
         Compartida.tick(dt);
+        Musica.tick();
         render();
         requestAnimationFrame(bucle);
     }
@@ -927,6 +1111,8 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
             o.dir = p.dir === -1 ? -1 : 1;
             o.sexo = p.s === "femenino" ? "femenino" : "masculino";
             o.sentado = p.sentado === true;
+            /* asiento: 0 es el sillón libre junto a Dami (las versiones anteriores no lo mandan) */
+            o.asiento = o.sentado ? (Number.isInteger(p.as) && p.as >= 0 && p.as < asientos.length ? p.as : 0) : -1;
             o.bolsa = p.bolsa === true;
             o.top = arriba ? colorDe(arriba) : { base: "#f1ede6", sombra: "#d6d0c6", alt: null };
             o.tipoTop = arriba ? tipoDe(arriba) : "remera";
@@ -938,7 +1124,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         function datosLocales() {
             return {
                 id: miId, x: Math.round(jugador.x), y: Math.round(jugador.y), dir: jugador.dir,
-                s: sexo, sentado,
+                s: sexo, sentado, as: sentado ? miAsiento : null,
                 a: outfit.arriba ? outfit.arriba.id : null, b: outfit.abajo ? outfit.abajo.id : null,
                 bolsa: enProbador.length > 0
             };
@@ -1015,7 +1201,109 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
                     .sort((a, b) => Math.abs(a.x - jugador.x) - Math.abs(b.x - jugador.x))
                     .slice(0, MAX_VISIBLES);
             },
-            sentada() { return this.visibles().find(o => o.sentado) || null; }
+            ocupante(i) { return this.visibles().find(o => o.sentado && o.asiento === i) || null; }
+        };
+    })();
+
+    /*==================================
+    MÚSICA DEL B2B (F7-T5)
+    Set de Pedro Gorosito x Gian Chiarelli, servido desde el propio sitio (media-src 'self').
+    Suena en todo el Haul: muy bajito lejos de la cabina y más fuerte al acercarse, sin
+    pasar del volumen elegido (arranca en la mitad y se recuerda). Los navegadores no dejan
+    sonar nada hasta el primer toque, clic o tecla, así que empieza ahí. «Pausar» la apaga
+    y también se recuerda. Como una radio, entra en el momento del set que corresponde a la
+    hora. El volumen va por Web Audio porque en iPhone audio.volume no se puede cambiar.
+    ==================================*/
+    const Musica = (function () {
+        const SRC = "assets/audio/b2b-pedro-gorosito-gian-chiarelli.m4a";
+        const PREF = "benev-haul-volumen", PREF_ON = "benev-haul-musica";
+        const GESTOS = ["pointerdown", "keydown", "touchstart"];
+        const btn = document.getElementById("haul-musica-btn");
+        const vol = document.getElementById("haul-musica-vol");
+        const estadoEl = document.getElementById("haul-musica-estado");
+        let audio = null, ganancia = null, ac = null, quiere = true, actual = 0;
+        let nivel = 0.5;
+        try {
+            const v = parseFloat(localStorage.getItem(PREF)); if (v >= 0 && v <= 1) nivel = v;
+            if (localStorage.getItem(PREF_ON) === "0") quiere = false;
+        } catch (e) { /* sin almacenamiento */ }
+        vol.value = String(Math.round(nivel * 100));
+
+        function estado(t) { if (estadoEl.textContent !== t) estadoEl.textContent = t; }
+        /* botón play/pausa: muestra pausa mientras suena y play cuando está pausada */
+        const ICONO_PAUSA = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>';
+        const ICONO_PLAY = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
+        function boton() {
+            btn.innerHTML = quiere ? ICONO_PAUSA : ICONO_PLAY;
+            btn.setAttribute("aria-label", quiere ? "Pausar la música" : "Reproducir la música");
+        }
+        function recordar() { try { localStorage.setItem(PREF_ON, quiere ? "1" : "0"); } catch (e) { /* nada */ } }
+        function enVivo() {
+            if (audio && isFinite(audio.duration) && audio.duration > 0) audio.currentTime = (Date.now() / 1000) % audio.duration;
+        }
+        function aplicar(v) {
+            actual = v;
+            if (ganancia) ganancia.gain.value = v; else if (audio) audio.volume = Math.min(1, v);
+        }
+        function crear() {
+            audio = new Audio();
+            audio.preload = "none"; audio.loop = true; audio.src = SRC;
+            audio.addEventListener("loadedmetadata", enVivo);
+            audio.addEventListener("waiting", () => { if (quiere) estado("Cargando…"); });
+            audio.addEventListener("playing", () => estado("Sonando: más fuerte cerca de la cabina."));
+            audio.addEventListener("error", () => { quiere = false; boton(); estado("No pudimos cargar la música."); });
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+                try {
+                    ac = new AC();
+                    ganancia = ac.createGain();
+                    ac.createMediaElementSource(audio).connect(ganancia).connect(ac.destination);
+                } catch (e) { ganancia = null; }
+            }
+            aplicar(0);
+        }
+        function sonar() {
+            if (!audio) crear();
+            quiere = true; boton();
+            if (ac && ac.state === "suspended") ac.resume();
+            enVivo();
+            const p = audio.play();
+            if (p && p.catch) p.catch(err => {
+                if (err && err.name === "AbortError") return;
+                if (err && err.name === "NotAllowedError") { esperarGesto(); return; }
+                quiere = false; boton(); estado("No pudimos reproducir la música.");
+            });
+        }
+        function pausar() { quiere = false; boton(); if (audio) audio.pause(); estado("Música en pausa."); }
+        /* Primer toque, clic o tecla en la página: ahí empieza a sonar (salvo que la hayan pausado) */
+        function primerGesto(ev) {
+            if (ev.target === btn) return;           // el botón se ocupa solo
+            GESTOS.forEach(t => document.removeEventListener(t, primerGesto, true));
+            if (quiere) sonar();
+        }
+        function esperarGesto() {
+            estado("La música empieza apenas toques o te muevas en la tienda.");
+            GESTOS.forEach(t => document.addEventListener(t, primerGesto, { capture: true, passive: true }));
+        }
+        btn.addEventListener("click", () => { if (quiere) pausar(); else sonar(); recordar(); });
+        vol.addEventListener("input", () => {
+            nivel = Number(vol.value) / 100;
+            try { localStorage.setItem(PREF, String(nivel)); } catch (e) { /* nada */ }
+        });
+        window.addEventListener("pagehide", () => { if (audio) audio.pause(); });
+        boton();
+        if (quiere) esperarGesto(); else estado("Música en pausa.");
+
+        return {
+            sonando: () => !!(quiere && audio && !audio.paused),
+            tick() {
+                if (!audio || !quiere || !dj) return;
+                /* lejos: apenas se oye; junto a la cabina: el volumen elegido */
+                const d = Math.abs(jugador.x - dj.centro);
+                const prox = 0.04 + 0.96 * Math.pow(Math.max(0, 1 - d / 420), 2);
+                const objetivo = Math.pow(nivel, 1.6) * prox;
+                aplicar(actual + (objetivo - actual) * 0.06);
+            }
         };
     })();
 

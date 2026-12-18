@@ -172,6 +172,13 @@
 .haul-compartida-estado{ font-size:var(--fs-sm); color:var(--color-text-light); }
 .haul-compartida-nota{ flex-basis:100%; font-size:var(--fs-xs); color:var(--color-text-light); }
 
+/* Música del B2B */
+.haul-musica{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; }
+.haul-musica .haul-paso{ flex-basis:100%; margin:0; }
+.haul-musica-btn{ display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; padding:0; border:1px solid var(--color-border); background:#fff; font-size:var(--fs-sm); cursor:pointer; }
+.haul-musica-vol{ display:inline-flex; align-items:center; gap:8px; font-size:var(--fs-sm); font-weight:var(--fw-medium); }
+.haul-musica-vol input{ width:140px; accent-color:var(--color-navy); }
+
 /* Selector de personaje */
 .haul-personaje{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
 .haul-personaje .haul-paso{ margin:0 6px 0 0; }
