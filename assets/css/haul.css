@@ -186,6 +186,11 @@
   border:1px solid var(--color-border); background:#fff; font-size:1.4rem; line-height:1; cursor:pointer;
   touch-action:none;
 }
+/* En celular se mira solo arrastrando: sin flechas */
+@media (hover:none) and (pointer:coarse){
+  .haul-ventana-girar{ display:none; }
+  .haul-ventana-controles{ justify-content:center; }
+}
 
 /* Música del B2B */
 .haul-musica{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; }
