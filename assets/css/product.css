@@ -660,3 +660,27 @@
 /* F5-T6: mientras carga la ficha, reservar su lugar para que
    "También te puede interesar" no salte hacia abajo */
 #product-page:empty{ min-height:100vh; }
+
+/* F6-T7: aviso de talle agotado */
+.aviso-talle-toggle{
+  display:inline-block;
+  margin:-12px 0 28px;
+  padding:0;
+  font-size:var(--fs-xs);
+  letter-spacing:.06em;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  color:var(--color-text);
+}
+.aviso-talle-form{ margin:-16px 0 32px; }
+.aviso-talle-form select,
+.aviso-talle-form input[type="tel"]{
+  height:44px;
+  padding:0 12px;
+  border:1px solid var(--color-border);
+  background:#fff;
+  font:inherit;
+}
+.aviso-talle-ayuda{ grid-column:1/-1; font-size:var(--fs-xs); color:var(--color-text-muted, #5f5f5b); margin:0; }
+.aviso-talle-msg{ grid-column:1/-1; font-size:var(--fs-xs); margin:0; }
+.aviso-talle-msg:empty{ display:none; }

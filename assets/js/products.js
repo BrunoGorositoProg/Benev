@@ -663,6 +663,17 @@ async function cargarProducto() {
             <p class="fit-finder-note">Orientación basada en personas reales que usan Benev. No es una medida exacta y no guardamos tus datos.</p>
         </div>
 
+        <div class="aviso-talle" id="aviso-talle" hidden>
+            <button type="button" class="aviso-talle-toggle" id="aviso-talle-toggle" aria-expanded="false" aria-controls="aviso-talle-form">¿Se agotó tu talle? Avisame cuando vuelva</button>
+            <form class="fit-finder fit-finder-form aviso-talle-form" id="aviso-talle-form" hidden novalidate>
+                <label>Talle<select name="variante" id="aviso-talle-variante"></select></label>
+                <label>Tu WhatsApp<input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="3492 123456" maxlength="20" required></label>
+                <p class="aviso-talle-ayuda">Con código de área, sin 0 ni 15. Te avisamos por mail a tu cuenta y podemos escribirte por WhatsApp.</p>
+                <button type="submit" class="btn-outline">Avisame</button>
+                <p class="aviso-talle-msg" id="aviso-talle-msg" role="status"></p>
+            </form>
+        </div>
+
         <button class="btn-primary btn-add-cart" id="add-cart-btn">
             Agregar al carrito
         </button>
@@ -711,6 +722,8 @@ async function cargarProducto() {
         });
         sizeContainer.appendChild(btn);
     });
+
+    iniciarAvisoTalle(variantes);
 
     /* ── ADD TO CART ── */
     const addBtn = document.getElementById("add-cart-btn");
@@ -989,3 +1002,60 @@ function changeImage(url) {
 }
 
 window.changeImage = changeImage;
+
+/*==================================
+AVISO DE TALLE (F6-T7)
+Con cuenta: guarda el pedido de aviso en Supabase. Cuando
+el talle vuelve a tener stock, una función manda el mail.
+==================================*/
+function normalizarWhatsApp(texto) {
+    let n = String(texto || "").replace(/\D/g, "");
+    if (n.startsWith("00")) n = n.slice(2);
+    if (n.startsWith("0")) n = n.slice(1);
+    if (!n.startsWith("54")) n = "549" + n;
+    else if (!n.startsWith("549")) n = "549" + n.slice(2);
+    return /^[0-9]{12,15}$/.test(n) ? n : null;
+}
+
+function iniciarAvisoTalle(variantes) {
+    const caja = document.getElementById("aviso-talle");
+    const form = document.getElementById("aviso-talle-form");
+    const toggle = document.getElementById("aviso-talle-toggle");
+    const select = document.getElementById("aviso-talle-variante");
+    const msg = document.getElementById("aviso-talle-msg");
+    if (!caja || !form || typeof supabaseClient === "undefined") return;
+    const agotados = variantes.filter(v => v.activo !== false && (v.stock ?? 0) <= 0);
+    if (!agotados.length) return;
+    agotados.forEach(v => {
+        const o = document.createElement("option");
+        o.value = v.id; o.textContent = v.talle;
+        select.appendChild(o);
+    });
+    caja.hidden = false;
+    toggle.addEventListener("click", () => {
+        const abrir = form.hidden;
+        form.hidden = !abrir;
+        toggle.setAttribute("aria-expanded", String(abrir));
+        if (abrir) select.focus();
+    });
+    form.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        msg.textContent = "";
+        const { data } = await supabaseClient.auth.getSession();
+        if (!data?.session) {
+            msg.innerHTML = 'Para avisarte necesitás una cuenta. <a href="cuenta.html">Entrá o creá tu cuenta</a> y volvé a esta prenda.';
+            return;
+        }
+        const whatsapp = normalizarWhatsApp(form.whatsapp.value);
+        if (!whatsapp) { msg.textContent = "Revisá el número: código de área y número, sin 0 ni 15."; form.whatsapp.focus(); return; }
+        const boton = form.querySelector("button[type=submit]");
+        boton.disabled = true;
+        const varianteId = Number(select.value);
+        const { error } = await supabaseClient.from("avisos_talle").insert({ variante_id: varianteId, whatsapp });
+        boton.disabled = false;
+        const talle = select.options[select.selectedIndex]?.textContent || "";
+        if (!error) msg.textContent = `Listo: te avisamos por mail cuando vuelva el ${talle}.`;
+        else if (error.code === "23505") msg.textContent = `Ya tenés un aviso pedido para el ${talle}.`;
+        else msg.textContent = "No pudimos guardar el aviso. Probá de nuevo o escribinos por WhatsApp.";
+    });
+}
