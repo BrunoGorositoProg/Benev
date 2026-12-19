@@ -865,7 +865,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         else if (cerca.tipo === "sillon") sentarse(cerca.asiento);
         else if (cerca.tipo === "ventana") {
             /* la ventanita se destraba recién cuando Pedro te cuenta el secreto */
-            if (secretoContado) Ventana.abrir();
+            if (secretoContado) { Ventana.abrir(); medir("ventana"); }
             else {
                 const t = "Para asomarte a la ventanita, primero hablá con Pedro, el DJ.";
                 decir("ventana", "Ventanita", () => ({ x: VENTANA.centro, y: 36 }), t);
@@ -973,7 +973,18 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         d.addEventListener("click", ev => { if (ev.target === d) d.close(); });
     });
 
+    /* Métricas anónimas del Haul: solo un contador por día y evento (sin datos de la persona) */
+    function medir(evento) {
+        if (typeof supabaseClient === "undefined") return;
+        if (evento === "entrada" || evento === "ventana") {
+            const k = "benev-haul-medido-" + evento;
+            try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) { /* sin storage: se cuenta igual */ }
+        }
+        supabaseClient.rpc("sumar_haul", { p_evento: evento }).then(() => {}, () => {});
+    }
+
     async function abrirPrenda(p) {
+        medir("prenda");
         prendaAbierta = p; varianteElegida = null;
         const foto = document.getElementById("haul-prenda-foto");
         foto.src = p.imagen_principal || ""; foto.alt = p.nombre;
@@ -1022,13 +1033,13 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         }
         const p = prendaAbierta, v = varianteElegida;
         dlgPrenda.close();
-        if (window.cart) window.cart.add(p, v);
+        if (window.cart) { window.cart.add(p, v); medir("carrito"); }
     });
 
     document.getElementById("haul-llevar").addEventListener("click", () => {
         const p = prendaAbierta;
         if (!p) return;
-        if (!enBolsa(p)) enProbador.push(p);
+        if (!enBolsa(p)) { enProbador.push(p); medir("probador"); }
         dlgPrenda.close();
         avisarFijo(`Guardaste «${p.nombre}» en la bolsa (${enProbador.length}). El probador está pasando las perchas.`);
     });
@@ -1128,6 +1139,7 @@ precio y talles con stock. El pedido sigue por la bolsa y WhatsApp.
         armarMundo(lista);
         cargando.hidden = true;
         cargado = true;
+        medir("entrada");
         calcularCerca();
         Compartida.iniciar();
         requestAnimationFrame(bucle);

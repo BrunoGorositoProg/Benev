@@ -230,7 +230,7 @@ No cambia el flujo de pedido ni Supabase.
 | Falla en la primera carga real (bloqueo de red antes de cargar la página) | NOT TESTED — se simuló llamando de nuevo a la carga con `fetch` caído |
 | Producción: aviso, link de WhatsApp, Reintentar → 2 productos; ficha 5 talles; Home 2 destacados | PASSED |
 
-### F1-T8 — Accesibilidad de carrito, menú, ficha y tarjetas (B6–B8) — ESPERANDO REVISIÓN
+### F1-T8 — Accesibilidad de carrito, menú, ficha y tarjetas (B6–B8) — APROBADA (2026-12-19)
 - `assets/js/cart.js`: carrito como `role="dialog"` con `aria-modal` y título; cerrado queda `inert` (fuera del Tab y del
   lector); al abrir, el foco va a "Cerrar" y Tab no sale del carrito; Escape solo actúa si está abierto y el foco vuelve a
   donde estaba; total con `aria-live`; botones +/−/Eliminar dicen producto y talle; tras +/− el foco queda en el mismo
@@ -949,3 +949,14 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Producción F7-T6c (commit 4156371): en vista de celular un toque en la sala no mueve al personaje y la ayuda dice «Movete con el joystick»; consola sin errores PASSED. NOT TESTED: con el dedo en un celular real (lo prueba el usuario).
 - Ajuste F7-T6d (pedido del usuario, publicado directo): en celular la ventanita se mira solo arrastrando; se ocultan los botones ‹ › y la ayuda dice «Arrastrá con el dedo para mirar a los costados». En computadora siguen flechas, botones y arrastre. Pruebas locales (mobile 375 px y desktop) y pedido 139/0 PASSED.
 - Corrección F7-T6e (reporte del usuario, publicada): Dami y el aviso de «Llevar al probador» decían que el probador estaba al fondo; ahora dicen que está pasando las perchas. Sintaxis y pedido 139/0 PASSED.
+
+### F1-T2b — Legales con los datos del usuario (2026-12-19) — PUBLICADA
+- Titular, CUIT, email y medios de pago ya estaban cargados. Envíos: se agrega Correo Argentino o servicio exprés. Cambios: 7 días corridos (antes 10); se aclara que el reembolso va por el botón de arrepentimiento (10 días por ley, sin cambios). Fecha de actualización al 19/12/2026. Revisado en local: textos correctos, consola limpia (PASSED).
+- Otras decisiones del usuario: selector de ángulos, fotos de detalle y tela (frisa) ya están hechos; Perfil de Empresa de Google DESCARTADO (no hay local físico); Search Console ya verificado (archivo google47f78d9db7433c6b.html). Ficha premium: tomar altura y talle del modelo del Instagram de Benev. Banco de ideas: «Avisame cuando vuelva mi talle» con base de datos (a definir), métricas livianas del Haul, reacciones en la cabina, compartir look solo con un sentido claro; set con horario NO por ahora.
+
+### F7-T7 — Métricas anónimas del Haul (2026-12-19) — PUBLICADA
+- Supabase (autorizado por el usuario): tabla `haul_metricas` (día, evento, cantidad) con RLS y sin acceso de lectura público; función `sumar_haul(evento)` que solo acepta entrada, prenda, probador, carrito y ventana. No guarda nada de la persona.
+- haul.js: `medir()` suma al cargar la tienda (1 vez por visita), al ver una prenda, al llevarla al probador, al agregar al carrito y al asomarse a la ventanita (1 vez por visita). Si falla, no interrumpe nada.
+- Pruebas: entrada contada 1 vez y no repetida al recargar (PASSED); lectura pública bloqueada, error 42501 (PASSED); evento inválido ignorado (PASSED); consola limpia (PASSED). Fila de prueba borrada. Prenda, probador, carrito y ventana: NOT TESTED en navegador (mismo camino de código).
+- Para ver los números: Supabase → Table Editor → haul_metricas.
+- Usuario: SMTP de Gmail ya configurado en Supabase. Aviso de talle: con cuenta, guarda WhatsApp; mail automático al cliente y lista para el dueño (a planificar).
