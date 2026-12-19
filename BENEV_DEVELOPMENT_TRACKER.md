@@ -960,3 +960,4 @@ del detector ~5 s y unos 10 MB (wasm + modelo). La ubicación es aproximada y se
 - Pruebas: entrada contada 1 vez y no repetida al recargar (PASSED); lectura pública bloqueada, error 42501 (PASSED); evento inválido ignorado (PASSED); consola limpia (PASSED). Fila de prueba borrada. Prenda, probador, carrito y ventana: NOT TESTED en navegador (mismo camino de código).
 - Para ver los números: Supabase → Table Editor → haul_metricas.
 - Usuario: SMTP de Gmail ya configurado en Supabase. Aviso de talle: con cuenta, guarda WhatsApp; mail automático al cliente y lista para el dueño (a planificar).
+- Producción (commit e1878dc): legales con 7 días y Correo Argentino; Haul suma entrada, prenda y probador en `haul_metricas` (PASSED); consola limpia (PASSED). Carrito y ventana: NOT TESTED. La entrada de ese día incluye 1 visita de verificación.
